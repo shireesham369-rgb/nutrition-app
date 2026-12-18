@@ -6,8 +6,18 @@
       "name": "Masala dosa",
       "region": "South Indian",
       "servings": 4,
+      "servingDescription": "1 masala dosa with potato filling (the recipe makes 4)",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil).",
+        "Potatoes are boiled in their skins and peeled before weighing."
+      ],
       "ingredients": [
         {
           "foodId": "sr:169756",
@@ -16,7 +26,7 @@
         },
         {
           "foodId": "sr:169758",
-          "name": "Parboiled rice (idli rice), uncooked",
+          "name": "Parboiled rice, uncooked",
           "grams": 150
         },
         {
@@ -36,9 +46,9 @@
           "grams": 4
         },
         {
-          "foodId": "sr:170026",
-          "name": "Potatoes, raw, peeled weight",
-          "grams": 400
+          "foodId": "sr:170440",
+          "name": "Potatoes, boiled and peeled",
+          "grams": 350
         },
         {
           "foodId": "sr:170000",
@@ -74,7 +84,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil (filling and griddle)",
+          "name": "Cooking oil (sunflower) (filling and griddle)",
           "grams": 40
         }
       ],
@@ -83,8 +93,6 @@
         "masala dose"
       ],
       "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only.",
         "Includes the potato filling; chutney and sambar are separate."
       ],
       "estimated": true
@@ -94,8 +102,17 @@
       "name": "Pesarattu (moong dosa)",
       "region": "Telugu (Andhra)",
       "servings": 4,
+      "servingDescription": "1 pesarattu (the recipe makes 4)",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
       "ingredients": [
         {
           "foodId": "sr:174256",
@@ -134,7 +151,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil (griddle)",
+          "name": "Cooking oil (sunflower) (griddle)",
           "grams": 20
         }
       ],
@@ -143,10 +160,7 @@
         "green moong dosa",
         "pesara attu"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -154,8 +168,16 @@
       "name": "Coconut chutney",
       "region": "South Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe, served as a side",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
       "ingredients": [
         {
           "foodId": "sr:170169",
@@ -166,7 +188,7 @@
           "foodId": "sr:173756",
           "name": "Roasted chana dal (putnalu, dalia)",
           "grams": 20,
-          "substitution": "Raw chickpeas (mature seeds) stand in for roasted split chickpeas (roasted chana dal); roasting removes some water, so values are approximate."
+          "substitution": "Raw whole chickpeas stand in for roasted split chickpeas (roasted chana dal). Roasting removes water, and the values of the two have not been compared."
         },
         {
           "foodId": "sr:170497",
@@ -185,7 +207,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil (tempering)",
+          "name": "Cooking oil (sunflower) (tempering)",
           "grams": 5
         },
         {
@@ -212,10 +234,7 @@
         "nariyal chutney",
         "thengai chutney"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -223,8 +242,16 @@
       "name": "Tomato pappu (dal)",
       "region": "Telugu (Andhra)",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
       "ingredients": [
         {
           "foodId": "sr:172436",
@@ -259,7 +286,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil",
+          "name": "Cooking oil (sunflower)",
           "grams": 10
         },
         {
@@ -296,10 +323,7 @@
         "tomato dal",
         "tamata pappu"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -307,13 +331,22 @@
       "name": "Rasam",
       "region": "South Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
       "ingredients": [
         {
           "foodId": "sr:167763",
           "name": "Tamarind pulp",
-          "grams": 15
+          "grams": 15,
+          "substitution": "USDA raw tamarind stands in for tamarind pulp; the record does not state how much water the pulp holds."
         },
         {
           "foodId": "sr:170457",
@@ -329,7 +362,8 @@
         {
           "foodId": "sr:170931",
           "name": "Black pepper",
-          "grams": 2
+          "grams": 2,
+          "substitution": "USDA black pepper does not state whether it is whole or ground."
         },
         {
           "foodId": "sr:170923",
@@ -342,10 +376,9 @@
           "grams": 3
         },
         {
-          "foodId": "sr:170932",
+          "foodId": "sr:168570",
           "name": "Dried red chilies (rasam powder)",
-          "grams": 1,
-          "substitution": "Ground red (cayenne) pepper stands in for whole dried red chilies."
+          "grams": 1
         },
         {
           "foodId": "sr:169230",
@@ -374,7 +407,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil (tempering)",
+          "name": "Cooking oil (sunflower) (tempering)",
           "grams": 5
         },
         {
@@ -402,8 +435,6 @@
         "saaru"
       ],
       "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only.",
         "Rasam powder is written out from its single spices."
       ],
       "estimated": true
@@ -413,8 +444,16 @@
       "name": "Ven pongal",
       "region": "South Indian (Tamil)",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India."
+      ],
       "ingredients": [
         {
           "foodId": "sr:169756",
@@ -435,7 +474,8 @@
         {
           "foodId": "sr:170931",
           "name": "Black pepper, whole",
-          "grams": 3
+          "grams": 3,
+          "substitution": "USDA black pepper does not state whether it is whole or ground."
         },
         {
           "foodId": "sr:170923",
@@ -475,10 +515,7 @@
         "ghee pongal",
         "pongali"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -486,8 +523,17 @@
       "name": "Lemon rice",
       "region": "South Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
       "ingredients": [
         {
           "foodId": "sr:169756",
@@ -506,7 +552,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil",
+          "name": "Cooking oil (sunflower)",
           "grams": 20
         },
         {
@@ -560,10 +606,7 @@
         "nimmakaya pulihora",
         "elumichai sadam"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -571,8 +614,17 @@
       "name": "Curd rice",
       "region": "South Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
       "ingredients": [
         {
           "foodId": "sr:169756",
@@ -606,7 +658,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil (tempering)",
+          "name": "Cooking oil (sunflower) (tempering)",
           "grams": 5
         },
         {
@@ -633,10 +685,7 @@
         "thayir sadam",
         "daddojanam"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -644,14 +693,21 @@
       "name": "Gongura pachadi",
       "region": "Telugu (Andhra)",
       "servings": 8,
+      "servingDescription": "One of 8 equal portions of the whole recipe, served as a condiment",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe."
+      ],
       "ingredients": [
         {
-          "foodId": "sr:168170",
+          "foodId": null,
           "name": "Gongura (roselle) leaves, fresh",
           "grams": 200,
-          "substitution": "USDA roselle is the closest match for gongura (roselle) leaves; the USDA record does not state the plant part, so values are approximate."
+          "missingData": "USDA has a roselle record, but it does not state which part of the plant it describes, so it cannot stand in for the leaves."
         },
         {
           "foodId": "sr:171016",
@@ -659,10 +715,9 @@
           "grams": 30
         },
         {
-          "foodId": "sr:170932",
+          "foodId": "sr:168570",
           "name": "Dried red chilies",
-          "grams": 8,
-          "substitution": "Ground red (cayenne) pepper stands in for whole dried red chilies."
+          "grams": 8
         },
         {
           "foodId": "sr:169230",
@@ -703,9 +758,7 @@
         "ambadi chutney"
       ],
       "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only.",
-        "A condiment: one serving is about one tablespoon."
+        "The main ingredient, gongura leaves, has no usable data, so totals are always partial (\"at least\")."
       ],
       "estimated": true
     },
@@ -714,8 +767,15 @@
       "name": "Toor dal tadka",
       "region": "North Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe."
+      ],
       "ingredients": [
         {
           "foodId": "sr:172436",
@@ -757,7 +817,7 @@
           "foodId": "sr:170932",
           "name": "Red chili powder",
           "grams": 1,
-          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder."
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
         },
         {
           "foodId": "sr:172231",
@@ -786,10 +846,7 @@
         "arhar dal tadka",
         "dal fry"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -797,8 +854,17 @@
       "name": "Rajma (kidney bean curry)",
       "region": "North Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil).",
+        "Kidney beans are weighed dry, before soaking."
+      ],
       "ingredients": [
         {
           "foodId": "sr:173744",
@@ -827,7 +893,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil",
+          "name": "Cooking oil (sunflower)",
           "grams": 20
         },
         {
@@ -839,13 +905,13 @@
           "foodId": "sr:170922",
           "name": "Ground coriander",
           "grams": 3,
-          "substitution": "Coriander seed stands in for ground coriander."
+          "substitution": "USDA coriander seed stands in for ground coriander; the record does not state whether the seed is whole or ground."
         },
         {
           "foodId": "sr:170932",
           "name": "Red chili powder",
           "grams": 2,
-          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder."
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
         },
         {
           "foodId": "sr:172231",
@@ -888,8 +954,6 @@
         "rajma curry"
       ],
       "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only.",
         "Garam masala is written out from its single spices."
       ],
       "estimated": true
@@ -899,8 +963,17 @@
       "name": "Chole (chana masala)",
       "region": "North Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil).",
+        "Chickpeas are weighed dry, before soaking."
+      ],
       "ingredients": [
         {
           "foodId": "sr:173756",
@@ -929,7 +1002,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil",
+          "name": "Cooking oil (sunflower)",
           "grams": 20
         },
         {
@@ -941,13 +1014,13 @@
           "foodId": "sr:170922",
           "name": "Ground coriander",
           "grams": 4,
-          "substitution": "Coriander seed stands in for ground coriander."
+          "substitution": "USDA coriander seed stands in for ground coriander; the record does not state whether the seed is whole or ground."
         },
         {
           "foodId": "sr:170932",
           "name": "Red chili powder",
           "grams": 2,
-          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder."
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
         },
         {
           "foodId": "sr:172231",
@@ -997,8 +1070,6 @@
         "chhole"
       ],
       "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only.",
         "Garam masala is written out from its single spices."
       ],
       "estimated": true
@@ -1008,8 +1079,16 @@
       "name": "Palak dal",
       "region": "Pan-Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
       "ingredients": [
         {
           "foodId": "sr:172436",
@@ -1054,7 +1133,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil",
+          "name": "Cooking oil (sunflower)",
           "grams": 10
         },
         {
@@ -1069,8 +1148,6 @@
         "spinach dal"
       ],
       "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only.",
         "Made with toor dal; moong dal is a common alternative."
       ],
       "estimated": true
@@ -1080,8 +1157,16 @@
       "name": "Vegetable khichdi",
       "region": "Pan-Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India."
+      ],
       "ingredients": [
         {
           "foodId": "sr:169756",
@@ -1106,8 +1191,9 @@
         },
         {
           "foodId": "sr:170026",
-          "name": "Potato, raw",
-          "grams": 80
+          "name": "Potato, raw, peeled",
+          "grams": 80,
+          "substitution": "USDA has no raw peeled potato; raw potato with skin stands in for it."
         },
         {
           "foodId": "sr:171314",
@@ -1140,10 +1226,7 @@
         "kichdi",
         "veg khichdi"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -1151,17 +1234,26 @@
       "name": "Aloo sabzi (dry potato curry)",
       "region": "Pan-Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil).",
+        "Potatoes are boiled in their skins and peeled before weighing."
+      ],
       "ingredients": [
         {
-          "foodId": "sr:170026",
-          "name": "Potatoes, raw",
-          "grams": 500
+          "foodId": "sr:170440",
+          "name": "Potatoes, boiled and peeled",
+          "grams": 450
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil",
+          "name": "Cooking oil (sunflower)",
           "grams": 20
         },
         {
@@ -1178,13 +1270,13 @@
           "foodId": "sr:170932",
           "name": "Red chili powder",
           "grams": 1.5,
-          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder."
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
         },
         {
           "foodId": "sr:170922",
           "name": "Ground coriander",
           "grams": 2,
-          "substitution": "Coriander seed stands in for ground coriander."
+          "substitution": "USDA coriander seed stands in for ground coriander; the record does not state whether the seed is whole or ground."
         },
         {
           "foodId": "sr:170497",
@@ -1208,10 +1300,7 @@
         "bangaladumpa koora",
         "jeera aloo"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -1219,8 +1308,16 @@
       "name": "Bhindi fry",
       "region": "Pan-Indian",
       "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
       "ingredients": [
         {
           "foodId": "sr:169260",
@@ -1229,7 +1326,7 @@
         },
         {
           "foodId": "sr:171025",
-          "name": "Sunflower oil",
+          "name": "Cooking oil (sunflower)",
           "grams": 30
         },
         {
@@ -1246,13 +1343,13 @@
           "foodId": "sr:170932",
           "name": "Red chili powder",
           "grams": 2,
-          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder."
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
         },
         {
           "foodId": "sr:170922",
           "name": "Ground coriander",
           "grams": 2,
-          "substitution": "Coriander seed stands in for ground coriander."
+          "substitution": "USDA coriander seed stands in for ground coriander; the record does not state whether the seed is whole or ground."
         },
         {
           "foodId": "sr:173468",
@@ -1273,8 +1370,6 @@
         "vendakkai poriyal"
       ],
       "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only.",
         "Shallow-fried, so all the oil is counted."
       ],
       "estimated": true
@@ -1284,8 +1379,17 @@
       "name": "Aloo paratha",
       "region": "North Indian",
       "servings": 4,
+      "servingDescription": "1 aloo paratha (the recipe makes 4)",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Potatoes are boiled in their skins and peeled before weighing.",
+        "All the ghee used for cooking is counted."
+      ],
       "ingredients": [
         {
           "foodId": "sr:168893",
@@ -1293,9 +1397,9 @@
           "grams": 240
         },
         {
-          "foodId": "sr:170026",
-          "name": "Potatoes, raw",
-          "grams": 300
+          "foodId": "sr:170440",
+          "name": "Potatoes, boiled and peeled",
+          "grams": 270
         },
         {
           "foodId": "sr:170497",
@@ -1316,7 +1420,7 @@
           "foodId": "sr:170932",
           "name": "Red chili powder",
           "grams": 1,
-          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder."
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
         },
         {
           "foodId": "sr:173468",
@@ -1340,11 +1444,7 @@
         "potato paratha",
         "alu paratha"
       ],
-      "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only.",
-        "Makes 4 parathas; one serving is one paratha."
-      ],
+      "notes": [],
       "estimated": true
     },
     {
@@ -1352,8 +1452,16 @@
       "name": "Masala chai (Indian cup, 150 ml)",
       "region": "Pan-Indian",
       "servings": 1,
+      "servingDescription": "1 Indian cup (150 ml), the cup size named by the recipe",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Tea is brewed with water first; the brewed tea record stands in for leaves boiled in water."
+      ],
       "ingredients": [
         {
           "foodId": "sr:173227",
@@ -1389,9 +1497,6 @@
         "cutting chai"
       ],
       "notes": [
-        "Amounts authored as a standard home recipe; reviewed by the product owner before release.",
-        "Cooked weight not measured, so the dish is logged per serving only.",
-        "One serving is one 150 ml Indian cup.",
         "The sugar counts as added sugar, the same method FPED uses."
       ],
       "estimated": true
