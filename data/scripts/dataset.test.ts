@@ -1,0 +1,168 @@
+// @vitest-environment node
+// Checks the committed food data (public/data) without the raw USDA files, so it runs in every CI job.
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { NUTRIENTS, type FoodRecord, type FoodsFile, type NutrientKey, type RecipesFile } from '../../src/nutrition/foodRecord.ts';
+
+const path = (p: string) => new URL(`../../${p}`, import.meta.url);
+const raw = (p: string) => readFileSync(path(p));
+const foodsFile = JSON.parse(raw('public/data/foods.json').toString()) as FoodsFile;
+const recipesFile = JSON.parse(raw('public/data/recipes.json').toString()) as RecipesFile;
+const report = JSON.parse(raw('data/build-report.json').toString());
+const foods = new Map(foodsFile.foods.map((f) => [f.id, f]));
+const idx = (k: NutrientKey) => NUTRIENTS.findIndex((n) => n.key === k);
+const v = (id: string, k: NutrientKey) => foods.get(id)!.nutrients[idx(k)];
+
+describe('bundled foods', () => {
+  it('has the measured counts: 7,448 SR Legacy and 5,280 FNDDS foods', () => {
+    const all = foodsFile.foods;
+    expect(all.filter((f) => f.dataset === 'sr')).toHaveLength(7448);
+    expect(all.filter((f) => f.dataset === 'fndds')).toHaveLength(5280);
+    expect(new Set(all.map((f) => f.id)).size).toBe(all.length);
+  });
+
+  it('records the eight nutrients per 100 g with their units, and each dataset release', () => {
+    expect(foodsFile.nutrients.map((n) => `${n.key}:${n.unit}`)).toEqual([
+      'energy:kcal', 'protein:g', 'carbs:g', 'fat:g', 'fiber:g', 'sugar:g', 'addedSugar:g', 'sodium:mg',
+    ]);
+    expect(foodsFile.datasets.sr.release).toBe('2018-04');
+    expect(foodsFile.datasets.fped.name).toMatch(/FPED/);
+  });
+
+  it('never stores a value as anything but a non-negative number or null', () => {
+    for (const f of foodsFile.foods) {
+      expect(f.nutrients).toHaveLength(8);
+      for (const x of f.nutrients) expect(x === null || (typeof x === 'number' && x >= 0)).toBe(true);
+    }
+  });
+
+  it('keeps unknown added sugar as null for SR ingredients and genuine zeros for FNDDS foods', () => {
+    expect(v('sr:171265', 'addedSugar')).toBeNull(); // whole milk: SR has no added sugar
+    expect(v('fndds:51300175', 'addedSugar')).toBe(0); // roti
+    expect(v('fndds:41305050', 'addedSugar')).toBe(0); // dal
+    expect(v('fndds:55702000', 'addedSugar')).toBe(0); // idli
+  });
+
+  it('matches the technical plan spot checks for FPED added sugar', () => {
+    expect(v('fndds:92306800', 'addedSugar')).toBe(6.3); // tea with milk, 1.5 tsp eq
+    expect(v('fndds:92306800', 'sugar')).toBe(8.72);
+    expect(v('fndds:74401010', 'addedSugar')).toBe(18.9); // ketchup
+    expect(foods.get('fndds:92306800')!.estimated).toEqual(['addedSugar']);
+  });
+
+  it('keeps Indian-sized household portions', () => {
+    expect(foods.get('fndds:51300175')!.portions).toContainEqual({ label: '1 medium chappatti or roti (7")', grams: 40 });
+    expect(foods.get('fndds:55702000')!.portions).toContainEqual({ label: '1 item', grams: 38 });
+  });
+
+  it('keeps fast-food and restaurant records', () => {
+    const names = foodsFile.foods.map((f) => f.name);
+    expect(names.filter((n) => /^(McDONALD'S|BURGER KING|PIZZA HUT|Fast foods?,)/.test(n)).length).toBeGreaterThan(100);
+  });
+
+  it('withholds every materially inconsistent value, keeping it for audit', () => {
+    const withheld = (k: NutrientKey) => foodsFile.foods.filter((f) => f.audit?.[k]);
+    expect(withheld('addedSugar')).toHaveLength(22);
+    expect(withheld('sugar')).toHaveLength(9);
+    for (const f of [...withheld('addedSugar'), ...withheld('sugar')]) {
+      for (const k of Object.keys(f.audit!) as NutrientKey[]) expect(f.nutrients[idx(k)]).toBeNull();
+    }
+    const sugar = idx('sugar');
+    const added = idx('addedSugar');
+    const carbs = idx('carbs');
+    for (const f of foodsFile.foods) {
+      const [s, a, c] = [f.nutrients[sugar], f.nutrients[added], f.nutrients[carbs]];
+      if (s !== null && a !== null) expect(a).toBeLessThanOrEqual(s + 0.5);
+      if (s !== null && c !== null) expect(s).toBeLessThanOrEqual(c + 0.5);
+    }
+  });
+
+  it('agrees with the build report', () => {
+    expect(report.counts).toMatchObject({ sr: 7448, fndds: 5280, total: 12728, recipes: 18 });
+    expect(report.removed).toEqual({ srBabyFoods: 345, fnddsBabyFoods: 152 });
+  });
+
+  it('stays within the download budget of 1 MB gzip per file', () => {
+    for (const f of ['public/data/foods.json', 'public/data/search-index.json', 'public/data/recipes.json']) {
+      expect(gzipSync(raw(f), { level: 9 }).length).toBeLessThan(1_000_000);
+    }
+  });
+});
+
+describe('aliases', () => {
+  const aliased = foodsFile.foods.filter((f): f is FoodRecord & { alias: NonNullable<FoodRecord['alias']> } => !!f.alias);
+
+  it('covers 200 to 300 common foods with unique display names', () => {
+    expect(aliased.length).toBeGreaterThanOrEqual(200);
+    expect(aliased.length).toBeLessThanOrEqual(300);
+    const names = aliased.map((f) => f.alias.displayName.toLowerCase());
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('explains every approximate alternative and never lists a name as both exact and approximate', () => {
+    const closest = aliased.filter((f) => f.alias.closest);
+    expect(closest.length).toBeGreaterThan(0);
+    for (const f of closest) {
+      expect(f.alias.closest!.note.length).toBeGreaterThan(20);
+      const exact = new Set(f.alias.terms.map((t) => t.toLowerCase()));
+      for (const t of f.alias.closest!.terms) expect(exact.has(t.toLowerCase())).toBe(false);
+    }
+  });
+
+  it('names split dals only as approximate alternatives of whole-seed records', () => {
+    for (const [id, term] of [['sr:172436', 'toor dal'], ['sr:174256', 'moong dal'], ['sr:174259', 'urad dal'], ['sr:173756', 'chana dal']]) {
+      const a = foods.get(id)!.alias!;
+      expect(a.terms).not.toContain(term);
+      expect(a.closest?.terms).toContain(term);
+    }
+  });
+});
+
+describe('reference recipes', () => {
+  const recipes = recipesFile.recipes;
+
+  it('has the 18 approved dishes, all estimated', () => {
+    expect(recipes.map((r) => r.name)).toEqual([
+      'Masala dosa', 'Pesarattu (moong dosa)', 'Coconut chutney', 'Tomato pappu (dal)', 'Rasam', 'Ven pongal',
+      'Lemon rice', 'Curd rice', 'Gongura pachadi', 'Toor dal tadka', 'Rajma (kidney bean curry)', 'Chole (chana masala)',
+      'Palak dal', 'Vegetable khichdi', 'Aloo sabzi (dry potato curry)', 'Bhindi fry', 'Aloo paratha',
+      'Masala chai (Indian cup, 150 ml)',
+    ]);
+    for (const r of recipes) expect(r.estimated).toBe(true);
+  });
+
+  it('never invents cooked or serving weights', () => {
+    for (const r of recipes) {
+      expect(r.cookedWeightGrams).toBeNull();
+      expect(r.servingWeightGrams).toBeNull();
+    }
+  });
+
+  it('uses only bundled foods, and lists missing ingredients by name with a reason', () => {
+    for (const r of recipes) {
+      for (const i of r.ingredients) {
+        if (i.foodId === null) expect(i.missingData).toBeTruthy();
+        else expect(foods.has(i.foodId)).toBe(true);
+      }
+    }
+    const missing = new Set(recipes.flatMap((r) => r.ingredients.filter((i) => i.foodId === null).map((i) => i.name)));
+    expect([...missing].sort()).toEqual(['Asafoetida (hing), ground', 'Curry leaves, fresh', 'Dried mango powder (amchur)']);
+  });
+
+  it('discloses the substitutions named in the technical plan', () => {
+    const sub = (id: string, name: RegExp) => recipes.find((r) => r.id === id)!.ingredients.find((i) => name.test(i.name))?.substitution;
+    expect(sub('recipe:masala-dosa', /^Urad dal/)).toMatch(/Whole urad/);
+    expect(sub('recipe:coconut-chutney', /Roasted chana/)).toMatch(/roasted/);
+    expect(sub('recipe:gongura-pachadi', /Gongura/)).toMatch(/closest/);
+  });
+
+  it('counts only table sugar in masala chai as added sugar', () => {
+    const flagged = recipes.flatMap((r) => r.ingredients.filter((i) => i.countsAsAddedSugar).map((i) => `${r.id}:${i.foodId}`));
+    expect(flagged).toEqual(['recipe:masala-chai:sr:169655']);
+  });
+
+  it('leaves out poha, which no usable source covers', () => {
+    expect(recipes.some((r) => /poha/i.test(r.name + r.aliases.join(' ')))).toBe(false);
+  });
+});
