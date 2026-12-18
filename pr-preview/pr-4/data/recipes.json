@@ -1,0 +1,1505 @@
+{
+  "format": 1,
+  "recipes": [
+    {
+      "id": "recipe:masala-dosa",
+      "name": "Masala dosa",
+      "region": "South Indian",
+      "servings": 4,
+      "servingDescription": "1 masala dosa with potato filling (the recipe makes 4)",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil).",
+        "Potatoes are boiled in their skins and peeled before weighing."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:169756",
+          "name": "Raw white rice, uncooked",
+          "grams": 150
+        },
+        {
+          "foodId": "sr:169758",
+          "name": "Parboiled rice, uncooked",
+          "grams": 150
+        },
+        {
+          "foodId": "sr:174259",
+          "name": "Urad dal, split, dry",
+          "grams": 100,
+          "substitution": "Whole urad beans (mature seeds, raw) stand in for split urad dal."
+        },
+        {
+          "foodId": "sr:171324",
+          "name": "Fenugreek seeds",
+          "grams": 3
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt (batter)",
+          "grams": 4
+        },
+        {
+          "foodId": "sr:170440",
+          "name": "Potatoes, boiled and peeled",
+          "grams": 350
+        },
+        {
+          "foodId": "sr:170000",
+          "name": "Onion, raw",
+          "grams": 100
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 8
+        },
+        {
+          "foodId": "sr:170929",
+          "name": "Mustard seeds",
+          "grams": 3,
+          "substitution": "Ground mustard seed stands in for whole mustard seeds."
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt (filling)",
+          "grams": 3
+        },
+        {
+          "foodId": null,
+          "name": "Curry leaves, fresh",
+          "grams": 2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower) (filling and griddle)",
+          "grams": 40
+        }
+      ],
+      "aliases": [
+        "masala dosai",
+        "masala dose"
+      ],
+      "notes": [
+        "Includes the potato filling; chutney and sambar are separate."
+      ],
+      "estimated": true
+    },
+    {
+      "id": "recipe:pesarattu",
+      "name": "Pesarattu (moong dosa)",
+      "region": "Telugu (Andhra)",
+      "servings": 4,
+      "servingDescription": "1 pesarattu (the recipe makes 4)",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:174256",
+          "name": "Whole green moong, dry",
+          "grams": 200
+        },
+        {
+          "foodId": "sr:169756",
+          "name": "Raw white rice, uncooked",
+          "grams": 25
+        },
+        {
+          "foodId": "sr:169231",
+          "name": "Ginger, fresh",
+          "grams": 10
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 6
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:170000",
+          "name": "Onion, raw, chopped (topping)",
+          "grams": 80
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 4
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower) (griddle)",
+          "grams": 20
+        }
+      ],
+      "aliases": [
+        "pesarattu dosa",
+        "green moong dosa",
+        "pesara attu"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:coconut-chutney",
+      "name": "Coconut chutney",
+      "region": "South Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe, served as a side",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:170169",
+          "name": "Fresh coconut, grated",
+          "grams": 100
+        },
+        {
+          "foodId": "sr:173756",
+          "name": "Roasted chana dal (putnalu, dalia)",
+          "grams": 20,
+          "substitution": "Raw whole chickpeas stand in for roasted split chickpeas (roasted chana dal). Roasting removes water, and the values of the two have not been compared."
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 6
+        },
+        {
+          "foodId": "sr:169231",
+          "name": "Ginger, fresh",
+          "grams": 3
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 3
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower) (tempering)",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:170929",
+          "name": "Mustard seeds",
+          "grams": 1,
+          "substitution": "Ground mustard seed stands in for whole mustard seeds."
+        },
+        {
+          "foodId": "sr:174259",
+          "name": "Urad dal, split (tempering)",
+          "grams": 2,
+          "substitution": "Whole urad beans (mature seeds, raw) stand in for split urad dal."
+        },
+        {
+          "foodId": null,
+          "name": "Curry leaves, fresh",
+          "grams": 1,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "kobbari pachadi",
+        "nariyal chutney",
+        "thengai chutney"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:tomato-pappu",
+      "name": "Tomato pappu (dal)",
+      "region": "Telugu (Andhra)",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:172436",
+          "name": "Toor dal, split, dry",
+          "grams": 150,
+          "substitution": "Whole pigeon peas (mature seeds, raw) stand in for split toor dal."
+        },
+        {
+          "foodId": "sr:170457",
+          "name": "Tomatoes, raw",
+          "grams": 200
+        },
+        {
+          "foodId": "sr:170000",
+          "name": "Onion, raw",
+          "grams": 60
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 6
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower)",
+          "grams": 10
+        },
+        {
+          "foodId": "sr:170929",
+          "name": "Mustard seeds",
+          "grams": 2,
+          "substitution": "Ground mustard seed stands in for whole mustard seeds."
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:169230",
+          "name": "Garlic, raw",
+          "grams": 6
+        },
+        {
+          "foodId": null,
+          "name": "Curry leaves, fresh",
+          "grams": 2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        },
+        {
+          "foodId": null,
+          "name": "Asafoetida (hing), ground",
+          "grams": 0.3,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "tomato pappu",
+        "tomato dal",
+        "tamata pappu"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:rasam",
+      "name": "Rasam",
+      "region": "South Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:167763",
+          "name": "Tamarind pulp",
+          "grams": 15,
+          "substitution": "USDA raw tamarind stands in for tamarind pulp; the record does not state how much water the pulp holds."
+        },
+        {
+          "foodId": "sr:170457",
+          "name": "Tomatoes, raw",
+          "grams": 150
+        },
+        {
+          "foodId": "sr:172436",
+          "name": "Toor dal, split, dry",
+          "grams": 30,
+          "substitution": "Whole pigeon peas (mature seeds, raw) stand in for split toor dal."
+        },
+        {
+          "foodId": "sr:170931",
+          "name": "Black pepper",
+          "grams": 2,
+          "substitution": "USDA black pepper does not state whether it is whole or ground."
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:170922",
+          "name": "Coriander seeds (rasam powder)",
+          "grams": 3
+        },
+        {
+          "foodId": "sr:168570",
+          "name": "Dried red chilies (rasam powder)",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:169230",
+          "name": "Garlic, raw",
+          "grams": 6
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 0.5
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:169997",
+          "name": "Coriander leaves, fresh",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:173647",
+          "name": "Water",
+          "grams": 700
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower) (tempering)",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:170929",
+          "name": "Mustard seeds",
+          "grams": 1,
+          "substitution": "Ground mustard seed stands in for whole mustard seeds."
+        },
+        {
+          "foodId": null,
+          "name": "Curry leaves, fresh",
+          "grams": 2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        },
+        {
+          "foodId": null,
+          "name": "Asafoetida (hing), ground",
+          "grams": 0.2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "charu",
+        "chaaru",
+        "saaru"
+      ],
+      "notes": [
+        "Rasam powder is written out from its single spices."
+      ],
+      "estimated": true
+    },
+    {
+      "id": "recipe:ven-pongal",
+      "name": "Ven pongal",
+      "region": "South Indian (Tamil)",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:169756",
+          "name": "Raw white rice, uncooked",
+          "grams": 150
+        },
+        {
+          "foodId": "sr:174256",
+          "name": "Moong dal, split, dry",
+          "grams": 75,
+          "substitution": "Whole mung beans (mature seeds, raw) stand in for split moong dal."
+        },
+        {
+          "foodId": "sr:171314",
+          "name": "Ghee",
+          "grams": 30
+        },
+        {
+          "foodId": "sr:170931",
+          "name": "Black pepper, whole",
+          "grams": 3,
+          "substitution": "USDA black pepper does not state whether it is whole or ground."
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:169231",
+          "name": "Ginger, fresh",
+          "grams": 8
+        },
+        {
+          "foodId": "sr:170162",
+          "name": "Cashews, raw",
+          "grams": 15
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 5
+        },
+        {
+          "foodId": null,
+          "name": "Curry leaves, fresh",
+          "grams": 1,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        },
+        {
+          "foodId": null,
+          "name": "Asafoetida (hing), ground",
+          "grams": 0.2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "khara pongal",
+        "ghee pongal",
+        "pongali"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:lemon-rice",
+      "name": "Lemon rice",
+      "region": "South Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:169756",
+          "name": "Raw white rice, uncooked",
+          "grams": 200
+        },
+        {
+          "foodId": "sr:167747",
+          "name": "Lemon juice, fresh",
+          "grams": 30
+        },
+        {
+          "foodId": "sr:172430",
+          "name": "Peanuts, raw",
+          "grams": 25
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower)",
+          "grams": 20
+        },
+        {
+          "foodId": "sr:170929",
+          "name": "Mustard seeds",
+          "grams": 2,
+          "substitution": "Ground mustard seed stands in for whole mustard seeds."
+        },
+        {
+          "foodId": "sr:173756",
+          "name": "Chana dal, split, dry (tempering)",
+          "grams": 5,
+          "substitution": "Whole chickpeas (mature seeds, raw) stand in for split chana dal."
+        },
+        {
+          "foodId": "sr:174259",
+          "name": "Urad dal, split (tempering)",
+          "grams": 5,
+          "substitution": "Whole urad beans (mature seeds, raw) stand in for split urad dal."
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 6
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 5
+        },
+        {
+          "foodId": null,
+          "name": "Curry leaves, fresh",
+          "grams": 2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        },
+        {
+          "foodId": null,
+          "name": "Asafoetida (hing), ground",
+          "grams": 0.2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "chitrannam",
+        "nimmakaya pulihora",
+        "elumichai sadam"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:curd-rice",
+      "name": "Curd rice",
+      "region": "South Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:169756",
+          "name": "Raw white rice, uncooked",
+          "grams": 150
+        },
+        {
+          "foodId": "sr:171284",
+          "name": "Curd (whole-milk plain yogurt)",
+          "grams": 300
+        },
+        {
+          "foodId": "sr:171265",
+          "name": "Whole milk",
+          "grams": 100
+        },
+        {
+          "foodId": "sr:169231",
+          "name": "Ginger, fresh",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 4
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 4
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower) (tempering)",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:170929",
+          "name": "Mustard seeds",
+          "grams": 1,
+          "substitution": "Ground mustard seed stands in for whole mustard seeds."
+        },
+        {
+          "foodId": "sr:169997",
+          "name": "Coriander leaves, fresh",
+          "grams": 5
+        },
+        {
+          "foodId": null,
+          "name": "Curry leaves, fresh",
+          "grams": 1,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "perugu annam",
+        "dahi chawal",
+        "thayir sadam",
+        "daddojanam"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:gongura-pachadi",
+      "name": "Gongura pachadi",
+      "region": "Telugu (Andhra)",
+      "servings": 8,
+      "servingDescription": "One of 8 equal portions of the whole recipe, served as a condiment",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe."
+      ],
+      "ingredients": [
+        {
+          "foodId": null,
+          "name": "Gongura (roselle) leaves, fresh",
+          "grams": 200,
+          "missingData": "USDA has a roselle record, but it does not state which part of the plant it describes, so it cannot stand in for the leaves."
+        },
+        {
+          "foodId": "sr:171016",
+          "name": "Sesame oil",
+          "grams": 30
+        },
+        {
+          "foodId": "sr:168570",
+          "name": "Dried red chilies",
+          "grams": 8
+        },
+        {
+          "foodId": "sr:169230",
+          "name": "Garlic, raw",
+          "grams": 15
+        },
+        {
+          "foodId": "sr:170929",
+          "name": "Mustard seeds",
+          "grams": 2,
+          "substitution": "Ground mustard seed stands in for whole mustard seeds."
+        },
+        {
+          "foodId": "sr:171324",
+          "name": "Fenugreek seeds",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 8
+        },
+        {
+          "foodId": null,
+          "name": "Asafoetida (hing), ground",
+          "grams": 0.2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "gongura chutney",
+        "pulicha keerai thokku",
+        "ambadi chutney"
+      ],
+      "notes": [
+        "The main ingredient, gongura leaves, has no usable data, so totals are always partial (\"at least\")."
+      ],
+      "estimated": true
+    },
+    {
+      "id": "recipe:toor-dal-tadka",
+      "name": "Toor dal tadka",
+      "region": "North Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:172436",
+          "name": "Toor dal, split, dry",
+          "grams": 150,
+          "substitution": "Whole pigeon peas (mature seeds, raw) stand in for split toor dal."
+        },
+        {
+          "foodId": "sr:171314",
+          "name": "Ghee",
+          "grams": 15
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:169230",
+          "name": "Garlic, raw",
+          "grams": 8
+        },
+        {
+          "foodId": "sr:170000",
+          "name": "Onion, raw",
+          "grams": 80
+        },
+        {
+          "foodId": "sr:170457",
+          "name": "Tomatoes, raw",
+          "grams": 100
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 4
+        },
+        {
+          "foodId": "sr:170932",
+          "name": "Red chili powder",
+          "grams": 1,
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:169997",
+          "name": "Coriander leaves, fresh",
+          "grams": 5
+        },
+        {
+          "foodId": null,
+          "name": "Asafoetida (hing), ground",
+          "grams": 0.3,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "dal tadka",
+        "arhar dal tadka",
+        "dal fry"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:rajma",
+      "name": "Rajma (kidney bean curry)",
+      "region": "North Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil).",
+        "Kidney beans are weighed dry, before soaking."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:173744",
+          "name": "Red kidney beans, dry",
+          "grams": 200
+        },
+        {
+          "foodId": "sr:170000",
+          "name": "Onion, raw",
+          "grams": 120
+        },
+        {
+          "foodId": "sr:170457",
+          "name": "Tomatoes, raw",
+          "grams": 200
+        },
+        {
+          "foodId": "sr:169231",
+          "name": "Ginger, fresh",
+          "grams": 8
+        },
+        {
+          "foodId": "sr:169230",
+          "name": "Garlic, raw",
+          "grams": 8
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower)",
+          "grams": 20
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:170922",
+          "name": "Ground coriander",
+          "grams": 3,
+          "substitution": "USDA coriander seed stands in for ground coriander; the record does not state whether the seed is whole or ground."
+        },
+        {
+          "foodId": "sr:170932",
+          "name": "Red chili powder",
+          "grams": 2,
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:171320",
+          "name": "Cinnamon (garam masala)",
+          "grams": 0.5
+        },
+        {
+          "foodId": "sr:171321",
+          "name": "Cloves (garam masala)",
+          "grams": 0.3
+        },
+        {
+          "foodId": "sr:170919",
+          "name": "Cardamom (garam masala)",
+          "grams": 0.3
+        },
+        {
+          "foodId": "sr:170931",
+          "name": "Black pepper (garam masala)",
+          "grams": 0.5
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 6
+        },
+        {
+          "foodId": "sr:169997",
+          "name": "Coriander leaves, fresh",
+          "grams": 5
+        }
+      ],
+      "aliases": [
+        "rajma masala",
+        "rajma curry"
+      ],
+      "notes": [
+        "Garam masala is written out from its single spices."
+      ],
+      "estimated": true
+    },
+    {
+      "id": "recipe:chole",
+      "name": "Chole (chana masala)",
+      "region": "North Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil).",
+        "Chickpeas are weighed dry, before soaking."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:173756",
+          "name": "Chickpeas (kabuli chana), dry",
+          "grams": 200
+        },
+        {
+          "foodId": "sr:170000",
+          "name": "Onion, raw",
+          "grams": 120
+        },
+        {
+          "foodId": "sr:170457",
+          "name": "Tomatoes, raw",
+          "grams": 200
+        },
+        {
+          "foodId": "sr:169231",
+          "name": "Ginger, fresh",
+          "grams": 8
+        },
+        {
+          "foodId": "sr:169230",
+          "name": "Garlic, raw",
+          "grams": 8
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower)",
+          "grams": 20
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:170922",
+          "name": "Ground coriander",
+          "grams": 4,
+          "substitution": "USDA coriander seed stands in for ground coriander; the record does not state whether the seed is whole or ground."
+        },
+        {
+          "foodId": "sr:170932",
+          "name": "Red chili powder",
+          "grams": 2,
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:171320",
+          "name": "Cinnamon (garam masala)",
+          "grams": 0.5
+        },
+        {
+          "foodId": "sr:171321",
+          "name": "Cloves (garam masala)",
+          "grams": 0.3
+        },
+        {
+          "foodId": "sr:170919",
+          "name": "Cardamom (garam masala)",
+          "grams": 0.3
+        },
+        {
+          "foodId": "sr:170931",
+          "name": "Black pepper (garam masala)",
+          "grams": 0.5
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 6
+        },
+        {
+          "foodId": "sr:169997",
+          "name": "Coriander leaves, fresh",
+          "grams": 5
+        },
+        {
+          "foodId": null,
+          "name": "Dried mango powder (amchur)",
+          "grams": 2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "chana masala",
+        "chole masala",
+        "chhole"
+      ],
+      "notes": [
+        "Garam masala is written out from its single spices."
+      ],
+      "estimated": true
+    },
+    {
+      "id": "recipe:palak-dal",
+      "name": "Palak dal",
+      "region": "Pan-Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:172436",
+          "name": "Toor dal, split, dry",
+          "grams": 120,
+          "substitution": "Whole pigeon peas (mature seeds, raw) stand in for split toor dal."
+        },
+        {
+          "foodId": "sr:168462",
+          "name": "Spinach (palak), raw",
+          "grams": 200
+        },
+        {
+          "foodId": "sr:170000",
+          "name": "Onion, raw",
+          "grams": 60
+        },
+        {
+          "foodId": "sr:170457",
+          "name": "Tomatoes, raw",
+          "grams": 80
+        },
+        {
+          "foodId": "sr:169230",
+          "name": "Garlic, raw",
+          "grams": 6
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 4
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower)",
+          "grams": 10
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 5
+        }
+      ],
+      "aliases": [
+        "dal palak",
+        "palakura pappu",
+        "spinach dal"
+      ],
+      "notes": [
+        "Made with toor dal; moong dal is a common alternative."
+      ],
+      "estimated": true
+    },
+    {
+      "id": "recipe:vegetable-khichdi",
+      "name": "Vegetable khichdi",
+      "region": "Pan-Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Rice is unenriched white rice, as usually sold in India."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:169756",
+          "name": "Raw white rice, uncooked",
+          "grams": 120
+        },
+        {
+          "foodId": "sr:174256",
+          "name": "Moong dal, split, dry",
+          "grams": 80,
+          "substitution": "Whole mung beans (mature seeds, raw) stand in for split moong dal."
+        },
+        {
+          "foodId": "sr:170393",
+          "name": "Carrot, raw",
+          "grams": 60
+        },
+        {
+          "foodId": "sr:170016",
+          "name": "Green peas, frozen",
+          "grams": 60
+        },
+        {
+          "foodId": "sr:170026",
+          "name": "Potato, raw, peeled",
+          "grams": 80,
+          "substitution": "USDA has no raw peeled potato; raw potato with skin stands in for it."
+        },
+        {
+          "foodId": "sr:171314",
+          "name": "Ghee",
+          "grams": 15
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:169231",
+          "name": "Ginger, fresh",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 5
+        }
+      ],
+      "aliases": [
+        "khichri",
+        "kichdi",
+        "veg khichdi"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:aloo-sabzi",
+      "name": "Aloo sabzi (dry potato curry)",
+      "region": "Pan-Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil).",
+        "Potatoes are boiled in their skins and peeled before weighing."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:170440",
+          "name": "Potatoes, boiled and peeled",
+          "grams": 450
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower)",
+          "grams": 20
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:170932",
+          "name": "Red chili powder",
+          "grams": 1.5,
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
+        },
+        {
+          "foodId": "sr:170922",
+          "name": "Ground coriander",
+          "grams": 2,
+          "substitution": "USDA coriander seed stands in for ground coriander; the record does not state whether the seed is whole or ground."
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 4
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:169997",
+          "name": "Coriander leaves, fresh",
+          "grams": 5
+        }
+      ],
+      "aliases": [
+        "aloo ki sabzi",
+        "potato sabzi",
+        "bangaladumpa koora",
+        "jeera aloo"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:bhindi-fry",
+      "name": "Bhindi fry",
+      "region": "Pan-Indian",
+      "servings": 4,
+      "servingDescription": "One of 4 equal portions of the whole recipe",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Cooking oil is taken as sunflower oil (USDA linoleic sunflower oil)."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:169260",
+          "name": "Okra (bhindi), raw",
+          "grams": 400
+        },
+        {
+          "foodId": "sr:171025",
+          "name": "Cooking oil (sunflower)",
+          "grams": 30
+        },
+        {
+          "foodId": "sr:170000",
+          "name": "Onion, raw",
+          "grams": 60
+        },
+        {
+          "foodId": "sr:172231",
+          "name": "Turmeric, ground",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:170932",
+          "name": "Red chili powder",
+          "grams": 2,
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
+        },
+        {
+          "foodId": "sr:170922",
+          "name": "Ground coriander",
+          "grams": 2,
+          "substitution": "USDA coriander seed stands in for ground coriander; the record does not state whether the seed is whole or ground."
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 4
+        },
+        {
+          "foodId": null,
+          "name": "Dried mango powder (amchur)",
+          "grams": 2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "bhindi masala",
+        "bendakaya fry",
+        "okra fry",
+        "vendakkai poriyal"
+      ],
+      "notes": [
+        "Shallow-fried, so all the oil is counted."
+      ],
+      "estimated": true
+    },
+    {
+      "id": "recipe:aloo-paratha",
+      "name": "Aloo paratha",
+      "region": "North Indian",
+      "servings": 4,
+      "servingDescription": "1 aloo paratha (the recipe makes 4)",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Potatoes are boiled in their skins and peeled before weighing.",
+        "All the ghee used for cooking is counted."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:168893",
+          "name": "Whole wheat flour (atta)",
+          "grams": 240
+        },
+        {
+          "foodId": "sr:170440",
+          "name": "Potatoes, boiled and peeled",
+          "grams": 270
+        },
+        {
+          "foodId": "sr:170497",
+          "name": "Green chilies, raw",
+          "grams": 6
+        },
+        {
+          "foodId": "sr:169997",
+          "name": "Coriander leaves, fresh",
+          "grams": 8
+        },
+        {
+          "foodId": "sr:170923",
+          "name": "Cumin seeds",
+          "grams": 1
+        },
+        {
+          "foodId": "sr:170932",
+          "name": "Red chili powder",
+          "grams": 1,
+          "substitution": "Ground red (cayenne) pepper stands in for Indian red chili powder; the chili varieties differ and the values have not been compared."
+        },
+        {
+          "foodId": "sr:173468",
+          "name": "Salt",
+          "grams": 5
+        },
+        {
+          "foodId": "sr:171314",
+          "name": "Ghee (cooking)",
+          "grams": 30
+        },
+        {
+          "foodId": null,
+          "name": "Dried mango powder (amchur)",
+          "grams": 2,
+          "missingData": "No public-domain nutrient data for this ingredient."
+        }
+      ],
+      "aliases": [
+        "aloo parantha",
+        "potato paratha",
+        "alu paratha"
+      ],
+      "notes": [],
+      "estimated": true
+    },
+    {
+      "id": "recipe:masala-chai",
+      "name": "Masala chai",
+      "region": "Pan-Indian",
+      "servings": 1,
+      "servingDescription": "1 cup (the recipe makes 1; finished volume not measured)",
+      "cookedWeightGrams": null,
+      "servingWeightGrams": null,
+      "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
+      "assumptions": [
+        "Ingredient weights are as added to the pot, in the state named for each ingredient.",
+        "Cooked weight and serving weight have not been measured, so the dish is logged by servings only.",
+        "Water lost or absorbed during cooking does not change the nutrients per serving, because servings are equal shares of the whole recipe.",
+        "Tea is brewed with water first; the brewed tea record stands in for leaves boiled in water."
+      ],
+      "ingredients": [
+        {
+          "foodId": "sr:173227",
+          "name": "Black tea, brewed",
+          "grams": 100
+        },
+        {
+          "foodId": "sr:171265",
+          "name": "Whole milk",
+          "grams": 50
+        },
+        {
+          "foodId": "sr:169655",
+          "name": "Sugar",
+          "grams": 8,
+          "countsAsAddedSugar": true
+        },
+        {
+          "foodId": "sr:169231",
+          "name": "Ginger, fresh",
+          "grams": 2
+        },
+        {
+          "foodId": "sr:170919",
+          "name": "Cardamom",
+          "grams": 0.3
+        }
+      ],
+      "aliases": [
+        "chai",
+        "masala tea",
+        "adrak chai",
+        "cutting chai"
+      ],
+      "notes": [
+        "The sugar counts as added sugar, the same method FPED uses."
+      ],
+      "estimated": true
+    }
+  ]
+}
