@@ -18,8 +18,11 @@ export type NutrientKey = (typeof NUTRIENTS)[number]['key'];
 /** Per 100 g, in NUTRIENTS order. `null` means unknown and is never treated as 0; 0 is a real zero. */
 export type NutrientValues = (number | null)[];
 
-/** Where a nutrient value came from. */
-export type NutrientSource = 'sr' | 'fndds' | 'fped' | 'foundation';
+/**
+ * Where a nutrient value came from. `review`: a reviewed added-sugar value for a plain SR Legacy
+ * ingredient (data/curated/added-sugar-reviews.csv), 0 for no added sugar or the total sugar of a sweetener.
+ */
+export type NutrientSource = 'sr' | 'fndds' | 'fped' | 'foundation' | 'review';
 
 export interface Portion {
   /** The household measure exactly as USDA describes it, e.g. "1 cup, chopped". */
@@ -57,6 +60,13 @@ export interface FoodRecord {
   estimated?: NutrientKey[];
   /** Source values withheld from `nutrients` (shown as unavailable) because they failed a consistency check. */
   audit?: Partial<Record<NutrientKey, { value: number; reason: string }>>;
+  /**
+   * Reviewed decisions for values USDA does not supply (data/curated/added-sugar-reviews.csv). These values
+   * are the app's own review, not USDA data: `sources` tags them `review` and this records why.
+   * `none`: a plain single ingredient with no added sugar (stored as 0). `sweetener`: the food is itself
+   * an added sugar (stored as its total sugar).
+   */
+  reviews?: { addedSugar?: { status: 'none' | 'sweetener'; reason: string } };
   portions: Portion[];
   alias?: FoodAlias;
 }

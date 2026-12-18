@@ -53,6 +53,19 @@ export interface WithheldValues {
   reason: string;
 }
 
+/**
+ * A reviewed added-sugar decision for an SR Legacy food, which has no USDA added-sugar value
+ * (data/curated/added-sugar-reviews.csv). `none`: a plain single ingredient reviewed as containing no
+ * added sugar, stored as a genuine 0. `sweetener`: the food is itself an added sugar (table sugar), so
+ * its added sugar equals its total sugar.
+ */
+export interface AddedSugarReview {
+  foodId: string;
+  status: 'none' | 'sweetener';
+  usdaName: string;
+  reason: string;
+}
+
 export interface BuildInput {
   sr: SrTables;
   fndds: FnddsTables;
@@ -61,6 +74,7 @@ export interface BuildInput {
   foundation: FoundationTables | null;
   aliases: AliasRow[];
   withheld?: WithheldValues[];
+  addedSugarReviews?: AddedSugarReview[];
 }
 
 export interface Flag {
@@ -191,6 +205,7 @@ export function buildFoods(input: BuildInput): BuildResult {
   applyFoundationPairings(foods, input.pairings, input.foundation);
   applyAliases(foods, input.aliases);
   flags.push(...applyWithheld(foods, input.withheld ?? []));
+  flags.push(...applyAddedSugarReviews(foods, input.addedSugarReviews ?? []));
   foods.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   flags.push(...consistencyChecks(foods));
   validate(foods);
@@ -266,6 +281,48 @@ export function applyWithheld(foods: FoodRecord[], withheld: WithheldValues[]): 
       food.nutrients[i] = null;
     }
     flags.push({ id: food.id, name: food.name, check: 'reviewed-withheld', detail: `${w.nutrients.join(', ')} withheld: ${w.reason}` });
+  }
+  return flags;
+}
+
+/**
+ * Reviewed added-sugar values for SR Legacy foods. Only foods whose added sugar is unknown can be
+ * reviewed, the USDA name must match (so a review cannot drift onto another food), and a sweetener
+ * needs a known total sugar. The value is tagged `sources.addedSugar = "review"`.
+ */
+/** USDA names that may hide added sugar: such foods are never reviewed as having none. */
+export const AMBIGUOUS_FOR_NO_ADDED_SUGAR =
+  /sweet|sugar|syrup|honey|molasses|flavou?r|candied|glazed|frosted|dessert|jam\b|jelly|chocolate|cocoa|\bmix|dressing|sauce|ketchup|cereal|cookie|cake|snack|beverage, .*drink|juice drink|nectar|cocktail|canned/i;
+
+export function applyAddedSugarReviews(foods: FoodRecord[], reviews: AddedSugarReview[]): Flag[] {
+  const byId = new Map(foods.map((f) => [f.id, f]));
+  const seen = new Set<string>();
+  const flags: Flag[] = [];
+  for (const r of reviews) {
+    const food = byId.get(r.foodId);
+    if (!food) throw new Error(`Added-sugar review: unknown food ${r.foodId}`);
+    if (seen.has(r.foodId)) throw new Error(`Added-sugar review: ${r.foodId} listed twice`);
+    seen.add(r.foodId);
+    if (food.dataset !== 'sr') throw new Error(`Added-sugar review for ${r.foodId}: only SR Legacy foods lack added sugar`);
+    if (food.name !== r.usdaName) throw new Error(`Added-sugar review for ${r.foodId}: name "${r.usdaName}" does not match "${food.name}"`);
+    if (!r.reason.trim()) throw new Error(`Added-sugar review for ${r.foodId}: a reason is required`);
+    if (food.nutrients[ADDED] !== null || food.audit?.addedSugar) {
+      throw new Error(`Added-sugar review for ${r.foodId}: added sugar is not unknown`);
+    }
+    let value: number;
+    if (r.status === 'none' && AMBIGUOUS_FOR_NO_ADDED_SUGAR.test(food.name)) {
+      throw new Error(`Added-sugar review for ${r.foodId}: "${food.name}" may be sweetened, flavored or mixed, so no zero is inferred`);
+    }
+    if (r.status === 'none') value = 0;
+    else if (r.status === 'sweetener') {
+      const sugar = food.nutrients[nutrientIndex('sugar')];
+      if (sugar === null) throw new Error(`Added-sugar review for ${r.foodId}: a sweetener needs a known total sugar`);
+      value = sugar;
+    } else throw new Error(`Added-sugar review for ${r.foodId}: unknown status "${String(r.status)}"`);
+    food.nutrients[ADDED] = value;
+    food.sources = { ...food.sources, addedSugar: 'review' };
+    food.reviews = { addedSugar: { status: r.status, reason: r.reason } };
+    flags.push({ id: food.id, name: food.name, check: 'reviewed-added-sugar', detail: `${r.status}: ${r.reason}` });
   }
   return flags;
 }

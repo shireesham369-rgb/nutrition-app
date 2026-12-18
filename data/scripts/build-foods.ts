@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { NUTRIENTS, type FoodsFile } from '../../src/nutrition/foodRecord.ts';
-import { buildFoods, type FoundationPairing, type WithheldValues } from './lib/buildFoods.ts';
+import { buildFoods, type AddedSugarReview, type FoundationPairing, type WithheldValues } from './lib/buildFoods.ts';
 import { parseFpedRows } from './lib/fped.ts';
 import { openZip, parseCsv, readFpedSheet } from './lib/io.ts';
 import { verifyNutrientTable } from './lib/nutrientMap.ts';
@@ -47,6 +47,10 @@ const withheld: WithheldValues[] = parseCsv(readFileSync(join(curated, 'withheld
   if (!r.evidence?.trim() || !r.reviewed_by?.trim()) throw new Error(`withheld-values.csv: ${r.food_id} needs evidence and reviewed_by`);
   return { foodId: r.food_id, nutrients: r.nutrients.split('|').filter(Boolean) as WithheldValues['nutrients'], reason: r.reason };
 });
+const addedSugarReviews: AddedSugarReview[] = parseCsv(readFileSync(join(curated, 'added-sugar-reviews.csv'), 'utf8')).map((r) => {
+  if (!r.reviewed_by?.trim()) throw new Error(`added-sugar-reviews.csv: ${r.food_id} needs reviewed_by`);
+  return { foodId: r.food_id, status: r.status as AddedSugarReview['status'], usdaName: r.usda_name, reason: r.reason };
+});
 const aliases = readAliases(readFileSync(join(curated, 'aliases.csv'), 'utf8'));
 const result = buildFoods({
   sr: {
@@ -67,6 +71,7 @@ const result = buildFoods({
   foundation,
   aliases,
   withheld,
+  addedSugarReviews,
 });
 
 const counts = {

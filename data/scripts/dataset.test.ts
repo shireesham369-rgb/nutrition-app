@@ -38,10 +38,32 @@ describe('bundled foods', () => {
   });
 
   it('keeps unknown added sugar as null for SR ingredients and genuine zeros for FNDDS foods', () => {
-    expect(v('sr:171265', 'addedSugar')).toBeNull(); // whole milk: SR has no added sugar
+    expect(v('sr:170720', 'addedSugar')).toBeNull(); // an unreviewed SR food: SR has no added sugar
     expect(v('fndds:51300175', 'addedSugar')).toBe(0); // roti
     expect(v('fndds:41305050', 'addedSugar')).toBe(0); // dal
     expect(v('fndds:55702000', 'addedSugar')).toBe(0); // idli
+  });
+
+  it('applies the reviewed added-sugar decisions, and only to the reviewed SR foods', () => {
+    const reviews = raw('data/curated/added-sugar-reviews.csv').toString().trim().split('\n').slice(1).map((l) => l.split(','));
+    const reviewed = new Map(reviews.map((c) => [c[0], c[1]]));
+    expect(reviewed.size).toBe(45);
+    for (const f of foodsFile.foods) {
+      const status = reviewed.get(f.id);
+      if (status) {
+        expect(f.sources?.addedSugar).toBe('review');
+        expect(f.reviews?.addedSugar?.status).toBe(status);
+        expect(v(f.id, 'addedSugar')).toBe(status === 'none' ? 0 : v(f.id, 'sugar'));
+      } else {
+        expect(f.sources?.addedSugar).not.toBe('review');
+        expect(f.reviews).toBeUndefined();
+        if (f.dataset === 'sr') expect(v(f.id, 'addedSugar')).toBeNull();
+      }
+    }
+    expect(v('sr:171265', 'addedSugar')).toBe(0); // whole milk: its sugar is naturally occurring lactose
+    expect(v('sr:169655', 'addedSugar')).toBe(99.8); // granulated sugar: a sweetener
+    // Every SR ingredient of a reference recipe is reviewed, so no recipe's added sugar is lost to an unreviewed food.
+    for (const r of recipesFile.recipes) for (const i of r.ingredients) if (i.foodId?.startsWith('sr:')) expect(reviewed.has(i.foodId)).toBe(true);
   });
 
   it('matches the technical plan spot checks for FPED added sugar', () => {
@@ -229,8 +251,9 @@ describe('reference recipes', () => {
     expect(all).toContain('partial'); // e.g. gongura pachadi: the leaves have no data
     expect(coverage(recipes.find((r) => r.id === 'recipe:pesarattu')!, 'energy')).toBe('complete');
     expect(coverage(recipes.find((r) => r.id === 'recipe:gongura-pachadi')!, 'energy')).toBe('partial');
-    // SR ingredients have no added sugar, so a recipe without a flagged added-sugar ingredient has no added-sugar data.
-    expect(coverage(recipes.find((r) => r.id === 'recipe:rasam')!, 'addedSugar')).toBe('unknown');
+    // Reviewed ingredients have a known added sugar (0), so only the ingredients with no data leave rasam partial.
+    expect(coverage(recipes.find((r) => r.id === 'recipe:rasam')!, 'addedSugar')).toBe('partial');
+    expect(coverage(recipes.find((r) => r.id === 'recipe:pesarattu')!, 'addedSugar')).toBe('complete');
     // A missing ingredient is null, never zero, so it can only lower confidence, never the total.
     for (const r of recipes) for (const i of r.ingredients) if (i.foodId === null) expect('grams' in i && i.missingData).toBeTruthy();
   });

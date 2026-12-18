@@ -134,6 +134,33 @@ describe('buildFoods', () => {
     expect(() => buildFoods({ ...input(), foundation, pairings: [{ ...pairing, nutrients: ['energy'] }] })).toThrow(/energy/);
     expect(() => buildFoods({ ...input(), foundation, pairings: [{ ...pairing, nutrients: ['addedSugar'] }] })).toThrow(/added sugar/);
   });
+
+  it('applies reviewed added-sugar decisions to SR foods only, by exact USDA name', () => {
+    const none = { foodId: 'sr:100', status: 'none' as const, usdaName: 'Milk, whole', reason: 'Plain milk' };
+    const built = buildFoods({ ...input(), addedSugarReviews: [none] });
+    const milk = built.foods.find((f) => f.id === 'sr:100')!;
+    expect(at(milk, 'addedSugar')).toBe(0); // a genuine, reviewed zero
+    expect(milk.sources).toEqual({ addedSugar: 'review' });
+    expect(milk.reviews).toEqual({ addedSugar: { status: 'none', reason: 'Plain milk' } });
+    expect(milk.estimated).toBeUndefined();
+    expect(at(built.foods.find((f) => f.id === 'sr:102')!, 'addedSugar')).toBeNull(); // not reviewed: unknown
+    expect(built.flags.find((f) => f.id === 'sr:100')?.check).toBe('reviewed-added-sugar');
+    // A sweetener's added sugar equals its total sugar, never invented.
+    const sweet = buildFoods({ ...input(), addedSugarReviews: [{ ...none, status: 'sweetener' }] });
+    expect(at(sweet.foods.find((f) => f.id === 'sr:100')!, 'addedSugar')).toBe(5.05);
+    const fails = (r: object) => expect(() => buildFoods({ ...input(), addedSugarReviews: [{ ...none, ...r }] })).toThrow();
+    fails({ usdaName: 'Milk, skim' }); // name drift
+    fails({ foodId: 'fndds:92306800', usdaName: 'Tea, hot, with milk' }); // FNDDS already has FPED
+    fails({ foodId: 'fndds:92305010', usdaName: 'Tea, sweetened' }); // withheld FPED stays unknown
+    fails({ foodId: 'sr:102', usdaName: 'Fast foods, hamburger', status: 'sweetener' }); // no total sugar
+    fails({ reason: ' ' });
+    // A food whose name suggests sweetening, flavoring or mixing is never given a reviewed zero.
+    const sweetened = input();
+    sweetened.sr.food.push({ fdc_id: '103', description: 'Yogurt, fruit, low fat, sweetened', food_category_id: '1' });
+    expect(() => buildFoods({ ...sweetened, addedSugarReviews: [{ ...none, foodId: 'sr:103', usdaName: 'Yogurt, fruit, low fat, sweetened' }] })).toThrow(/no zero is inferred/);
+    fails({ status: 'maybe' });
+    expect(() => buildFoods({ ...input(), addedSugarReviews: [none, none] })).toThrow(/twice/);
+  });
 });
 
 describe('applyAliases', () => {
