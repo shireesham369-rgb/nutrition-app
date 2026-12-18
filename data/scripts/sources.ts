@@ -1,6 +1,6 @@
 // Shared helpers for the official USDA source files listed in data/sources.json.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 export const dataDir = resolve(import.meta.dirname, '..');
@@ -33,4 +33,14 @@ export function readVerified(src: SourceFile): Buffer {
     throw new Error(`${src.file}: checksum mismatch. Expected ${src.sha256}, got ${actual}.`);
   }
   return buf;
+}
+
+/**
+ * The source files the build actually reads. Foundation Foods is read only when reviewed pairings exist
+ * (data/curated/foundation-pairings.csv has rows), so it is not downloaded or checked until then.
+ */
+export function requiredSources(all = false): SourceFile[] {
+  const pairings = join(dataDir, 'curated', 'foundation-pairings.csv');
+  const hasPairings = existsSync(pairings) && readFileSync(pairings, 'utf8').trim().split('\n').length > 1;
+  return readSources().files.filter((f) => all || f.id !== 'foundation' || hasPairings);
 }

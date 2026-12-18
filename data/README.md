@@ -9,7 +9,9 @@ The app bundles USDA public-domain food data, prepared at build time into `publi
 | Verify checksums, reproducibility and source values | `npm run data:verify` |
 
 Sources (`data/sources.json`): SR Legacy 2018-04, FNDDS 2021–2023 (FoodData Central 2024-10-31),
-FPED 2021–2023 and Foundation Foods 2026-10-29 (used only through reviewed pairings).
+FPED 2021–2023 and Foundation Foods 2026-10-29 (used only through reviewed pairings, so it is downloaded and
+checked only once `foundation-pairings.csv` has rows; `npm run data:download -- --all` fetches it anyway).
+Downloads that fail their checksum are retried, bypassing cached copies, and are never saved.
 
 ## Outputs
 

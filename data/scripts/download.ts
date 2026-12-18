@@ -3,7 +3,7 @@
 // source file is deliberately added or changed; it writes the new checksums.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { rawDir, readSources, sha256, sourcesPath } from './sources.ts';
+import { rawDir, readSources, requiredSources, sha256, sourcesPath } from './sources.ts';
 
 const record = process.argv.includes('--record');
 
@@ -20,7 +20,8 @@ async function download(url: string, expected: string | null): Promise<Uint8Arra
   for (let attempt = 1; attempt <= 3; attempt++) {
     if (attempt > 1) await new Promise((r) => setTimeout(r, 5000 * (attempt - 1)));
     process.stdout.write(`Downloading ${url}${attempt > 1 ? ` (attempt ${attempt})` : ''}\n`);
-    const res = await fetch(url);
+    // A retry bypasses any stale cached copy: FoodData Central's CDN has served an older file at the same URL.
+    const res = await fetch(attempt === 1 ? url : `${url}?nocache=${Date.now()}`);
     const body = new Uint8Array(await res.arrayBuffer());
     const type = res.headers.get('content-type') ?? 'unknown type';
     if (!res.ok) problem = `HTTP ${res.status}, ${type}`;
@@ -34,7 +35,9 @@ async function download(url: string, expected: string | null): Promise<Uint8Arra
 const sources = readSources();
 mkdirSync(rawDir, { recursive: true });
 
-for (const src of sources.files) {
+// --all also fetches files the build does not read yet (Foundation Foods without pairings).
+const wanted = new Set(requiredSources(process.argv.includes('--all') || record).map((f) => f.id));
+for (const src of sources.files.filter((f) => wanted.has(f.id))) {
   const path = join(rawDir, src.file);
   if (!existsSync(path)) writeFileSync(path, await download(src.url, src.sha256));
   const actual = sha256(readFileSync(path));

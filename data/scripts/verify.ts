@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
 import * as XLSX from 'xlsx';
 import type { FoodsFile, NutrientKey } from '../../src/nutrition/foodRecord.ts';
-import { dataDir, readSources, readVerified, type SourceFile } from './sources.ts';
+import { dataDir, readVerified, requiredSources, type SourceFile } from './sources.ts';
 
 const root = resolve(dataDir, '..');
 const failures: string[] = [];
@@ -21,9 +21,8 @@ const check = (ok: boolean, message: string) => {
 };
 
 // 1. Checksums
-const sources = readSources();
 const files = new Map<SourceFile['id'], Buffer>();
-for (const src of sources.files) {
+for (const src of requiredSources()) {
   try {
     files.set(src.id, readVerified(src));
     check(true, `checksum ${src.file}`);
