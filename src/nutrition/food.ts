@@ -1,5 +1,5 @@
 // Database foods (per 100 g) and custom foods (per serving), as loggable items (spec rule 1).
-import type { Measure, LoggableItem, PersonalUnit } from './amount.ts';
+import type { AddedSugarProvenance, Measure, LoggableItem, PersonalUnit } from './amount.ts';
 import { NUTRIENTS, type FoodRecord, type NutrientKey } from './foodRecord.ts';
 import { nutritionFromValues, scaleNutrition } from './nutrientValue.ts';
 import { LIMITS, NutritionInputError, requireNutrientValue, requirePositive, requireText } from './validate.ts';
@@ -36,6 +36,25 @@ function checkNutrients(field: string, values: readonly (number | null)[]): void
   values.forEach((v, i) => requireNutrientValue(`${field}.${NUTRIENTS[i].key}`, v));
 }
 
+const ADDED_SUGAR = NUTRIENTS.findIndex((n) => n.key === 'addedSugar');
+
+/**
+ * Where a database food's added sugar comes from. A reviewed value is tagged `review` in the data and
+ * is never reported as USDA's. An unknown or withheld value is `unavailable` (the limited-data note).
+ */
+export function addedSugarProvenance(food: FoodRecord): AddedSugarProvenance {
+  if (food.nutrients[ADDED_SUGAR] === null) return 'unavailable';
+  const source = food.sources?.addedSugar;
+  if (source === 'review') {
+    const status = food.reviews?.addedSugar?.status;
+    if (status === 'none') return 'reviewed-no-added-sugar';
+    if (status === 'sweetener') return 'reviewed-sweetener';
+    throw new NutritionInputError(`${food.id}.reviews.addedSugar`, 'a reviewed value needs its review record');
+  }
+  if (source === 'fped') return 'usda-fped';
+  throw new NutritionInputError(`${food.id}.sources.addedSugar`, 'an added-sugar value needs a known source');
+}
+
 /**
  * A bundled database food. Values are per 100 g; the item holds them per gram. Withheld values are
  * already null in `nutrients` and the `audit` field is never read, so they stay unknown.
@@ -56,6 +75,7 @@ export function databaseFood(food: FoodRecord, personalUnits: readonly PersonalU
     serving: null,
     measures: Object.freeze(measures),
     personalUnits: Object.freeze([...personalUnits]),
+    addedSugarProvenance: addedSugarProvenance(food),
   });
 }
 
@@ -85,5 +105,6 @@ export function customFood(food: CustomFood): LoggableItem {
     serving: Object.freeze({ label: food.serving.label, grams }),
     measures: Object.freeze(labelMeasures.map((m) => Object.freeze({ label: m.label, grams: m.grams, basis: 'label-measure' as const }))),
     personalUnits: Object.freeze([...personalUnits]),
+    addedSugarProvenance: food.nutrients[ADDED_SUGAR] === null ? 'unavailable' : 'label',
   });
 }

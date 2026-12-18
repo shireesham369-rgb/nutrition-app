@@ -51,11 +51,20 @@ below applies.
      total sugar is its added sugar, replacing any other value;
    - otherwise unknown, which makes the total "at least". An unflagged ingredient is never assumed to be 0.
 
-   Naturally occurring sugar (milk, fruit, vegetables) is never added sugar, and withheld FPED values stay
-   unknown. The 45 reviewed foods are every SR Legacy ingredient of the 18 reference recipes; they are pending
-   product owner review. Because the review is a property of the food, these 45 foods also show a known 0 when
-   logged on their own; every other SR food keeps the limited-data explanation. People never see USDA or FPED
-   terms: the engine needs no new input from them.
+   Naturally occurring sugar (milk, fruit, vegetables) is never added sugar, and withheld or conflicting FPED
+   values stay unknown. A reviewed zero is never inferred for a food whose USDA name suggests it may be sweetened,
+   flavored or mixed (the build refuses it). People never see USDA or FPED terms: the engine needs no new input
+   from them.
+
+   **Approved specification clarification (product owner, 18 Dec 2026): reviewed added-sugar values.** Verified
+   zero added-sugar values apply both to foods logged on their own and to recipe ingredients. They are the app's
+   own review, not USDA data, and the distinction is kept as provenance metadata: in the data,
+   `sources.addedSugar = "review"` with `reviews.addedSugar` (status and reason); in the engine,
+   `addedSugarProvenance` on every item, snapshot and recipe ingredient (`usda-fped`, `reviewed-no-added-sugar`,
+   `reviewed-sweetener`, `label`, `recipe` or `unavailable`). Screens must not present a reviewed value as
+   supplied by USDA. Foods whose added sugar is `unavailable` keep the spec's limited-data note. The 45 reviewed
+   foods (44 with no added sugar, plus table sugar as a sweetener) are every SR Legacy ingredient of the 18
+   reference recipes; every other SR food stays unavailable.
 3. **Large-amount warning (decision 3).** Informational and non-blocking. It applies above 5× an explicitly
    defined serving: a custom food's serving or a recipe's serving. Database foods have no defined reference
    serving in the data, so they never warn. Recipe ingredient quantities are never warned.
@@ -85,6 +94,12 @@ below applies.
     from a timestamp, so time zones and daylight saving cannot move it.
 11. **Floating point.** Comparisons ignore relative differences below 1e-9 (binary noise, such as
     0.1 + 0.2). Display rounding treats values within 1e-9 of a step as on it. Long sums use compensated summation.
+12. **Partial zero lower bounds.** A partial total whose known part is 0 (for example, added sugar in a recipe
+    where every ingredient with data has none and two have no data) is kept internally as `value: 0`,
+    `status: "partial"` with its missing count, never rounded away or turned into unknown. The eventual UI may
+    word a displayed lower bound of 0 as "Incomplete data" instead of "at least 0 g"; that wording is a UI
+    decision for a later milestone, and `displayValue` already returns what it needs (`kind: "at-least"`,
+    `value: 0`, `missing`).
 
 ## Hand-worked examples (real bundled data)
 

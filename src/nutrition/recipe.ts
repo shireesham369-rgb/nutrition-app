@@ -3,6 +3,7 @@
 import {
   itemNutrition,
   resolveAmount,
+  type AddedSugarProvenance,
   type AmountInput,
   type LoggableItem,
   type PersonalUnit,
@@ -58,7 +59,8 @@ export interface IngredientResult {
   readonly amount: ResolvedAmount | null;
   /** This ingredient's contribution, after the added-sugar rule. */
   readonly nutrition: Nutrition;
-  readonly addedSugarRule: 'counts-as-added-sugar' | 'item-value' | 'no-data';
+  /** Where this ingredient's added sugar comes from: the flag, the item's own provenance, or no data. */
+  readonly addedSugarRule: 'counts-as-added-sugar' | 'no-data' | AddedSugarProvenance;
 }
 
 export interface RecipeResult {
@@ -86,7 +88,7 @@ function ingredientNutrition(ing: RecipeIngredientInput, index: number): Ingredi
   const amount = resolveAmount(ing.item, ing.amount);
   // A substituted ingredient is an approximation, so its contribution is Estimated.
   const base = ing.substitution ? markNutritionEstimated(itemNutrition(ing.item, amount)) : itemNutrition(ing.item, amount);
-  if (!ing.countsAsAddedSugar) return { name: ing.name, amount, nutrition: base, addedSugarRule: 'item-value' };
+  if (!ing.countsAsAddedSugar) return { name: ing.name, amount, nutrition: base, addedSugarRule: ing.item.addedSugarProvenance };
   // The FPED method: an ingredient that is itself an added sugar adds its total sugar as added sugar.
   // This replaces (never adds to) the item's own added-sugar value. Unknown sugar stays unknown.
   const nutrition = nutritionFrom((key) => (key === 'addedSugar' ? base.sugar : base[key]));
@@ -147,6 +149,7 @@ export function recipeItem(recipe: RecipeInput, result: RecipeResult, personalUn
     serving: Object.freeze({ label: recipe.servingLabel, grams: result.servingGrams }),
     measures: Object.freeze([]),
     personalUnits: Object.freeze([...personalUnits]),
+    addedSugarProvenance: result.perServing.addedSugar.value === null ? 'unavailable' : 'recipe',
   });
 }
 

@@ -28,6 +28,8 @@ export interface NutritionSnapshot {
   /** Grams of one serving when known (per-serving snapshots only). */
   readonly servingGrams: number | null;
   readonly source: SnapshotSource;
+  /** Where the added-sugar value came from at logging time (a reviewed zero is never shown as USDA's). */
+  readonly addedSugarProvenance: LoggableItem['addedSugarProvenance'];
   /** Recipe disclosures kept with the entry. */
   readonly missingIngredients?: readonly string[];
   readonly substitutions?: readonly { readonly name: string; readonly note: string }[];
@@ -53,6 +55,7 @@ export function createSnapshot(
     nutrients: copyNutrition(base),
     servingGrams: perServing ? (item.serving?.grams ?? null) : null,
     source: Object.freeze({ ...source, kind: item.kind, id: item.id, name: item.name }),
+    addedSugarProvenance: item.addedSugarProvenance,
     ...(disclosures.missingIngredients ? { missingIngredients: Object.freeze([...disclosures.missingIngredients]) } : {}),
     ...(disclosures.substitutions
       ? { substitutions: Object.freeze(disclosures.substitutions.map((s) => Object.freeze({ ...s }))) }

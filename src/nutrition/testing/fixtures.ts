@@ -44,7 +44,16 @@ export function values(v: Partial<Record<'energy' | 'protein' | 'carbs' | 'fat' 
   return [v.energy, v.protein, v.carbs, v.fat, v.fiber, v.sugar, v.addedSugar, v.sodium].map((x) => (x === undefined ? null : x));
 }
 
-/** A minimal database food record for unit tests. */
+/**
+ * A minimal database food record for unit tests, with added-sugar provenance as the build writes it:
+ * FNDDS values come from FPED; a known SR value is a reviewed one (0 = no added sugar, else a sweetener).
+ */
 export function testFood(id: string, nutrients: (number | null)[], portions: { label: string; grams: number }[] = [], estimated?: FoodRecord['estimated']): FoodRecord {
-  return { id, name: id, category: 0, dataset: id.startsWith('fndds') ? 'fndds' : 'sr', nutrients, portions, ...(estimated ? { estimated } : {}) };
+  const fndds = id.startsWith('fndds');
+  const added = nutrients[6];
+  const provenance: Partial<FoodRecord> =
+    added === null ? {}
+    : fndds ? { sources: { addedSugar: 'fped' } }
+    : { sources: { addedSugar: 'review' }, reviews: { addedSugar: { status: added === 0 ? 'none' : 'sweetener', reason: 'test' } } };
+  return { id, name: id, category: 0, dataset: fndds ? 'fndds' : 'sr', nutrients, portions, ...(estimated ? { estimated } : {}), ...provenance };
 }

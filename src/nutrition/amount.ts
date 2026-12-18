@@ -45,7 +45,26 @@ export interface LoggableItem {
   readonly serving: { readonly label: string; readonly grams: number | null } | null;
   readonly measures: readonly Measure[];
   readonly personalUnits: readonly PersonalUnit[];
+  /** Where the added-sugar value comes from, so a reviewed zero is never presented as USDA data. */
+  readonly addedSugarProvenance: AddedSugarProvenance;
 }
+
+/**
+ * Where an item's added-sugar value comes from.
+ * - `usda-fped`: USDA FPED value for an FNDDS food (Estimated).
+ * - `reviewed-no-added-sugar`: the app's own review of a plain ingredient (0), not supplied by USDA.
+ * - `reviewed-sweetener`: the app's own review: the food is itself an added sugar (its total sugar).
+ * - `label`: entered by the person from a label (custom foods).
+ * - `recipe`: calculated from the recipe's ingredients.
+ * - `unavailable`: no value (including withheld USDA values); screens show the limited-data note.
+ */
+export type AddedSugarProvenance =
+  | 'usda-fped'
+  | 'reviewed-no-added-sugar'
+  | 'reviewed-sweetener'
+  | 'label'
+  | 'recipe'
+  | 'unavailable';
 
 /** The unit a person picks. Grams default to Estimated, as the spec says. */
 export type UnitChoice =
