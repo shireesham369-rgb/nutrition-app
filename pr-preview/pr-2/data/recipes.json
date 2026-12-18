@@ -1449,10 +1449,10 @@
     },
     {
       "id": "recipe:masala-chai",
-      "name": "Masala chai (Indian cup, 150 ml)",
+      "name": "Masala chai",
       "region": "Pan-Indian",
       "servings": 1,
-      "servingDescription": "1 Indian cup (150 ml), the cup size named by the recipe",
+      "servingDescription": "1 cup (the recipe makes 1; finished volume not measured)",
       "cookedWeightGrams": null,
       "servingWeightGrams": null,
       "provenance": "App-authored estimate. The ingredient amounts were written by the app team as one typical home recipe; they are not taken from a published or tested recipe, and the product owner reviews them before release. Nutrition is calculated from USDA ingredient records.",
