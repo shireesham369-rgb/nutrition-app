@@ -158,6 +158,7 @@ vite.config.ts.timestamp-*
 
 # Project
 dist-pr-sim/
+dist-harness/
 test-results/
 playwright-report/
 data/raw/
