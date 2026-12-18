@@ -1,0 +1,37 @@
+{
+  "note": "Official USDA source files. sha256 is recorded on the first download and verified on every later download and build.",
+  "files": [
+    {
+      "id": "sr_legacy",
+      "dataset": "SR Legacy",
+      "release": "2018-04",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+      "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+      "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0"
+    },
+    {
+      "id": "fndds",
+      "dataset": "FNDDS 2021–2023",
+      "release": "FoodData Central 2024-10-31",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_csv_2024-10-31.zip",
+      "file": "FoodData_Central_survey_food_csv_2024-10-31.zip",
+      "sha256": "5ccc25ec2777a8982fbb61378a42f415316173eb11e48c9a8ba4cb19f5a4f29c"
+    },
+    {
+      "id": "fped",
+      "dataset": "FPED 2021–2023",
+      "release": "2021–2023",
+      "url": "https://www.ars.usda.gov/ARSUserFiles/80400530/apps/FPED_2123.xls",
+      "file": "FPED_2123.xls",
+      "sha256": "8c198ae382b2382f07012caaddccfc1ac6990d7200bf72320f16dbe3aa3ac170"
+    },
+    {
+      "id": "foundation",
+      "dataset": "Foundation Foods",
+      "release": "2026-10-29",
+      "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2026-10-29.zip",
+      "file": "FoodData_Central_foundation_food_csv_2026-10-29.zip",
+      "sha256": "c3158a5d1b758f56ef20ec76d93603d2bf872e739d51f5f3079e3ef46181351a"
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+{
+  "counts": {
+    "sr": 7448,
+    "fndds": 5280,
+    "total": 12728,
+    "recipes": 18,
+    "aliasedFoods": 242
+  },
+  "removed": {
+    "srBabyFoods": 345,
+    "fnddsBabyFoods": 152
+  },
+  "completeness": {
+    "sr": {
+      "energy": {
+        "known": 7448,
+        "zero": 36,
+        "unknown": 0,
+        "knownPercent": 100
+      },
+      "protein": {
+        "known": 7448,
+        "zero": 322,
+        "unknown": 0,
+        "knownPercent": 100
+      },
+      "carbs": {
+        "known": 7448,
+        "zero": 2134,
+        "unknown": 0,
+        "knownPercent": 100
+      },
+      "fat": {
+        "known": 7448,
+        "zero": 305,
+        "unknown": 0,
+        "knownPercent": 100
+      },
+      "fiber": {
+        "known": 6916,
+        "zero": 3259,
+        "unknown": 532,
+        "knownPercent": 92.9
+      },
+      "sugar": {
+        "known": 5690,
+        "zero": 2098,
+        "unknown": 1758,
+        "knownPercent": 76.4
+      },
+      "addedSugar": {
+        "known": 0,
+        "zero": 0,
+        "unknown": 7448,
+        "knownPercent": 0
+      },
+      "sodium": {
+        "known": 7365,
+        "zero": 157,
+        "unknown": 83,
+        "knownPercent": 98.9
+      }
+    },
+    "fndds": {
+      "energy": {
+        "known": 5279,
+        "zero": 27,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "protein": {
+        "known": 5279,
+        "zero": 177,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "carbs": {
+        "known": 5279,
+        "zero": 306,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "fat": {
+        "known": 5279,
+        "zero": 190,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "fiber": {
+        "known": 5280,
+        "zero": 1138,
+        "unknown": 0,
+        "knownPercent": 100
+      },
+      "sugar": {
+        "known": 5275,
+        "zero": 476,
+        "unknown": 5,
+        "knownPercent": 99.9
+      },
+      "addedSugar": {
+        "known": 5258,
+        "zero": 3090,
+        "unknown": 22,
+        "knownPercent": 99.6
+      },
+      "sodium": {
+        "known": 5279,
+        "zero": 64,
+        "unknown": 1,
+        "knownPercent": 100
+      }
+    },
+    "all": {
+      "energy": {
+        "known": 12727,
+        "zero": 63,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "protein": {
+        "known": 12727,
+        "zero": 499,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "carbs": {
+        "known": 12727,
+        "zero": 2440,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "fat": {
+        "known": 12727,
+        "zero": 495,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "fiber": {
+        "known": 12196,
+        "zero": 4397,
+        "unknown": 532,
+        "knownPercent": 95.8
+      },
+      "sugar": {
+        "known": 10965,
+        "zero": 2574,
+        "unknown": 1763,
+        "knownPercent": 86.1
+      },
+      "addedSugar": {
+        "known": 5258,
+        "zero": 3090,
+        "unknown": 7470,
+        "knownPercent": 41.3
+      },
+      "sodium": {
+        "known": 12644,
+        "zero": 221,
+        "unknown": 84,
+        "knownPercent": 99.3
+      }
+    }
+  },
+  "aliases": {
+    "foodsWithExactTerms": 241,
+    "foodsWithClosestTerms": 22,
+    "exactTerms": 689,
+    "closestTerms": 72
+  },
+  "foundationPairings": 0,
+  "sizes": {
+    "public/data/foods.json": {
+      "bytes": 3634252,
+      "gzipBytes": 478924
+    },
+    "public/data/recipes.json": {
+      "bytes": 50018,
+      "gzipBytes": 3994
+    },
+    "public/data/search-index.json": {
+      "bytes": 2802647,
+      "gzipBytes": 411451
+    },
+    "public/data/search-notes.json": {
+      "bytes": 409,
+      "gzipBytes": 241
+    }
+  },
+  "flags": {
+    "summary": {
+      "added-sugar-conflict": 22,
+      "reviewed-withheld": 1,
+      "sugar-above-carbs": 8
+    },
+    "items": [
+      {
+        "id": "fndds:26119180",
+        "name": "Fish, pickled",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 8.4 g exceeds total sugar 7.71 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51109100",
+        "name": "Bread, pita",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 2.1 g exceeds total sugar 1.3 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51113010",
+        "name": "Bread, cinnamon",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 14.7 g exceeds total sugar 14.11 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51184000",
+        "name": "Breadsticks, hard, NFS",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 2.1 g exceeds total sugar 1.26 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51301010",
+        "name": "Bread, wheat or cracked wheat",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 6.3 g exceeds total sugar 5.73 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51302500",
+        "name": "Muffin, English, wheat bran",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 2.1 g exceeds total sugar 1.56 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51303010",
+        "name": "Muffin, English, wheat or cracked wheat",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 2.1 g exceeds total sugar 1.56 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51303030",
+        "name": "Muffin, English, whole wheat",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 2.1 g exceeds total sugar 1.56 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51303100",
+        "name": "Muffin, English, whole grain white",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 2.1 g exceeds total sugar 1.56 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51630200",
+        "name": "Muffin, English, multigrain",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 2.1 g exceeds total sugar 1.56 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:51801010",
+        "name": "Bread, barley",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 6.3 g exceeds total sugar 5.73 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:52401000",
+        "name": "Bread, Boston Brown",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 6.3 g exceeds total sugar 5.73 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:53222010",
+        "name": "Cookie, fortune",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 46.2 g exceeds total sugar 45.42 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:53234000",
+        "name": "Cookie, peanut butter",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 29.4 g exceeds total sugar 28.58 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:53234100",
+        "name": "Cookie, peanut butter, with chocolate",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 35.28 g exceeds total sugar 34.73 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:53238000",
+        "name": "Cookie, sandwich-type, not chocolate or vanilla",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 39.9 g exceeds total sugar 39.3 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:53243000",
+        "name": "Cookie, vanilla sandwich",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 39.9 g exceeds total sugar 39.3 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:53246000",
+        "name": "Cookie, tea, Japanese",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 46.2 g exceeds total sugar 45.42 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:54102200",
+        "name": "Graham crackers, sandwich, with filling",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 39.9 g exceeds total sugar 39.3 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:83101000",
+        "name": "Blue or roquefort cheese dressing",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 4.2 g exceeds total sugar 3.48 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:83105500",
+        "name": "Honey mustard dressing",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 16.8 g exceeds total sugar 15.84 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:83204000",
+        "name": "Mayonnaise, light",
+        "check": "added-sugar-conflict",
+        "detail": "FPED added sugar 4.2 g exceeds total sugar 3.56 g by more than 0.5 g"
+      },
+      {
+        "id": "fndds:14110050",
+        "name": "Cheese, paneer",
+        "check": "reviewed-withheld",
+        "detail": "energy, protein, carbs, fat, sugar, sodium withheld: The FNDDS recipe models paneer as whole milk with only water removed, so all lactose stays in (carbohydrate 22.46 g and sugar 23.33 g per 100 g). In paneer making most lactose drains away in the whey. Energy depends on that carbohydrate, and protein, fat and sodium come from the same whole-milk concentration with no independent source."
+      },
+      {
+        "id": "fndds:11115300",
+        "name": "Buttermilk",
+        "check": "sugar-above-carbs",
+        "detail": "total sugar 5.36 g exceeds carbohydrate 4.81 g by more than 0.5 g; shown as unavailable"
+      },
+      {
+        "id": "fndds:81100500",
+        "name": "Butter, NFS",
+        "check": "sugar-above-carbs",
+        "detail": "total sugar 0.58 g exceeds carbohydrate 0.06 g by more than 0.5 g; shown as unavailable"
+      },
+      {
+        "id": "fndds:81101000",
+        "name": "Butter, stick",
+        "check": "sugar-above-carbs",
+        "detail": "total sugar 0.58 g exceeds carbohydrate 0.06 g by more than 0.5 g; shown as unavailable"
+      },
+      {
+        "id": "fndds:83114000",
+        "name": "Thousand Island dressing",
+        "check": "sugar-above-carbs",
+        "detail": "total sugar 15.18 g exceeds carbohydrate 14.64 g by more than 0.5 g; shown as unavailable"
+      },
+      {
+        "id": "sr:169016",
+        "name": "Restaurant, family style, sirloin steak",
+        "check": "sugar-above-carbs",
+        "detail": "total sugar 0.55 g exceeds carbohydrate 0 g by more than 0.5 g; shown as unavailable"
+      },
+      {
+        "id": "sr:170874",
+        "name": "Milk, buttermilk, fluid, cultured, lowfat",
+        "check": "sugar-above-carbs",
+        "detail": "total sugar 5.36 g exceeds carbohydrate 4.79 g by more than 0.5 g; shown as unavailable"
+      },
+      {
+        "id": "sr:171402",
+        "name": "Salad dressing, thousand island, commercial, regular",
+        "check": "sugar-above-carbs",
+        "detail": "total sugar 15.18 g exceeds carbohydrate 14.64 g by more than 0.5 g; shown as unavailable"
+      },
+      {
+        "id": "sr:171627",
+        "name": "Ham, chopped, not canned",
+        "check": "sugar-above-carbs",
+        "detail": "total sugar 5 g exceeds carbohydrate 0 g by more than 0.5 g; shown as unavailable"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+name: Food data
+
+# Re-downloads the official USDA files, checks their recorded checksums, rebuilds the food data
+# and confirms the committed files are reproduced exactly. Runs when food data inputs change.
+on:
+  pull_request:
+    paths:
+      - 'data/**'
+      - 'public/data/**'
+      - 'src/nutrition/foodRecord.ts'
+      - 'src/search/**'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+# Read-only: this runs pull request code, so it never gets write access.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run data:download
+      - run: npm run data:verify
