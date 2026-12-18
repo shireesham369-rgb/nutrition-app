@@ -9,6 +9,9 @@ const recipe = (over: Partial<Recipe> = {}): Recipe => ({
   name: 'Test dal',
   region: 'South Indian',
   servings: 4,
+  servingDescription: 'One of 4 equal portions of the whole recipe',
+  provenance: 'App-authored estimate.',
+  assumptions: ['Weights are as added.'],
   cookedWeightGrams: null,
   servingWeightGrams: null,
   ingredients: [
@@ -44,6 +47,13 @@ describe('readRecipes', () => {
     expect(() => read(recipe({ ingredients: [{ foodId: 'sr:1', name: 'X', grams: 0 }] }))).toThrow(/grams/);
     expect(() => read(recipe(), recipe())).toThrow(/duplicate/);
     expect(() => read(recipe({ id: 'Test' }))).toThrow(/id/);
+  });
+
+  it('requires app-authored provenance, assumptions and a serving description without an invented weight', () => {
+    expect(() => read(recipe({ provenance: 'Traditional recipe' }))).toThrow(/app-authored/);
+    expect(() => read(recipe({ assumptions: [] }))).toThrow(/assumptions/);
+    expect(() => read(recipe({ servingDescription: '' }))).toThrow(/servingDescription/);
+    expect(() => read(recipe({ servingDescription: '1 bowl, about 250 g' }))).toThrow(/weight/);
   });
 
   it('marks added sugar only on an ingredient with data', () => {

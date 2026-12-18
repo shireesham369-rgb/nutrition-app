@@ -19,6 +19,7 @@ FPED 2021–2023 and Foundation Foods 2026-10-29 (used only through reviewed pai
 - `public/data/recipes.json`: the 18 reference recipes, as definitions. Their nutrition is calculated by the
   nutrition engine (milestone 2), never stored.
 - `public/data/search-index.json`: the prebuilt MiniSearch index of foods and reference recipes.
+- `public/data/search-notes.json`: curated notes for searches the data cannot answer, such as poha (flattened rice).
 - `data/build-report.json`: counts, removals, nutrient completeness, alias totals, file sizes and every flag.
 
 ## Curated files (`data/curated/`)
@@ -28,10 +29,23 @@ FPED 2021–2023 and Foundation Foods 2026-10-29 (used only through reviewed pai
   related food USDA lacks (for example toor dal, which is split, for whole pigeon peas); those rows need a
   note explaining the difference, and search reports them as closest, never exact.
 - `recipes.json`: reference recipes. Ingredients are SR foods in the state named, in grams. Substitutions
-  are disclosed per ingredient; ingredients with no usable data (curry leaves, asafoetida, amchur) are listed
-  with `foodId: null` and a reason, so totals become "at least". Cooked and serving weights stay `null`
-  until measured.
+  are disclosed per ingredient; ingredients with no usable data (curry leaves, asafoetida, amchur, gongura leaves) are listed
+  with `foodId: null` and a reason, so totals become "at least". Ingredients that are themselves added sugar
+  carry `countsAsAddedSugar`. Cooked and serving weights stay `null` until measured.
 - `foundation-pairings.csv`: reviewed Foundation pairings. Empty in this release.
+- `withheld-values.csv`: reviewed decisions to withhold unreliable source values, with reason and evidence.
+  The values stay in each food's `audit` field; nothing replaces them.
+- `search-notes.csv`: notes shown for queries with no matching food.
+
+Alias rules: an exact name must mean the same food, variety and preparation state as the record. Bare names
+that leave the state or variety open (rice, chawal, tofu) are not exact names; text search still finds those
+records. Before a closest row is added, USDA is checked for an exact record (for example mooli → oriental
+radish, maida → unenriched all-purpose flour, santra → mandarin). Closest notes state the difference without
+claiming how large it is unless there is evidence.
+
+Reference recipes are app-authored estimates: each has a provenance statement, assumptions, and a serving
+description in words. Ingredients with no usable data (curry leaves, asafoetida, amchur, gongura leaves) are
+listed with `foodId: null` and a reason.
 
 Curation rules: SR baby foods (category 3, 345 foods) and FNDDS baby foods, infant formulas and human milk
 (WWEIA 9002–9602, 152 foods) are removed. Fast-food and restaurant records are kept. Meaningless portions

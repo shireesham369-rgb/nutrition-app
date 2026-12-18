@@ -4,7 +4,7 @@
     "fndds": 5280,
     "total": 12728,
     "recipes": 18,
-    "aliasedFoods": 232
+    "aliasedFoods": 242
   },
   "removed": {
     "srBabyFoods": 345,
@@ -63,27 +63,27 @@
     },
     "fndds": {
       "energy": {
-        "known": 5280,
+        "known": 5279,
         "zero": 27,
-        "unknown": 0,
+        "unknown": 1,
         "knownPercent": 100
       },
       "protein": {
-        "known": 5280,
+        "known": 5279,
         "zero": 177,
-        "unknown": 0,
+        "unknown": 1,
         "knownPercent": 100
       },
       "carbs": {
-        "known": 5280,
+        "known": 5279,
         "zero": 306,
-        "unknown": 0,
+        "unknown": 1,
         "knownPercent": 100
       },
       "fat": {
-        "known": 5280,
+        "known": 5279,
         "zero": 190,
-        "unknown": 0,
+        "unknown": 1,
         "knownPercent": 100
       },
       "fiber": {
@@ -105,35 +105,35 @@
         "knownPercent": 99.6
       },
       "sodium": {
-        "known": 5280,
+        "known": 5279,
         "zero": 64,
-        "unknown": 0,
+        "unknown": 1,
         "knownPercent": 100
       }
     },
     "all": {
       "energy": {
-        "known": 12728,
+        "known": 12727,
         "zero": 63,
-        "unknown": 0,
+        "unknown": 1,
         "knownPercent": 100
       },
       "protein": {
-        "known": 12728,
+        "known": 12727,
         "zero": 499,
-        "unknown": 0,
+        "unknown": 1,
         "knownPercent": 100
       },
       "carbs": {
-        "known": 12728,
+        "known": 12727,
         "zero": 2440,
-        "unknown": 0,
+        "unknown": 1,
         "knownPercent": 100
       },
       "fat": {
-        "known": 12728,
+        "known": 12727,
         "zero": 495,
-        "unknown": 0,
+        "unknown": 1,
         "knownPercent": 100
       },
       "fiber": {
@@ -155,38 +155,43 @@
         "knownPercent": 41.3
       },
       "sodium": {
-        "known": 12645,
+        "known": 12644,
         "zero": 221,
-        "unknown": 83,
+        "unknown": 84,
         "knownPercent": 99.3
       }
     }
   },
   "aliases": {
-    "foodsWithExactTerms": 232,
-    "foodsWithClosestTerms": 15,
-    "exactTerms": 827,
-    "closestTerms": 62
+    "foodsWithExactTerms": 241,
+    "foodsWithClosestTerms": 22,
+    "exactTerms": 689,
+    "closestTerms": 72
   },
   "foundationPairings": 0,
   "sizes": {
     "public/data/foods.json": {
-      "bytes": 3631092,
-      "gzipBytes": 478358
+      "bytes": 3634252,
+      "gzipBytes": 478924
     },
     "public/data/recipes.json": {
-      "bytes": 37127,
-      "gzipBytes": 3182
+      "bytes": 50038,
+      "gzipBytes": 4003
     },
     "public/data/search-index.json": {
-      "bytes": 2300037,
-      "gzipBytes": 382775
+      "bytes": 2802762,
+      "gzipBytes": 411484
+    },
+    "public/data/search-notes.json": {
+      "bytes": 409,
+      "gzipBytes": 241
     }
   },
   "flags": {
     "summary": {
       "added-sugar-conflict": 22,
-      "sugar-above-carbs": 9
+      "reviewed-withheld": 1,
+      "sugar-above-carbs": 8
     },
     "items": [
       {
@@ -322,16 +327,16 @@
         "detail": "FPED added sugar 4.2 g exceeds total sugar 3.56 g by more than 0.5 g"
       },
       {
+        "id": "fndds:14110050",
+        "name": "Cheese, paneer",
+        "check": "reviewed-withheld",
+        "detail": "energy, protein, carbs, fat, sugar, sodium withheld: The FNDDS recipe models paneer as whole milk with only water removed, so all lactose stays in (carbohydrate 22.46 g and sugar 23.33 g per 100 g). In paneer making most lactose drains away in the whey. Energy depends on that carbohydrate, and protein, fat and sodium come from the same whole-milk concentration with no independent source."
+      },
+      {
         "id": "fndds:11115300",
         "name": "Buttermilk",
         "check": "sugar-above-carbs",
         "detail": "total sugar 5.36 g exceeds carbohydrate 4.81 g by more than 0.5 g; shown as unavailable"
-      },
-      {
-        "id": "fndds:14110050",
-        "name": "Cheese, paneer",
-        "check": "sugar-above-carbs",
-        "detail": "total sugar 23.33 g exceeds carbohydrate 22.46 g by more than 0.5 g; shown as unavailable"
       },
       {
         "id": "fndds:81100500",

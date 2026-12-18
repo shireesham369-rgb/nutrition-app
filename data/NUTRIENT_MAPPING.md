@@ -53,7 +53,14 @@ shown as unavailable. They are listed in the build report for review.
 | Check | Rule | Foods |
 |---|---|---|
 | `added-sugar-conflict` | FPED added sugar above the food's total sugar by more than 0.5 g per 100 g | 22 |
-| `sugar-above-carbs` | Total sugar above total carbohydrate by more than 0.5 g per 100 g | 9 |
+| `sugar-above-carbs` | Total sugar above total carbohydrate by more than 0.5 g per 100 g | 8 |
+| `reviewed-withheld` | A reviewed decision in `data/curated/withheld-values.csv`, with reason and evidence | 1 food |
+
+**Paneer (`fndds:14110050`).** The FNDDS recipe is 97 g whole milk and 3 g vinegar with only water removed, so
+all the lactose stays in: 22.46 g carbohydrate and 23.33 g sugar per 100 g. Real paneer loses most lactose in the
+whey. Energy depends on that carbohydrate, and protein, fat and sodium come from the same whole-milk model with
+no independent public-domain source, so all six are withheld. Fiber (0) and FPED added sugar (0) are kept: neither
+ingredient contains any.
 
 The 0.5 g tolerance absorbs FPED's rounding to the nearest 0.5 teaspoon. Fiber above carbohydrate and
 protein + carbohydrate + fat above 100 g are reported if they occur, without changing values (none occur

@@ -64,7 +64,7 @@ describe('bundled foods', () => {
   it('withholds every materially inconsistent value, keeping it for audit', () => {
     const withheld = (k: NutrientKey) => foodsFile.foods.filter((f) => f.audit?.[k]);
     expect(withheld('addedSugar')).toHaveLength(22);
-    expect(withheld('sugar')).toHaveLength(9);
+    expect(withheld('sugar')).toHaveLength(9); // 8 consistency checks plus the reviewed paneer decision
     for (const f of [...withheld('addedSugar'), ...withheld('sugar')]) {
       for (const k of Object.keys(f.audit!) as NutrientKey[]) expect(f.nutrients[idx(k)]).toBeNull();
     }
@@ -110,6 +110,27 @@ describe('aliases', () => {
     }
   });
 
+  it('withholds the paneer values that depend on the FNDDS whole-milk model, keeping them for audit', () => {
+    const paneer = foods.get('fndds:14110050')!;
+    for (const k of ['energy', 'protein', 'carbs', 'fat', 'sugar', 'sodium'] as NutrientKey[]) {
+      expect(v('fndds:14110050', k)).toBeNull();
+      expect(paneer.audit?.[k]).toBeDefined();
+    }
+    expect(paneer.audit?.carbs?.value).toBe(22.46);
+    expect(v('fndds:14110050', 'fiber')).toBe(0);
+    expect(v('fndds:14110050', 'addedSugar')).toBe(0);
+  });
+
+  it('keeps varieties and forms apart: no generic record carries a variety, form or different-food name as exact', () => {
+    const exactOf = (id: string) => foods.get(id)!.alias!.terms;
+    const forbidden: [string, string][] = [
+      ['sr:169756', 'basmati rice'], ['sr:169756', 'sona masoori'], ['sr:168482', 'yam'], ['fndds:51300185', 'parotta'],
+      ['fndds:41311020', 'pappu charu'], ['fndds:55702100', 'attu'], ['fndds:75101800', 'chikkudukaya'],
+      ['fndds:72125310', 'saag paneer'], ['fndds:51300110', 'brown bread'], ['sr:167747', 'lemon'], ['sr:170922', 'coriander powder'],
+    ];
+    for (const [id, term] of forbidden) expect(exactOf(id)).not.toContain(term);
+  });
+
   it('names split dals only as approximate alternatives of whole-seed records', () => {
     for (const [id, term] of [['sr:172436', 'toor dal'], ['sr:174256', 'moong dal'], ['sr:174259', 'urad dal'], ['sr:173756', 'chana dal']]) {
       const a = foods.get(id)!.alias!;
@@ -147,14 +168,39 @@ describe('reference recipes', () => {
       }
     }
     const missing = new Set(recipes.flatMap((r) => r.ingredients.filter((i) => i.foodId === null).map((i) => i.name)));
-    expect([...missing].sort()).toEqual(['Asafoetida (hing), ground', 'Curry leaves, fresh', 'Dried mango powder (amchur)']);
+    expect([...missing].sort()).toEqual([
+      'Asafoetida (hing), ground', 'Curry leaves, fresh', 'Dried mango powder (amchur)', 'Gongura (roselle) leaves, fresh',
+    ]);
   });
 
   it('discloses the substitutions named in the technical plan', () => {
     const sub = (id: string, name: RegExp) => recipes.find((r) => r.id === id)!.ingredients.find((i) => name.test(i.name))?.substitution;
     expect(sub('recipe:masala-dosa', /^Urad dal/)).toMatch(/Whole urad/);
     expect(sub('recipe:coconut-chutney', /Roasted chana/)).toMatch(/roasted/);
-    expect(sub('recipe:gongura-pachadi', /Gongura/)).toMatch(/closest/);
+  });
+
+  it('treats gongura as unavailable, because the plant part of the USDA roselle record is not stated', () => {
+    const gongura = recipes.find((r) => r.id === 'recipe:gongura-pachadi')!.ingredients.find((i) => /Gongura/.test(i.name))!;
+    expect(gongura.foodId).toBeNull();
+    expect(gongura.missingData).toMatch(/part of the plant/);
+    expect(foods.get('sr:168170')!.alias?.closest).toBeUndefined();
+  });
+
+  it('uses boiled peeled potato where the recipe boils and peels, and discloses raw potato with skin elsewhere', () => {
+    for (const r of recipes) {
+      for (const i of r.ingredients.filter((x) => /potato/i.test(x.name))) {
+        if (/boiled and peeled/.test(i.name)) expect(i.foodId).toBe('sr:170440');
+        else expect(i.substitution).toMatch(/no raw peeled potato/);
+      }
+    }
+  });
+
+  it('identifies every recipe as an app-authored estimate with assumptions and a serving description', () => {
+    for (const r of recipes) {
+      expect(r.provenance).toMatch(/^App-authored estimate/);
+      expect(r.assumptions.length).toBeGreaterThan(0);
+      expect(r.servingDescription.length).toBeGreaterThan(10);
+    }
   });
 
   it('counts only table sugar in masala chai as added sugar', () => {
