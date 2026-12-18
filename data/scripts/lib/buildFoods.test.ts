@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { nutrientIndex } from './nutrientMap.ts';
-import { applyAliases, buildFoods, consistencyChecks, validate, type BuildInput, type Row } from './buildFoods.ts';
+import { applyAliases, applyWithheld, buildFoods, consistencyChecks, validate, type BuildInput, type Row } from './buildFoods.ts';
 import type { FoodRecord } from '../../../src/nutrition/foodRecord.ts';
 
 const n = (fdc: string, id: string, amount: string): Row => ({ fdc_id: fdc, nutrient_id: id, amount });
@@ -183,5 +183,24 @@ describe('consistency checks and validation', () => {
     expect(() => validate([food([903, 0, 0, 100, 0, 0, null, 0])])).toThrow(/impossible/);
     expect(() => validate([{ ...food([1, 0, 0, 0, 0, 0, null, 0]), id: 'x:1' }])).toThrow(/Bad food id/);
     expect(() => validate([food([1, 0, 0, 0, 0, 0, null])])).toThrow(/number of nutrients/);
+  });
+});
+
+describe('applyWithheld', () => {
+  it('moves reviewed values to audit, stores them as unknown, and never replaces them', () => {
+    const foods = buildFoods(input()).foods;
+    const flags = applyWithheld(foods, [{ foodId: 'sr:100', nutrients: ['carbs', 'energy'], reason: 'Model error' }]);
+    const milk = foods.find((f) => f.id === 'sr:100')!;
+    expect(at(milk, 'carbs')).toBeNull();
+    expect(at(milk, 'energy')).toBeNull();
+    expect(milk.audit?.carbs).toEqual({ value: 4.8, reason: 'Model error' });
+    expect(at(milk, 'protein')).toBe(3.15);
+    expect(flags[0].check).toBe('reviewed-withheld');
+  });
+
+  it('rejects unknown foods, missing reasons and values that are already unknown', () => {
+    expect(() => applyWithheld(buildFoods(input()).foods, [{ foodId: 'sr:9', nutrients: ['fat'], reason: 'x' }])).toThrow(/unknown food/);
+    expect(() => applyWithheld(buildFoods(input()).foods, [{ foodId: 'sr:100', nutrients: ['fat'], reason: ' ' }])).toThrow(/reason/);
+    expect(() => applyWithheld(buildFoods(input()).foods, [{ foodId: 'sr:102', nutrients: ['sodium'], reason: 'x' }])).toThrow(/already unknown/);
   });
 });
