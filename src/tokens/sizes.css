@@ -12,6 +12,7 @@
   --size-icon-lg: 24px; /* Icon Button, Tab Item */
   --size-icon-stroke: 2px; /* Lucide stroke at 24 px, as in Figma */
   --size-avatar: 40px; /* Food Row initial */
+  --size-food-row: 64px; /* Food Row height with a one-line name */
   --size-day-marker: 36px; /* Day Cell circle */
   --size-day-cell-width: 44px;
   --size-chip-height: 36px; /* Chip and Select Pill visible pill, inside a 44 px hit area */

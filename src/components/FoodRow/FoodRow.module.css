@@ -1,4 +1,4 @@
-/* Figma: Food Row. 12 px vertical padding, 12 px gaps, 40 px initial avatar. */
+/* Figma: Food Row. 64 px high (the 44 px text block is centred), 12 px gaps, 40 px initial avatar. */
 .row {
   display: flex;
   align-items: center;
@@ -12,9 +12,9 @@
   align-items: center;
   gap: var(--brand-spacing-spacing-scale-12);
   min-width: 0;
-  min-height: var(--size-touch-target);
+  min-height: var(--size-food-row);
   margin: 0;
-  padding: var(--brand-spacing-spacing-scale-12) 0;
+  padding: var(--brand-spacing-spacing-scale-8) 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -85,6 +85,8 @@
   display: flex;
   flex: none;
   flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
 }
 
 .value {

@@ -6,12 +6,22 @@
   width: 100%;
 }
 
+/* Figma shares the free width 112 : 89 between the info and value columns (both Fill). */
 .info,
 .value {
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
+}
+
+.info {
+  flex: 112 1 0;
+}
+
+.value {
+  flex: 89 1 0;
+  align-items: flex-end;
+  text-align: right;
 }
 
 .name {
@@ -92,6 +102,7 @@
 .amount {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: baseline;
   gap: 0 var(--brand-spacing-spacing-scale-4);
 }

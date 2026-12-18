@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:pr-sim": "BASE_PATH=/nutrition-app/pr-preview/pr-1/ vite build --outDir dist-pr-sim",
+    "build:pr-sim": "SHOWCASE=1 BASE_PATH=/nutrition-app/pr-preview/pr-1/ vite build --outDir dist-pr-sim",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

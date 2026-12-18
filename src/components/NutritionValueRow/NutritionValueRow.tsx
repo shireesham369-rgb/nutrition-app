@@ -11,6 +11,8 @@ export interface NutritionValueRowProps {
   /** The engine's display value, or null when there is no total. */
   value: DisplayValue | null;
   unit: string;
+  /** A line under the name, e.g. "Target 2,400 kcal" on Progress. */
+  detail?: string;
   /** Replaces the automatic completeness line, e.g. "Not available for 6 foods" for added sugar. */
   completeness?: string;
   /** What the missing count counts, e.g. "food". */
@@ -26,6 +28,7 @@ export function NutritionValueRow({
   name,
   value,
   unit,
+  detail,
   completeness,
   missingNoun = 'food',
   showCalories = true,
@@ -36,7 +39,10 @@ export function NutritionValueRow({
   const line = completeness ?? (value?.kind === 'at-least' ? cap(missingText(value.missing, missingNoun)) : undefined);
   return (
     <div className={cx(styles.row, styles[size])}>
-      <span className={styles.name}>{name}</span>
+      <span className={styles.label}>
+        <span className={styles.name}>{name}</span>
+        {detail && <span className={styles.detail}>{detail}</span>}
+      </span>
       <span className={styles.value}>
         <span className={styles.number} aria-label={words.spoken(unit, missingNoun)}>
           {valueText(value, unit)}

@@ -12,6 +12,17 @@
   align-items: flex-start;
 }
 
+.label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.detail {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
 .name {
   composes: bodyDefault from '../../tokens/typography.module.css';
   min-width: 0;
@@ -21,11 +32,8 @@
 .value {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-}
-
-.compact .value {
   align-items: flex-end;
+  text-align: end;
 }
 
 .number {

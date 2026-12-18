@@ -38,7 +38,8 @@
 
 /* Active is also shown by the bold label weight and aria-current, not by colour alone. */
 .active .label {
-  composes: captionStrong from '../../tokens/typography.module.css';
+  font: var(--font-caption-strong);
+  letter-spacing: var(--letter-spacing-caption-strong);
   color: var(--nav-active-content);
 }
 

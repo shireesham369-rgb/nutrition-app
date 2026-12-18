@@ -20,6 +20,7 @@
 .date {
   composes: bodySmall from '../../tokens/typography.module.css';
   min-width: 0;
+  padding: 0 var(--brand-spacing-spacing-scale-8);
   color: var(--text-emphasis);
   text-align: center;
 }

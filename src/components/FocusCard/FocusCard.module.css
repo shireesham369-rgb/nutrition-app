@@ -34,13 +34,11 @@
   background: transparent;
   color: var(--text-on-focus-secondary);
   text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: var(--brand-spacing-spacing-scale-4);
 }
 
 @media (hover: hover) {
   .action:hover {
-    text-decoration-color: currentColor;
+    color: var(--text-on-focus);
   }
 }
 

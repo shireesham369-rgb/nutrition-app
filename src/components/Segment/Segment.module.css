@@ -16,7 +16,8 @@
   justify-content: center;
   min-width: 0;
   min-height: var(--size-touch-target);
-  padding: 0 var(--brand-spacing-spacing-scale-16);
+  /* Figma pads 16 px but lets a long label ("Custom foods") run into the padding; 4 px keeps it on one line. */
+  padding: 0 var(--brand-spacing-spacing-scale-4);
   border-radius: var(--brand-corner-radius-radius-scale-full);
   color: var(--text-secondary);
   cursor: pointer;
