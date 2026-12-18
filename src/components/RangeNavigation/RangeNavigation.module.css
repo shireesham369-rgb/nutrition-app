@@ -1,0 +1,14 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--brand-spacing-spacing-scale-8);
+  width: 100%;
+}
+
+.label {
+  composes: bodyStrong from '../../tokens/typography.module.css';
+  min-width: 0;
+  color: var(--text-primary);
+  text-align: center;
+}

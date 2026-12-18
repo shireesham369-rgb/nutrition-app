@@ -1,0 +1,30 @@
+/* Figma: Portion Stepper. Two Icon Buttons around a 72 × 44 value box, 8 px apart.
+   Decision 4: the value box is a text input, so its outline uses --border-control. */
+.stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.hidden {
+  composes: hidden from '../VisuallyHidden/VisuallyHidden.module.css';
+}
+
+.value {
+  composes: titleCard from '../../tokens/typography.module.css';
+  width: var(--size-stepper-value-width);
+  height: var(--size-touch-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-control);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.figmaOutline {
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-subtle);
+}

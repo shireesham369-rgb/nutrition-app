@@ -4,7 +4,8 @@
 //   at least  → "at least 86 g"   (a lower bound, always with its missing-data count)
 //   unknown   → "unknown"         (never 0)
 // "No entries" (nothing logged, so there is no total at all) shows "—", as in the Figma empty states.
-import type { DisplayValue, NutrientKey } from '../../nutrition/index.ts';
+import type { DisplayValue } from '../../nutrition/index.ts';
+import type { NutrientKey } from '../../nutrition/foodRecord.ts';
 
 /**
  * One nutrient in a compact summary (Food Row values, Saved Meal Card values, Meal Card Header summary).
@@ -27,7 +28,7 @@ export const MAX_SUMMARY_NUTRIENTS = 2;
 
 /** The nutrient parts a compact row shows: calories left out when hidden, then the first two. */
 export function visibleNutrients(parts: readonly NutrientPart[], showCalories: boolean): NutrientPart[] {
-  return parts.filter((p) => showCalories || p.nutrient !== 'calories').slice(0, MAX_SUMMARY_NUTRIENTS);
+  return parts.filter((p) => showCalories || p.nutrient !== 'energy').slice(0, MAX_SUMMARY_NUTRIENTS);
 }
 
 const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
@@ -99,7 +100,7 @@ export function partText(p: NutrientPart): string {
 /** Joins summary parts with " · ", leaving out calorie parts when calories are hidden. */
 export function joinParts(parts: readonly SummaryPart[], showCalories: boolean): string {
   return parts
-    .filter((p) => typeof p === 'string' || showCalories || p.nutrient !== 'calories')
+    .filter((p) => typeof p === 'string' || showCalories || p.nutrient !== 'energy')
     .map((p) => (typeof p === 'string' ? p : partText(p)))
     .join(' · ');
 }

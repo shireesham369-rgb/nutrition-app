@@ -1,0 +1,69 @@
+/* Figma: Contribution Row. Padding 8 0, 12 px gaps, an 80 × 8 share bar and a 56 px value column. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-12);
+  width: 100%;
+  padding: var(--brand-spacing-spacing-scale-8) 0;
+}
+
+.info {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  composes: bodyStrong from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  width: var(--size-contribution-bar-width);
+  height: var(--size-contribution-bar-height);
+  overflow: hidden;
+  border-radius: var(--brand-corner-radius-radius-scale-4);
+  background: var(--border-subtle);
+}
+
+.fill {
+  border-radius: var(--brand-corner-radius-radius-scale-4);
+}
+
+.tone-default {
+  background: var(--progress-fill);
+}
+
+.tone-calories {
+  background: var(--progress-calories);
+}
+
+.tone-protein {
+  background: var(--progress-protein);
+}
+
+.tone-carbs {
+  background: var(--progress-carbs);
+}
+
+.tone-fat {
+  background: var(--progress-fat);
+}
+
+.value {
+  composes: titleCard from '../../tokens/typography.module.css';
+  flex: none;
+  min-width: var(--size-contribution-value-width);
+  color: var(--text-primary);
+  text-align: right;
+  white-space: nowrap;
+}

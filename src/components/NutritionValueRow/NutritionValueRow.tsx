@@ -1,0 +1,52 @@
+import type { DisplayValue } from '../../nutrition/index.ts';
+import type { NutrientKey } from '../../nutrition/foodRecord.ts';
+import { cx } from '../shared/cx.ts';
+import { missingText, valueText, valueWords } from '../shared/nutrientText.ts';
+import styles from './NutritionValueRow.module.css';
+
+export interface NutritionValueRowProps {
+  nutrient: NutrientKey;
+  /** e.g. "Protein". */
+  name: string;
+  /** The engine's display value, or null when there is no total. */
+  value: DisplayValue | null;
+  unit: string;
+  /** Replaces the automatic completeness line, e.g. "Not available for 6 foods" for added sugar. */
+  completeness?: string;
+  /** What the missing count counts, e.g. "food". */
+  missingNoun?: string;
+  showCalories?: boolean;
+  /** compact: "Row · Protein" on Food details and Create meal; detailed: name and value with a completeness line. */
+  size?: 'compact' | 'detailed';
+}
+
+/** Figma frames "Row · Protein" and similar: a nutrient name and its value. */
+export function NutritionValueRow({
+  nutrient,
+  name,
+  value,
+  unit,
+  completeness,
+  missingNoun = 'food',
+  showCalories = true,
+  size = 'compact',
+}: NutritionValueRowProps) {
+  if (!showCalories && nutrient === 'energy') return null;
+  const words = valueWords(value);
+  const line = completeness ?? (value?.kind === 'at-least' ? cap(missingText(value.missing, missingNoun)) : undefined);
+  return (
+    <div className={cx(styles.row, styles[size])}>
+      <span className={styles.name}>{name}</span>
+      <span className={styles.value}>
+        <span className={styles.number} aria-label={words.spoken(unit, missingNoun)}>
+          {valueText(value, unit)}
+        </span>
+        {line && <span className={styles.completeness}>{line}</span>}
+      </span>
+    </div>
+  );
+}
+
+function cap(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

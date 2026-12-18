@@ -1,0 +1,80 @@
+/* Figma: Saved Meal Card. Padding 16 12 16 20, 8 px gap, 24 px radius. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  padding: var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-12)
+    var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-20);
+  border-radius: var(--brand-corner-radius-radius-scale-24);
+  background: var(--surface-card);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--brand-spacing-spacing-scale-12);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.open {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+}
+
+/* The whole card is a tap target for opening, except the + button. */
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-24);
+}
+
+.card:has(.open) {
+  position: relative;
+}
+
+.card:has(.open) .top > :last-child {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .open:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.foods {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.values {
+  composes: captionStrong from '../../tokens/typography.module.css';
+  color: var(--text-emphasis);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brand-spacing-spacing-scale-8);
+}

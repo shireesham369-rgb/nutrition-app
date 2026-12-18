@@ -1,0 +1,58 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--brand-corner-radius-radius-scale-24);
+}
+
+.card {
+  background: var(--surface-card);
+}
+
+.focus {
+  background: var(--surface-focus);
+}
+
+.panel {
+  padding: var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-20);
+}
+
+.rows {
+  padding: var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-20)
+    var(--brand-spacing-spacing-scale-8);
+}
+
+.meal {
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-12)
+    var(--brand-spacing-spacing-scale-4) var(--brand-spacing-spacing-scale-20);
+}
+
+.list {
+  padding: var(--brand-spacing-spacing-scale-4) var(--brand-spacing-spacing-scale-12)
+    var(--brand-spacing-spacing-scale-4) var(--brand-spacing-spacing-scale-20);
+}
+
+.summary {
+  padding: var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-12)
+    var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-20);
+}
+
+.form {
+  padding: var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-16)
+    var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-20);
+}
+
+.gap0 {
+  gap: 0;
+}
+
+.gap4 {
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.gap8 {
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.gap12 {
+  gap: var(--brand-spacing-spacing-scale-12);
+}

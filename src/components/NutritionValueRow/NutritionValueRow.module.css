@@ -1,0 +1,40 @@
+/* Figma frames "Row · Protein" (compact, 40 px: padding 8 0) and the More nutrients rows (detailed). */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--brand-spacing-spacing-scale-12);
+  width: 100%;
+  padding: var(--brand-spacing-spacing-scale-8) 0;
+}
+
+.detailed {
+  align-items: flex-start;
+}
+
+.name {
+  composes: bodyDefault from '../../tokens/typography.module.css';
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.compact .value {
+  align-items: flex-end;
+}
+
+.number {
+  composes: bodyStrong from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.completeness {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-emphasis);
+}

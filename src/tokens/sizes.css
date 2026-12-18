@@ -6,6 +6,7 @@
   /* Minimum touch target (Icon Button, Segment, Chip and Select Pill hit areas). */
   --size-touch-target: 44px;
   --size-control-height: 48px; /* Search Field, Text Field input, Primary and Outline Button */
+  --size-icon-xs: 12px; /* Day Cell logged badge check (decision 4, code-only) */
   --size-icon-sm: 16px; /* Chip check, Select Pill icons */
   --size-icon-md: 20px; /* Button icons, Search Field, Details link, Data note */
   --size-icon-lg: 24px; /* Icon Button, Tab Item */
