@@ -42,9 +42,11 @@ number, name or unit differs from this table, or if the app unit differs from th
     occurring and is never counted as added.
   - `sweetener`: the food is itself an added sugar (granulated table sugar), so its added sugar equals its
     total sugar.
-  Both are tagged `sources.addedSugar = "review"`. Only SR foods with unknown added sugar can be reviewed,
-  the row must repeat the food's exact USDA name, and FPED values (including withheld ones) are never
-  overridden. The 45 reviewed foods are every SR ingredient of the reference recipes; all other SR foods stay
+  Both are tagged `sources.addedSugar = "review"` and carry `reviews.addedSugar` (status and reason), so a
+  reviewed value is never presented as USDA data. Only SR foods with unknown added sugar can be reviewed,
+  the row must repeat the food's exact USDA name, FPED values (including withheld ones) are never
+  overridden, and a food whose USDA name suggests it may be sweetened, flavored or mixed is refused a
+  reviewed zero. The 45 reviewed foods are every SR ingredient of the reference recipes; all other SR foods stay
   unknown.
 
 ## Unknown versus zero

@@ -290,6 +290,10 @@ export function applyWithheld(foods: FoodRecord[], withheld: WithheldValues[]): 
  * reviewed, the USDA name must match (so a review cannot drift onto another food), and a sweetener
  * needs a known total sugar. The value is tagged `sources.addedSugar = "review"`.
  */
+/** USDA names that may hide added sugar: such foods are never reviewed as having none. */
+export const AMBIGUOUS_FOR_NO_ADDED_SUGAR =
+  /sweet|sugar|syrup|honey|molasses|flavou?r|candied|glazed|frosted|dessert|jam\b|jelly|chocolate|cocoa|\bmix|dressing|sauce|ketchup|cereal|cookie|cake|snack|beverage, .*drink|juice drink|nectar|cocktail|canned/i;
+
 export function applyAddedSugarReviews(foods: FoodRecord[], reviews: AddedSugarReview[]): Flag[] {
   const byId = new Map(foods.map((f) => [f.id, f]));
   const seen = new Set<string>();
@@ -306,6 +310,9 @@ export function applyAddedSugarReviews(foods: FoodRecord[], reviews: AddedSugarR
       throw new Error(`Added-sugar review for ${r.foodId}: added sugar is not unknown`);
     }
     let value: number;
+    if (r.status === 'none' && AMBIGUOUS_FOR_NO_ADDED_SUGAR.test(food.name)) {
+      throw new Error(`Added-sugar review for ${r.foodId}: "${food.name}" may be sweetened, flavored or mixed, so no zero is inferred`);
+    }
     if (r.status === 'none') value = 0;
     else if (r.status === 'sweetener') {
       const sugar = food.nutrients[nutrientIndex('sugar')];
@@ -314,6 +321,7 @@ export function applyAddedSugarReviews(foods: FoodRecord[], reviews: AddedSugarR
     } else throw new Error(`Added-sugar review for ${r.foodId}: unknown status "${String(r.status)}"`);
     food.nutrients[ADDED] = value;
     food.sources = { ...food.sources, addedSugar: 'review' };
+    food.reviews = { addedSugar: { status: r.status, reason: r.reason } };
     flags.push({ id: food.id, name: food.name, check: 'reviewed-added-sugar', detail: `${r.status}: ${r.reason}` });
   }
   return flags;

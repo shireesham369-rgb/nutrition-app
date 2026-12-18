@@ -60,6 +60,13 @@ export interface FoodRecord {
   estimated?: NutrientKey[];
   /** Source values withheld from `nutrients` (shown as unavailable) because they failed a consistency check. */
   audit?: Partial<Record<NutrientKey, { value: number; reason: string }>>;
+  /**
+   * Reviewed decisions for values USDA does not supply (data/curated/added-sugar-reviews.csv). These values
+   * are the app's own review, not USDA data: `sources` tags them `review` and this records why.
+   * `none`: a plain single ingredient with no added sugar (stored as 0). `sweetener`: the food is itself
+   * an added sugar (stored as its total sugar).
+   */
+  reviews?: { addedSugar?: { status: 'none' | 'sweetener'; reason: string } };
   portions: Portion[];
   alias?: FoodAlias;
 }

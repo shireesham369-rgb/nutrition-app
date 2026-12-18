@@ -141,6 +141,7 @@ describe('buildFoods', () => {
     const milk = built.foods.find((f) => f.id === 'sr:100')!;
     expect(at(milk, 'addedSugar')).toBe(0); // a genuine, reviewed zero
     expect(milk.sources).toEqual({ addedSugar: 'review' });
+    expect(milk.reviews).toEqual({ addedSugar: { status: 'none', reason: 'Plain milk' } });
     expect(milk.estimated).toBeUndefined();
     expect(at(built.foods.find((f) => f.id === 'sr:102')!, 'addedSugar')).toBeNull(); // not reviewed: unknown
     expect(built.flags.find((f) => f.id === 'sr:100')?.check).toBe('reviewed-added-sugar');
@@ -153,6 +154,10 @@ describe('buildFoods', () => {
     fails({ foodId: 'fndds:92305010', usdaName: 'Tea, sweetened' }); // withheld FPED stays unknown
     fails({ foodId: 'sr:102', usdaName: 'Fast foods, hamburger', status: 'sweetener' }); // no total sugar
     fails({ reason: ' ' });
+    // A food whose name suggests sweetening, flavoring or mixing is never given a reviewed zero.
+    const sweetened = input();
+    sweetened.sr.food.push({ fdc_id: '103', description: 'Yogurt, fruit, low fat, sweetened', food_category_id: '1' });
+    expect(() => buildFoods({ ...sweetened, addedSugarReviews: [{ ...none, foodId: 'sr:103', usdaName: 'Yogurt, fruit, low fat, sweetened' }] })).toThrow(/no zero is inferred/);
     fails({ status: 'maybe' });
     expect(() => buildFoods({ ...input(), addedSugarReviews: [none, none] })).toThrow(/twice/);
   });

@@ -171,8 +171,8 @@
   "foundationPairings": 0,
   "sizes": {
     "public/data/foods.json": {
-      "bytes": 3635650,
-      "gzipBytes": 479430
+      "bytes": 3641492,
+      "gzipBytes": 480606
     },
     "public/data/recipes.json": {
       "bytes": 50018,

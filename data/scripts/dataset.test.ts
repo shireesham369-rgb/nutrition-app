@@ -52,9 +52,11 @@ describe('bundled foods', () => {
       const status = reviewed.get(f.id);
       if (status) {
         expect(f.sources?.addedSugar).toBe('review');
+        expect(f.reviews?.addedSugar?.status).toBe(status);
         expect(v(f.id, 'addedSugar')).toBe(status === 'none' ? 0 : v(f.id, 'sugar'));
       } else {
         expect(f.sources?.addedSugar).not.toBe('review');
+        expect(f.reviews).toBeUndefined();
         if (f.dataset === 'sr') expect(v(f.id, 'addedSugar')).toBeNull();
       }
     }
