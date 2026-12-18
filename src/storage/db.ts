@@ -1,7 +1,7 @@
 // The Dexie database: five tables, schema versions and safe opening.
 // Dexie 4 opens a database whose installed version is higher than the declared one without an error
 // (verified in db.test.ts), so the app checks the stored format itself and refuses newer data.
-import Dexie, { type EntityTable, type Transaction } from 'dexie';
+import Dexie, { type EntityTable, type Table, type Transaction } from 'dexie';
 import { StorageError, toStorageError } from './errors.ts';
 import {
   defaultGoals,
@@ -53,8 +53,11 @@ export class NutritionDb extends Dexie {
   menuItems!: EntityTable<MenuItemRecord, 'id'>;
   goals!: EntityTable<GoalsRecord, 'id'>;
   settings!: EntityTable<SettingsRecord, 'id'>;
-  meta!: EntityTable<MetaRecord, 'key'>;
+  // A plain Table: Dexie's EntityTable insert type does not narrow the StateMeta | ActionMeta union.
+  meta!: Table<MetaRecord, string>;
   readonly definition: SchemaDefinition;
+  /** Set when an upgrade of existing data starts, so a failure while opening is reported as a failed upgrade. */
+  upgradeStarted = false;
 
   constructor(name: string, definition: SchemaDefinition = CURRENT_SCHEMA, indexedDB?: IDBFactory, IDBKeyRange?: typeof globalThis.IDBKeyRange) {
     super(name, indexedDB ? { indexedDB, IDBKeyRange } : undefined);
@@ -64,7 +67,11 @@ export class NutritionDb extends Dexie {
       if (!stores) throw new Error(`Schema version ${v} is not defined`);
       const upgrade = definition.upgrades[v];
       const declared = this.version(v).stores(stores);
-      if (v > 1) declared.upgrade((tx) => runUpgrade(tx, v, upgrade));
+      if (v > 1)
+        declared.upgrade((tx) => {
+          this.upgradeStarted = true;
+          return runUpgrade(tx, v, upgrade);
+        });
     }
   }
 }
@@ -109,7 +116,8 @@ export async function openDatabase(options: OpenOptions = {}): Promise<Nutrition
     db.close();
     const names = JSON.stringify(e, Object.getOwnPropertyNames(e as object));
     if (/VersionError/.test(names)) throw new StorageError('VersionTooNew', 'This data was saved by a newer version of the app. Please update the app.', [], { cause: e });
-    if (/UpgradeError|DatabaseClosedError.*upgrade/i.test(names)) throw new StorageError('UpgradeFailed', 'The data could not be upgraded. Nothing was changed.', [], { cause: e });
+    // Dexie rethrows the upgrade function's own error; IndexedDB aborts the version change, so the old data and version stay.
+    if (db.upgradeStarted || /UpgradeError/.test(names)) throw new StorageError('UpgradeFailed', 'The data could not be upgraded. Nothing was changed.', [], { cause: e });
     throw toStorageError(e, 'Opening storage');
   }
   // Dexie 4 opens a higher installed version silently: check it ourselves.
