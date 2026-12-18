@@ -1,0 +1,72 @@
+/* Figma: Today's Nutrition. Padding 12 20 16 20, 8 px gap, 24 px radius. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-20)
+    var(--brand-spacing-spacing-scale-16);
+  border-radius: var(--brand-corner-radius-radius-scale-24);
+  background: var(--surface-card);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-touch-target);
+}
+
+.title {
+  composes: headingSection from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.details {
+  composes: labelButton from '../../tokens/typography.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-4);
+  min-height: var(--size-touch-target);
+  margin: 0;
+  padding: 0 0 0 var(--brand-spacing-spacing-scale-8);
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: transparent;
+  color: var(--text-brand);
+}
+
+.details svg {
+  color: var(--icon-brand);
+}
+
+@media (hover: hover) {
+  .details:hover {
+    background: var(--surface-card-hover);
+  }
+}
+
+.details:active {
+  background: var(--surface-card-pressed);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+}
+
+.emptyNote {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.groupLabel {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}

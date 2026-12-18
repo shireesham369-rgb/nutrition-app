@@ -1,0 +1,127 @@
+/* Figma: Nutrient Row. Info | 96 px ruler | value, 12 px apart. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-12);
+  width: 100%;
+}
+
+.info,
+.value {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  composes: labelButton from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.goal {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.scale {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  width: var(--size-nutrient-scale-width);
+}
+
+.ruler {
+  display: block;
+  width: var(--size-nutrient-scale-width);
+  height: var(--size-nutrient-scale-height);
+  overflow: visible;
+}
+
+.track {
+  fill: var(--border-subtle);
+}
+
+.goalMark {
+  fill: var(--progress-goal-mark);
+}
+
+.range {
+  fill: var(--progress-range);
+}
+
+.limitZone {
+  fill: var(--progress-limit-zone);
+}
+
+.tone-default {
+  --tone: var(--progress-fill);
+}
+
+.tone-calories {
+  --tone: var(--progress-calories);
+}
+
+.tone-protein {
+  --tone: var(--progress-protein);
+}
+
+.tone-carbs {
+  --tone: var(--progress-carbs);
+}
+
+.tone-fat {
+  --tone: var(--progress-fat);
+}
+
+.bar,
+.markerStroke {
+  fill: var(--tone);
+}
+
+.markerRing {
+  fill: var(--surface-card);
+}
+
+.boundLabel {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--brand-spacing-spacing-scale-4);
+}
+
+.prefix,
+.unit {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.number {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.unknownText {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.spoken {
+  composes: hidden from '../VisuallyHidden/VisuallyHidden.module.css';
+}
+
+.missing,
+.status {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-emphasis);
+}
+
+.status {
+  composes: captionStrong from '../../tokens/typography.module.css';
+}

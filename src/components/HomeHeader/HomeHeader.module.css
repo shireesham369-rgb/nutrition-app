@@ -1,0 +1,30 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dateNav {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-4);
+  min-width: 0;
+}
+
+.date {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  min-width: 0;
+  color: var(--text-emphasis);
+  text-align: center;
+}
+
+.title {
+  composes: displayL from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}

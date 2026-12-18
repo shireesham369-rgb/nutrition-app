@@ -1,0 +1,94 @@
+/* Figma: Food Row. 12 px vertical padding, 12 px gaps, 40 px initial avatar. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-12);
+  width: 100%;
+}
+
+.main {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-12);
+  min-width: 0;
+  min-height: var(--size-touch-target);
+  margin: 0;
+  padding: var(--brand-spacing-spacing-scale-12) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.pressable {
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  transition: background-color var(--motion-duration-fast) ease-out;
+}
+
+@media (hover: hover) {
+  .pressable:hover {
+    background: var(--surface-card-hover);
+  }
+}
+
+.pressable:active {
+  background: var(--surface-card-pressed);
+}
+
+.avatar {
+  composes: titleCard from '../../tokens/typography.module.css';
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--surface-brand-muted);
+  color: var(--text-brand);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  composes: bodyStrong from '../../tokens/typography.module.css';
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-primary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.estimated {
+  color: var(--text-emphasis);
+}
+
+.note {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  color: var(--text-emphasis);
+}
+
+.values {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.value {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
