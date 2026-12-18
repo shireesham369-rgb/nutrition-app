@@ -61,10 +61,10 @@ async function populate(db: NutritionDb, ctx: { epoch: string; now: Date }) {
       personalUnits: [],
     },
   });
-  await addEntries(db, ctx, { actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem(150, 'estimated')] }, ids('a'));
-  await addEntries(db, ctx, { actionId: 'action-0002', date: '2026-12-17', meal: 'snacks', items: [granolaItem('menu:bar-0001', 1.5)] }, ids('b'));
+  await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem(150, 'estimated')] }, ids('a'));
+  await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0002', date: '2026-12-17', meal: 'snacks', items: [granolaItem('menu:bar-0001', 1.5)] }, ids('b'));
   // An entry whose source custom food was later deleted: its snapshot is self-contained.
-  await addEntries(db, ctx, { actionId: 'action-0003', date: '2025-06-01', meal: 'breakfast', items: [granolaItem('menu:gone-0001')] }, ids('c'));
+  await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0003', date: '2025-06-01', meal: 'breakfast', items: [granolaItem('menu:gone-0001')] }, ids('c'));
   await updateGoals(db, ctx, 1, { goal: 'eat-healthier', nutrients: ['fiber', 'addedSugar'], targets: { addedSugar: { type: 'maximum', max: 25 } } });
   await updateSettings(db, ctx, 1, { calorieVisibility: false, onboardingComplete: true });
 }
@@ -84,7 +84,7 @@ describe('backup round trip', () => {
     expect(validated.preview.warnings).toEqual(['“Rice bowl” uses a saved item that is not in this backup; it will show as missing data.']);
 
     const target = await freshDb();
-    await addEntries(target.db, target.ctx, { actionId: 'action-9999', date: TODAY, meal: 'dinner', items: [riceItem(3)] });
+    await addEntries(target.db, target.ctx, { createdAt: target.ctx.now.toISOString(), actionId: 'action-9999', date: TODAY, meal: 'dinner', items: [riceItem(3)] });
     await restoreBackup(target.db, validated, { confirmed: true, expectedStamp: await currentStamp(target.db), now: NOW });
     expect(await everything(target.db)).toEqual(await everything(source.db));
 
@@ -120,7 +120,7 @@ describe('restore safety', () => {
     await populate(source.db, source.ctx);
     const validated = validateBackup((await generateBackup(source.db, NOW, 'test')).text, NOW);
     const target = await freshDb();
-    await addEntries(target.db, target.ctx, { actionId: 'action-0001', date: TODAY, meal: 'dinner', items: [riceItem(3)] }, ids('t'));
+    await addEntries(target.db, target.ctx, { createdAt: target.ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'dinner', items: [riceItem(3)] }, ids('t'));
     return { validated, target };
   }
 
@@ -134,7 +134,7 @@ describe('restore safety', () => {
   it('refuses if data changed after the preview or the safety backup', async () => {
     const { validated, target } = await setup();
     const stamp = (await generateBackup(target.db, NOW, 'test')).stamp; // safety backup of current data
-    await addEntries(target.db, target.ctx, { actionId: 'action-0002', date: TODAY, meal: 'snacks', items: [riceItem()] }, ids('late'));
+    await addEntries(target.db, target.ctx, { createdAt: target.ctx.now.toISOString(), actionId: 'action-0002', date: TODAY, meal: 'snacks', items: [riceItem()] }, ids('late'));
     const before = await everything(target.db);
     expect(await code(restoreBackup(target.db, validated, { confirmed: true, expectedStamp: stamp, now: NOW }))).toBe('StaleRestore');
     expect(await everything(target.db)).toEqual(before);
@@ -155,13 +155,13 @@ describe('restore safety', () => {
 
   it('after a restore, earlier Undo actions and pending writes are refused', async () => {
     const { validated, target } = await setup();
-    const add = await addEntries(target.db, target.ctx, { actionId: 'action-0003', date: TODAY, meal: 'lunch', items: [dalItem()] });
+    const add = await addEntries(target.db, target.ctx, { createdAt: target.ctx.now.toISOString(), actionId: 'action-0003', date: TODAY, meal: 'lunch', items: [dalItem()] });
     const del = await deleteEntries(target.db, target.ctx, ['t-000001']);
     await restoreBackup(target.db, validated, { confirmed: true, expectedStamp: await currentStamp(target.db), now: NOW });
     const before = await everything(target.db);
     expect(await code(undo(target.db, target.ctx, add.undo))).toBe('StaleSession');
     expect(await code(undo(target.db, target.ctx, del.undo))).toBe('StaleSession');
-    expect(await code(addEntries(target.db, target.ctx, { actionId: 'action-0004', date: TODAY, meal: 'lunch', items: [riceItem()] }))).toBe('StaleSession');
+    expect(await code(addEntries(target.db, target.ctx, { createdAt: target.ctx.now.toISOString(), actionId: 'action-0004', date: TODAY, meal: 'lunch', items: [riceItem()] }))).toBe('StaleSession');
     expect(await code(updateSettings(target.db, target.ctx, 2, { calorieVisibility: true }))).toBe('StaleSession');
     expect(await everything(target.db)).toEqual(before);
   });
@@ -258,7 +258,7 @@ describe('backup validation', () => {
 describe('restore date exception (original calendar dates kept)', () => {
   async function withDate(date: string, exportedAt: string) {
     const { db, ctx } = await freshDb();
-    await addEntries(db, ctx, { actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
+    await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
     const f = JSON.parse((await generateBackup(db, NOW, 'test')).text) as BackupFile;
     f.exportedAt = exportedAt;
     f.data.entries[0].date = date;
@@ -304,7 +304,7 @@ describe('delete all data', () => {
   it('needs confirmation, then clears all personal data and resets to first run in one transaction', async () => {
     const { db, ctx } = await freshDb();
     await populate(db, ctx);
-    const add = await addEntries(db, ctx, { actionId: 'action-0009', date: TODAY, meal: 'lunch', items: [riceItem()] });
+    const add = await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0009', date: TODAY, meal: 'lunch', items: [riceItem()] });
     expect(await code(deleteAllData(db, { confirmed: false, expectedStamp: await currentStamp(db), now: NOW }))).toBe('NotConfirmed');
     expect(await db.entries.count()).toBe(5);
 
@@ -317,13 +317,13 @@ describe('delete all data', () => {
     expect(await db.meta.count()).toBe(1); // only the new state; action records are gone
     expect(await code(undo(db, ctx, add.undo))).toBe('StaleSession');
     // A retry of an old action from a screen opened before the deletion cannot bring data back.
-    expect(await code(addEntries(db, ctx, { actionId: 'action-0009', date: TODAY, meal: 'lunch', items: [riceItem()] }))).toBe('StaleSession');
+    expect(await code(addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0009', date: TODAY, meal: 'lunch', items: [riceItem()] }))).toBe('StaleSession');
   });
 
   it('refuses if data changed after the confirmation screen read it', async () => {
     const { db, ctx } = await freshDb();
     const stamp = await currentStamp(db);
-    await addEntries(db, ctx, { actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
+    await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
     expect(await code(deleteAllData(db, { confirmed: true, expectedStamp: stamp, now: NOW }))).toBe('StaleRestore');
     expect(await db.entries.count()).toBe(1);
   });
@@ -341,6 +341,28 @@ describe('delete all data', () => {
 });
 
 describe('size limit', () => {
+  it('refuses to generate a backup over the limit with a clear error, changing nothing and never truncating', async () => {
+    const { db, ctx } = await freshDb();
+    await populate(db, ctx);
+    const before = await everything(db);
+    const beforeState = await readState(db);
+    const full = await generateBackup(db, NOW, 'test');
+    let error: unknown;
+    try {
+      await generateBackup(db, NOW, 'test', full.bytes - 1); // the same data against a limit just below its size
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(StorageError);
+    const e = error as StorageError;
+    expect(e.code).toBe('BackupTooLarge');
+    expect(e.message).toMatch(/^No backup was made: it would be \d+\.\d MB, and backups over \d+\.\d MB cannot be restored\. Your data is unchanged and still on this device\.$/);
+    expect(e.details).toEqual([`size: ${full.bytes} bytes`, `limit: ${full.bytes - 1} bytes`]);
+    expect(await everything(db)).toEqual(before);
+    expect(await readState(db)).toEqual(beforeState);
+    expect((await generateBackup(db, NOW, 'test', full.bytes)).text).toBe(full.text); // at the limit: whole file
+  });
+
   it('refuses to read files over the limit', () => {
     const r = validateBackup(' '.repeat(BACKUP_SIZE_LIMIT_BYTES + 1), NOW);
     expect(r.ok).toBe(false);

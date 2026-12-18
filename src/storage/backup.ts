@@ -70,7 +70,7 @@ const counts = (d: BackupFile['data']): Counts => ({
  * Generates a backup of all personal data, read in one transaction. Generating is not saving: the
  * screen saves the file, and only `markBackupSaved` records a save the browser confirmed.
  */
-export async function generateBackup(db: NutritionDb, now: Date, appVersion: string): Promise<GeneratedBackup> {
+export async function generateBackup(db: NutritionDb, now: Date, appVersion: string, limitBytes: number = BACKUP_SIZE_LIMIT_BYTES): Promise<GeneratedBackup> {
   let file: BackupFile;
   let state: StateMeta;
   try {
@@ -91,9 +91,16 @@ export async function generateBackup(db: NutritionDb, now: Date, appVersion: str
   }
   const text = JSON.stringify(file);
   const bytes = new TextEncoder().encode(text).length;
-  // Never hand out a backup the app could not restore.
-  if (bytes > BACKUP_SIZE_LIMIT_BYTES) {
-    throw new StorageError('BackupTooLarge', `The backup would be ${(bytes / 1048576).toFixed(1)} MB, above the ${BACKUP_SIZE_LIMIT_BYTES / 1048576} MB that can be restored.`);
+  // Never hand out a backup the app could not restore, and never shorten one to fit: refuse it whole.
+  // Generating only reads, so nothing is changed or deleted. `details` carries the sizes for the screen.
+  if (bytes > limitBytes) {
+    const mb = (n: number) => (n / 1048576).toFixed(1);
+    throw new StorageError(
+      'BackupTooLarge',
+      `No backup was made: it would be ${mb(bytes)} MB, and backups over ${mb(limitBytes)} MB cannot be restored. ` +
+        'Your data is unchanged and still on this device.',
+      [`size: ${bytes} bytes`, `limit: ${limitBytes} bytes`],
+    );
   }
   const check = validateBackup(text, now);
   if (!check.ok) throw new StorageError('InvalidBackup', 'The stored data did not pass the backup checks, so no backup was made.', check.errors);
