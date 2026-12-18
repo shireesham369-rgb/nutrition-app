@@ -18,6 +18,13 @@ describe('grams = quantity × grams per unit', () => {
     expectAmount(itemNutrition(roti, a).energy, { value: 239.2, status: 'complete', estimated: false });
   });
 
+  it('carries FPED added sugar as Estimated: 1 cup of tea with milk (240 g) = 15.12 g', () => {
+    const tea = databaseFood(food('fndds:92306800'));
+    const n = itemNutrition(tea, resolveAmount(tea, { quantity: 1, unit: { kind: 'measure', label: '1 cup', grams: 240 } }));
+    expectAmount(n.addedSugar, { value: 15.12, status: 'complete', estimated: true });
+    expectAmount(n.energy, { value: 122.4, status: 'complete', estimated: false });
+  });
+
   it('supports fractional quantities: 1.5 medium rotis = 60 g', () => {
     const a = resolveAmount(roti, { quantity: 1.5, unit: medium });
     expect(a.grams).toBe(60);
