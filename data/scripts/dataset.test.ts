@@ -148,7 +148,7 @@ describe('reference recipes', () => {
       'Masala dosa', 'Pesarattu (moong dosa)', 'Coconut chutney', 'Tomato pappu (dal)', 'Rasam', 'Ven pongal',
       'Lemon rice', 'Curd rice', 'Gongura pachadi', 'Toor dal tadka', 'Rajma (kidney bean curry)', 'Chole (chana masala)',
       'Palak dal', 'Vegetable khichdi', 'Aloo sabzi (dry potato curry)', 'Bhindi fry', 'Aloo paratha',
-      'Masala chai (Indian cup, 150 ml)',
+      'Masala chai',
     ]);
     for (const r of recipes) expect(r.estimated).toBe(true);
   });
@@ -206,6 +206,33 @@ describe('reference recipes', () => {
   it('counts only table sugar in masala chai as added sugar', () => {
     const flagged = recipes.flatMap((r) => r.ingredients.filter((i) => i.countsAsAddedSugar).map((i) => `${r.id}:${i.foodId}`));
     expect(flagged).toEqual(['recipe:masala-chai:sr:169655']);
+  });
+
+  it('states no unmeasured volume in names or serving descriptions', () => {
+    for (const r of recipes) expect(`${r.name} ${r.servingDescription}`).not.toMatch(/\d+\s*(ml|l|cups? of|g)\b/i);
+  });
+
+  it('lets milestone 2 tell complete, partial ("at least") and entirely unknown totals apart', () => {
+    // Per recipe and nutrient: how many ingredients have a value and how many do not (no data, or a null nutrient).
+    const coverage = (r: (typeof recipes)[number], k: NutrientKey) => {
+      let known = 0;
+      let missing = 0;
+      for (const i of r.ingredients) {
+        const value = i.foodId === null ? null : v(i.foodId, k);
+        if (value === null) missing++;
+        else known++;
+      }
+      return known === 0 ? 'unknown' : missing === 0 ? 'complete' : 'partial';
+    };
+    const all = recipes.flatMap((r) => (['energy', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodium'] as NutrientKey[]).map((k) => coverage(r, k)));
+    expect(all).toContain('complete'); // e.g. pesarattu energy: every ingredient has a value
+    expect(all).toContain('partial'); // e.g. gongura pachadi: the leaves have no data
+    expect(coverage(recipes.find((r) => r.id === 'recipe:pesarattu')!, 'energy')).toBe('complete');
+    expect(coverage(recipes.find((r) => r.id === 'recipe:gongura-pachadi')!, 'energy')).toBe('partial');
+    // SR ingredients have no added sugar, so a recipe without a flagged added-sugar ingredient has no added-sugar data.
+    expect(coverage(recipes.find((r) => r.id === 'recipe:rasam')!, 'addedSugar')).toBe('unknown');
+    // A missing ingredient is null, never zero, so it can only lower confidence, never the total.
+    for (const r of recipes) for (const i of r.ingredients) if (i.foodId === null) expect('grams' in i && i.missingData).toBeTruthy();
   });
 
   it('leaves out poha, which no usable source covers', () => {

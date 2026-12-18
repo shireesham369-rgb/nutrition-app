@@ -175,12 +175,12 @@
       "gzipBytes": 478924
     },
     "public/data/recipes.json": {
-      "bytes": 50038,
-      "gzipBytes": 4003
+      "bytes": 50018,
+      "gzipBytes": 3994
     },
     "public/data/search-index.json": {
-      "bytes": 2802762,
-      "gzipBytes": 411484
+      "bytes": 2802647,
+      "gzipBytes": 411451
     },
     "public/data/search-notes.json": {
       "bytes": 409,

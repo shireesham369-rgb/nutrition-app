@@ -35,6 +35,11 @@ describe('readRecipes', () => {
     expect(r.cookedWeightGrams).toBeNull();
   });
 
+  it('accepts a recipe whose ingredients all lack data, so its totals can be entirely unknown', () => {
+    const r = read(recipe({ ingredients: [{ foodId: null, name: 'Curry leaves', grams: 2, missingData: 'No data.' }] })).recipes[0];
+    expect(r.ingredients.every((i) => i.foodId === null)).toBe(true);
+  });
+
   it('requires a reason for every ingredient without data', () => {
     expect(() => read(recipe({ ingredients: [{ foodId: null, name: 'Hing', grams: 1 }] }))).toThrow(/missingData/);
   });
