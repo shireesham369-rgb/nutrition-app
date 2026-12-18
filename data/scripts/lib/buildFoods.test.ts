@@ -1,0 +1,187 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { nutrientIndex } from './nutrientMap.ts';
+import { applyAliases, buildFoods, consistencyChecks, validate, type BuildInput, type Row } from './buildFoods.ts';
+import type { FoodRecord } from '../../../src/nutrition/foodRecord.ts';
+
+const n = (fdc: string, id: string, amount: string): Row => ({ fdc_id: fdc, nutrient_id: id, amount });
+const at = (f: FoodRecord, key: Parameters<typeof nutrientIndex>[0]) => f.nutrients[nutrientIndex(key)];
+
+function input(): BuildInput {
+  return {
+    sr: {
+      category: [
+        { id: '1', description: 'Dairy and Egg Products' },
+        { id: '3', description: 'Baby Foods' },
+        { id: '21', description: 'Fast Foods' },
+      ],
+      food: [
+        { fdc_id: '100', description: 'Milk, whole', food_category_id: '1' },
+        { fdc_id: '101', description: 'Babyfood, cereal', food_category_id: '3' },
+        { fdc_id: '102', description: 'Fast foods, hamburger', food_category_id: '21' },
+      ],
+      foodNutrient: [
+        n('100', '1008', '61'), n('100', '1003', '3.15'), n('100', '1005', '4.8'), n('100', '1004', '3.25'),
+        n('100', '1079', '0'), n('100', '2000', '5.05'), n('100', '1093', '43'),
+        n('102', '1008', '250'), n('102', '1003', '12'), n('102', '1093', ''), // empty amount: unknown
+        n('102', '1162', '1'), // unmapped nutrient: ignored
+      ],
+      foodPortion: [
+        { fdc_id: '100', seq_num: '2', amount: '1.0', modifier: 'fl oz', portion_description: '', gram_weight: '30.5' },
+        { fdc_id: '100', seq_num: '1', amount: '1.0', modifier: 'cup', portion_description: '', gram_weight: '244' },
+        { fdc_id: '100', seq_num: '3', amount: '1.0', modifier: 'cup', portion_description: '', gram_weight: '244' },
+      ],
+    },
+    fndds: {
+      wweiaCategory: [
+        { wweia_food_category: '7302', wweia_food_category_description: 'Tea' },
+        { wweia_food_category: '9004', wweia_food_category_description: 'Baby food: cereals' },
+      ],
+      food: [
+        { fdc_id: '200', description: 'Tea, hot, with milk' },
+        { fdc_id: '201', description: 'Baby food, cereal' },
+        { fdc_id: '202', description: 'Tea, sweetened' },
+        { fdc_id: '203', description: 'Tea, no FPED row' },
+      ],
+      surveyFood: [
+        { fdc_id: '200', food_code: '92306800', wweia_category_number: '7302' },
+        { fdc_id: '201', food_code: '67100100', wweia_category_number: '9004' },
+        { fdc_id: '202', food_code: '92305010', wweia_category_number: '7302' },
+        { fdc_id: '203', food_code: '92305020', wweia_category_number: '7302' },
+      ],
+      foodNutrient: [
+        n('200', '208', '28'), n('200', '205', '9'), n('200', '269', '8.7'),
+        n('202', '208', '30'), n('202', '205', '8'), n('202', '269', '7'),
+      ],
+      foodPortion: [
+        { fdc_id: '200', seq_num: '1', portion_description: '1 cup', gram_weight: '240' },
+        { fdc_id: '200', seq_num: '2', portion_description: 'Quantity not specified', gram_weight: '240' },
+      ],
+    },
+    fped: new Map([['92306800', 1.5], ['92305010', 2], ['67100100', 0]]),
+    pairings: [],
+    foundation: null,
+    aliases: [],
+  };
+}
+
+describe('buildFoods', () => {
+  const result = buildFoods(input());
+  const byId = new Map(result.foods.map((f) => [f.id, f]));
+
+  it('removes baby foods and keeps fast food', () => {
+    expect([...byId.keys()]).toEqual(['fndds:92305010', 'fndds:92305020', 'fndds:92306800', 'sr:100', 'sr:102']);
+    expect(result.removed).toEqual({ srBabyFoods: 1, fnddsBabyFoods: 1 });
+  });
+
+  it('keeps genuine zeros and stores missing or empty values as null, never zero', () => {
+    const milk = byId.get('sr:100')!;
+    expect(at(milk, 'fiber')).toBe(0);
+    expect(at(milk, 'addedSugar')).toBeNull(); // SR has no added sugar
+    const burger = byId.get('sr:102')!;
+    expect(at(burger, 'sodium')).toBeNull();
+    expect(at(burger, 'carbs')).toBeNull();
+    expect(at(burger, 'protein')).toBe(12);
+  });
+
+  it('keeps full precision', () => {
+    expect(at(byId.get('sr:100')!, 'protein')).toBe(3.15);
+  });
+
+  it('orders portions and drops duplicates and meaningless portions', () => {
+    expect(byId.get('sr:100')!.portions).toEqual([
+      { label: '1 cup', grams: 244 },
+      { label: '1 fl oz', grams: 30.5 },
+    ]);
+    expect(byId.get('fndds:92306800')!.portions).toEqual([{ label: '1 cup', grams: 240 }]);
+  });
+
+  it('adds FPED added sugar in grams, tagged as estimated from FPED', () => {
+    const tea = byId.get('fndds:92306800')!;
+    expect(at(tea, 'addedSugar')).toBe(6.3);
+    expect(tea.sources).toEqual({ addedSugar: 'fped' });
+    expect(tea.estimated).toEqual(['addedSugar']);
+  });
+
+  it('withholds a conflicting FPED value, keeps it for audit and flags it', () => {
+    const sweet = byId.get('fndds:92305010')!; // 2 tsp = 8.4 g added, 7 g total sugar
+    expect(at(sweet, 'addedSugar')).toBeNull();
+    expect(sweet.audit?.addedSugar?.value).toBe(8.4);
+    expect(result.flags.find((f) => f.id === sweet.id)?.check).toBe('added-sugar-conflict');
+  });
+
+  it('flags an FNDDS food without an FPED row and leaves added sugar unknown', () => {
+    expect(at(byId.get('fndds:92305020')!, 'addedSugar')).toBeNull();
+    expect(result.flags.find((f) => f.id === 'fndds:92305020')?.check).toBe('fped-missing');
+  });
+
+  it('stops on a nutrient listed twice for one food', () => {
+    const bad = input();
+    bad.sr.foodNutrient.push(n('100', '1008', '62'));
+    expect(() => buildFoods(bad)).toThrow(/listed twice/);
+  });
+
+  it('applies only reviewed Foundation pairings, never for energy or added sugar', () => {
+    const base = input();
+    const foundation = { food: [{ fdc_id: '900' }], foodNutrient: [n('900', '1079', '0.5'), n('900', '1008', '70')] };
+    const pairing = { srFdcId: '100', foundationFdcId: '900', nutrients: ['fiber' as const], reviewedBy: 'Product owner', note: '' };
+    const paired = buildFoods({ ...base, foundation, pairings: [pairing] });
+    const milk = paired.foods.find((f) => f.id === 'sr:100')!;
+    expect(at(milk, 'fiber')).toBe(0.5);
+    expect(at(milk, 'energy')).toBe(61);
+    expect(milk.sources).toEqual({ fiber: 'foundation' });
+    expect(() => buildFoods({ ...input(), foundation, pairings: [{ ...pairing, reviewedBy: '' }] })).toThrow(/not reviewed/);
+    expect(() => buildFoods({ ...input(), foundation, pairings: [{ ...pairing, nutrients: ['energy'] }] })).toThrow(/energy/);
+    expect(() => buildFoods({ ...input(), foundation, pairings: [{ ...pairing, nutrients: ['addedSugar'] }] })).toThrow(/added sugar/);
+  });
+});
+
+describe('applyAliases', () => {
+  const foods = (): FoodRecord[] => buildFoods(input()).foods;
+
+  it('attaches display names and keeps exact and closest names apart', () => {
+    const list = foods();
+    applyAliases(list, [
+      { foodId: 'fndds:92306800', alias: { displayName: 'Tea with milk', terms: ['milk tea'], closest: { terms: ['chai'], note: 'Plain tea with milk; masala chai has spices.' } } },
+    ]);
+    const tea = list.find((f) => f.id === 'fndds:92306800')!;
+    expect(tea.alias?.terms).toEqual(['milk tea']);
+    expect(tea.alias?.closest?.terms).toEqual(['chai']);
+  });
+
+  it('rejects unknown foods, repeated display names and names that clash with another USDA name', () => {
+    expect(() => applyAliases(foods(), [{ foodId: 'sr:999', alias: { displayName: 'X', terms: [] } }])).toThrow(/unknown food/);
+    expect(() =>
+      applyAliases(foods(), [
+        { foodId: 'sr:100', alias: { displayName: 'Milk', terms: [] } },
+        { foodId: 'sr:102', alias: { displayName: 'milk', terms: [] } },
+      ]),
+    ).toThrow(/used by both/);
+    expect(() => applyAliases(foods(), [{ foodId: 'sr:100', alias: { displayName: 'Tea, hot, with milk', terms: [] } }])).toThrow(/collides/);
+  });
+});
+
+describe('consistency checks and validation', () => {
+  const food = (nutrients: (number | null)[]): FoodRecord => ({ id: 'sr:1', name: 'Test', category: 0, dataset: 'sr', nutrients, portions: [] });
+
+  it('withholds total sugar materially above carbohydrate and keeps it for audit', () => {
+    const f = food([400, 20, 1, 30, 0, 3, null, 100]);
+    const flags = consistencyChecks([f]);
+    expect(at(f, 'sugar')).toBeNull();
+    expect(f.audit?.sugar?.value).toBe(3);
+    expect(flags.map((x) => x.check)).toEqual(['sugar-above-carbs']);
+  });
+
+  it('reports fiber above carbohydrate and macros above 100 g without changing values', () => {
+    const f = food([800, 50, 30, 30, 31, 0, null, 0]);
+    expect(consistencyChecks([f]).map((x) => x.check)).toEqual(['fiber-above-carbs', 'macros-above-100g']);
+    expect(at(f, 'fiber')).toBe(31);
+  });
+
+  it('blocks impossible values', () => {
+    expect(() => validate([food([100, -1, 0, 0, 0, 0, null, 0])])).toThrow(/protein/);
+    expect(() => validate([food([903, 0, 0, 100, 0, 0, null, 0])])).toThrow(/impossible/);
+    expect(() => validate([{ ...food([1, 0, 0, 0, 0, 0, null, 0]), id: 'x:1' }])).toThrow(/Bad food id/);
+    expect(() => validate([food([1, 0, 0, 0, 0, 0, null])])).toThrow(/number of nutrients/);
+  });
+});
