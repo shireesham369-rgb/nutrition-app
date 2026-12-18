@@ -1,0 +1,9 @@
+/* Design tokens, in layer order: Brand → Alias → Mapped (from Figma), then the approved code-only
+   extensions and sizes, the self-hosted fonts and the global base styles. */
+@import './brand.css';
+@import './alias.css';
+@import './mapped.css';
+@import './extensions.css';
+@import './sizes.css';
+@import './fonts.css';
+@import './base.css';

@@ -1,0 +1,46 @@
+/* Code-only token extensions, approved in the Milestone 4 decisions (product owner, 18 Dec 2026).
+   Figma stays frozen, so these names exist only in code. Each colour points to an EXISTING Alias value:
+   no new colour value is introduced. They are listed in docs/design-system.md for later reconciliation
+   with Figma. Components use these like Mapped tokens. */
+
+:root {
+  /* Decision 2: interaction states. Hover applies only on hover-capable devices (see components). */
+  --action-primary-hover: var(--alias-color-primary-hover);
+  --action-primary-pressed: var(--alias-color-primary-pressed);
+  --surface-brand-muted-hover: var(--alias-color-primary-soft);
+  --surface-brand-muted-pressed: var(--alias-color-primary-border);
+  --surface-card-hover: var(--alias-color-primary-subtle);
+  --surface-card-pressed: var(--alias-color-primary-muted);
+  --surface-accent-muted-hover: var(--alias-color-secondary-soft);
+  --surface-accent-muted-pressed: var(--alias-color-secondary-default);
+  --surface-disabled: var(--alias-color-neutral-subtle);
+  --text-disabled: var(--alias-color-neutral-disabled);
+  --border-disabled: var(--alias-color-neutral-border);
+  /* Focus ring: olive 700, at least 3:1 against every surface it sits on (tested in contrast.test.ts). */
+  --border-focus: var(--alias-color-primary-default);
+
+  /* Decision 3: status colours from the existing Alias palettes. Text uses the Strong step and
+     icons and borders the Default step, so each meets its contrast need on card and subtle surfaces. */
+  --surface-error: var(--alias-color-error-subtle);
+  --text-error: var(--alias-color-error-strong);
+  --icon-error: var(--alias-color-error-default);
+  --border-error: var(--alias-color-error-default);
+  --surface-success: var(--alias-color-success-subtle);
+  --text-success: var(--alias-color-success-strong);
+  --icon-success: var(--alias-color-success-default);
+  --border-success: var(--alias-color-success-default);
+  --surface-warning: var(--alias-color-warning-subtle);
+  --text-warning: var(--alias-color-warning-strong);
+  --icon-warning: var(--alias-color-warning-default);
+  --border-warning: var(--alias-color-warning-default);
+  --surface-info: var(--alias-color-info-subtle);
+  --text-info: var(--alias-color-info-strong);
+  --icon-info: var(--alias-color-info-default);
+  --border-info: var(--alias-color-info-default);
+  /* Modal and bottom-sheet scrim: Base Black at the approved initial 40%. */
+  --surface-scrim: color-mix(in srgb, var(--alias-color-base-black) 40%, transparent);
+
+  /* Decision 4: a field outline that identifies the control. border/subtle (1.26:1 on card) is
+     replaced by the existing border/brand token (7.55:1) wherever the outline is the only boundary. */
+  --border-control: var(--border-brand);
+}

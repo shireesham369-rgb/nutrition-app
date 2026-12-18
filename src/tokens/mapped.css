@@ -1,0 +1,101 @@
+/* Generated from src/tokens/figma-variables.json (Figma zEDSkpAGFwn7aFvlqrjY87, captured 2026-12-18).
+   Mapped collection (semantic colours, every value an Alias reference), text styles and effect styles.
+   Do not edit by hand: run `npm run tokens`. tokens.test.ts fails if this file and the snapshot differ. */
+
+:root {
+  --surface-page: var(--alias-color-secondary-subtle);
+  --surface-card: var(--alias-color-base-white);
+  --surface-hero: var(--alias-color-primary-default);
+  --surface-hero-raised: var(--alias-color-primary-deep);
+  --surface-brand-muted: var(--alias-color-primary-muted);
+  --surface-accent: var(--alias-color-secondary-default);
+  --text-primary: var(--alias-color-neutral-default);
+  --text-secondary: var(--alias-color-neutral-muted);
+  --text-tertiary: var(--alias-color-neutral-subdued);
+  --text-brand: var(--alias-color-primary-default);
+  --text-on-brand: var(--alias-color-base-white);
+  --text-on-brand-secondary: var(--alias-color-primary-muted);
+  --icon-default: var(--alias-color-neutral-muted);
+  --icon-brand: var(--alias-color-primary-default);
+  --icon-on-brand: var(--alias-color-base-white);
+  --icon-on-accent: var(--alias-color-neutral-default);
+  --border-subtle: var(--alias-color-neutral-border);
+  --border-brand: var(--alias-color-primary-default);
+  --border-accent: var(--alias-color-secondary-default);
+  --action-primary: var(--alias-color-primary-default);
+  --progress-fill: var(--alias-color-primary-default);
+  --progress-track: var(--alias-color-primary-muted);
+  --progress-marker: var(--alias-color-neutral-default);
+  --progress-fill-on-brand: var(--alias-color-primary-border);
+  --progress-track-on-brand: var(--alias-color-primary-deep);
+  --progress-marker-on-brand: var(--alias-color-base-white);
+  --surface-focus: var(--alias-color-secondary-soft);
+  --text-on-focus: var(--alias-color-secondary-deepest);
+  --text-on-focus-secondary: var(--alias-color-secondary-deep);
+  --text-emphasis: var(--alias-color-neutral-emphasis);
+  --icon-emphasis: var(--alias-color-neutral-emphasis);
+  --icon-disabled: var(--alias-color-neutral-disabled);
+  --surface-accent-muted: var(--alias-color-secondary-muted);
+  --icon-on-accent-muted: var(--alias-color-secondary-deep);
+  --border-accent-subtle: var(--alias-color-secondary-muted);
+  --action-tonal-content: var(--alias-color-primary-deep);
+  --nav-active-content: var(--alias-color-primary-hover);
+  --progress-goal-mark: var(--alias-color-neutral-muted);
+  --progress-range: var(--alias-color-primary-soft);
+  --progress-limit-zone: var(--alias-color-secondary-muted);
+  --progress-calories: var(--alias-color-primary-deep);
+  --progress-protein: var(--alias-color-secondary-strong);
+  --progress-carbs: var(--alias-color-primary-bold);
+  --progress-fat: var(--alias-color-secondary-bold);
+}
+
+/* Text styles: weight, size / line height and family are the Brand variables the Figma style binds.
+   Figma has no letter-spacing variables, so letter spacing and case come from the style itself. */
+:root {
+  --font-display-xl: var(--brand-typography-font-weight-400) var(--brand-typography-font-size-72) / var(--brand-typography-line-height-72) var(--brand-typography-font-family-newsreader), Georgia, serif;
+  --letter-spacing-display-xl: 0;
+  --text-case-display-xl: none;
+  --font-display-l: var(--brand-typography-font-weight-400) var(--brand-typography-font-size-48) / var(--brand-typography-line-height-52) var(--brand-typography-font-family-newsreader), Georgia, serif;
+  --letter-spacing-display-l: -0.01em;
+  --text-case-display-l: none;
+  --font-display-m: var(--brand-typography-font-weight-400) var(--brand-typography-font-size-40) / var(--brand-typography-line-height-44) var(--brand-typography-font-family-newsreader), Georgia, serif;
+  --letter-spacing-display-m: 0;
+  --text-case-display-m: none;
+  --font-heading-section: var(--brand-typography-font-weight-400) var(--brand-typography-font-size-24) / var(--brand-typography-line-height-32) var(--brand-typography-font-family-newsreader), Georgia, serif;
+  --letter-spacing-heading-section: 0;
+  --text-case-heading-section: none;
+  --font-title-card: var(--brand-typography-font-weight-700) var(--brand-typography-font-size-16) / var(--brand-typography-line-height-24) var(--brand-typography-font-family-figtree), system-ui, sans-serif;
+  --letter-spacing-title-card: 0;
+  --text-case-title-card: none;
+  --font-body-strong: var(--brand-typography-font-weight-600) var(--brand-typography-font-size-16) / var(--brand-typography-line-height-24) var(--brand-typography-font-family-figtree), system-ui, sans-serif;
+  --letter-spacing-body-strong: 0;
+  --text-case-body-strong: none;
+  --font-body-default: var(--brand-typography-font-weight-400) var(--brand-typography-font-size-16) / var(--brand-typography-line-height-24) var(--brand-typography-font-family-figtree), system-ui, sans-serif;
+  --letter-spacing-body-default: 0;
+  --text-case-body-default: none;
+  --font-body-small: var(--brand-typography-font-weight-400) var(--brand-typography-font-size-14) / var(--brand-typography-line-height-20) var(--brand-typography-font-family-figtree), system-ui, sans-serif;
+  --letter-spacing-body-small: 0;
+  --text-case-body-small: none;
+  --font-label-button: var(--brand-typography-font-weight-700) var(--brand-typography-font-size-14) / var(--brand-typography-line-height-20) var(--brand-typography-font-family-figtree), system-ui, sans-serif;
+  --letter-spacing-label-button: 0;
+  --text-case-label-button: none;
+  --font-caption-default: var(--brand-typography-font-weight-400) var(--brand-typography-font-size-12) / var(--brand-typography-line-height-16) var(--brand-typography-font-family-figtree), system-ui, sans-serif;
+  --letter-spacing-caption-default: 0;
+  --text-case-caption-default: none;
+  --font-caption-medium: var(--brand-typography-font-weight-500) var(--brand-typography-font-size-12) / var(--brand-typography-line-height-16) var(--brand-typography-font-family-figtree), system-ui, sans-serif;
+  --letter-spacing-caption-medium: 0;
+  --text-case-caption-medium: none;
+  --font-caption-strong: var(--brand-typography-font-weight-700) var(--brand-typography-font-size-12) / var(--brand-typography-line-height-16) var(--brand-typography-font-family-figtree), system-ui, sans-serif;
+  --letter-spacing-caption-strong: 0;
+  --text-case-caption-strong: none;
+  --font-eyebrow: var(--brand-typography-font-weight-600) var(--brand-typography-font-size-12) / var(--brand-typography-line-height-16) var(--brand-typography-font-family-figtree), system-ui, sans-serif;
+  --letter-spacing-eyebrow: 0.12em;
+  --text-case-eyebrow: uppercase;
+}
+
+/* Effect styles. */
+:root {
+  --elevation-low: 0 2px 4px 0 rgb(0 0 0 / 0.06);
+  --elevation-medium: 0 4px 12px 0 rgb(0 0 0 / 0.08);
+  --elevation-high: 0 8px 24px 0 rgb(0 0 0 / 0.12);
+}
