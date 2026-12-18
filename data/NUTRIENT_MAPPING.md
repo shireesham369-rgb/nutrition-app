@@ -35,7 +35,17 @@ number, name or unit differs from this table, or if the app unit differs from th
 - FPED rows are matched by FNDDS food code: all 5,280 kept FNDDS foods have a row. A food that ever lacks
   one is flagged `fped-missing` and its added sugar stays unknown.
 - Values are derived from recipes, so they are tagged `sources.addedSugar = "fped"` and listed in `estimated`.
-- SR Legacy has no added sugar: it is stored as unknown (`null`) for every SR food, never zero.
+- SR Legacy has no added sugar: it is stored as unknown (`null`) for every SR food, never zero, except
+  where `data/curated/added-sugar-reviews.csv` holds a reviewed decision (Milestone 2, decision 2):
+  - `none`: a plain single ingredient (grain, legume, vegetable, fruit, spice, oil, salt, water, plain
+    dairy) reviewed as containing no added sugar. Stored as a genuine `0`. Its own sugar is naturally
+    occurring and is never counted as added.
+  - `sweetener`: the food is itself an added sugar (granulated table sugar), so its added sugar equals its
+    total sugar.
+  Both are tagged `sources.addedSugar = "review"`. Only SR foods with unknown added sugar can be reviewed,
+  the row must repeat the food's exact USDA name, and FPED values (including withheld ones) are never
+  overridden. The 45 reviewed foods are every SR ingredient of the reference recipes; all other SR foods stay
+  unknown.
 
 ## Unknown versus zero
 

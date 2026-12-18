@@ -73,11 +73,26 @@ function compare(id: string, expected: Partial<Record<NutrientKey, number | null
   }
 }
 
-// SR Legacy: whole milk, raw pigeon peas, table salt, white rice, a fast-food item
-const srRows = csvLines(files.get('sr_legacy')!, 'food_nutrient.csv');
-for (const fdc of ['171265', '172436', '173468', '169756', '170720']) {
-  compare(`sr:${fdc}`, { ...rawValues(srRows, fdc, SR_IDS), addedSugar: null });
+// SR Legacy has no added sugar. It is unknown unless data/curated/added-sugar-reviews.csv reviews the food:
+// "none" is a genuine 0 and "sweetener" equals the raw total sugar. (Read here with a separate simple parser.)
+const reviews = new Map(
+  readFileSync(join(root, 'data/curated/added-sugar-reviews.csv'), 'utf8').split('\n').slice(1).filter(Boolean)
+    .map((l) => l.split(',')).map((c) => [c[0].replace('sr:', ''), c[1]]),
+);
+function srExpected(fdc: string) {
+  const raw = rawValues(srRows, fdc, SR_IDS);
+  const status = reviews.get(fdc);
+  const addedSugar = status === 'none' ? 0 : status === 'sweetener' ? (raw.sugar ?? NaN) : null;
+  return { ...raw, addedSugar };
 }
+
+// SR Legacy: whole milk, raw pigeon peas, table salt, white rice (all reviewed: no added sugar),
+// granulated sugar (reviewed sweetener), a fast-food item (not reviewed: unknown)
+const srRows = csvLines(files.get('sr_legacy')!, 'food_nutrient.csv');
+for (const fdc of ['171265', '172436', '173468', '169756', '169655', '170720']) {
+  compare(`sr:${fdc}`, srExpected(fdc));
+}
+check(reviews.get('170720') === undefined, 'sr:170720 has no added-sugar review, so its added sugar stays unknown');
 
 // FNDDS + FPED: tea with milk, ketchup, roti, idli, dal, paneer
 const fnRows = csvLines(files.get('fndds')!, 'food_nutrient.csv');

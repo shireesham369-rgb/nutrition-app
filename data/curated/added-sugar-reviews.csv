@@ -1,0 +1,46 @@
+food_id,status,usda_name,reason,reviewed_by
+sr:167747,none,"Lemon juice, raw",Plain raw fruit or juice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:167763,none,"Tamarinds, raw",Plain raw fruit or juice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:168462,none,"Spinach, raw",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:168570,none,"Peppers, hot chile, sun-dried",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:168893,none,"Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",Plain dry grain or flour with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:169230,none,"Garlic, raw",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:169231,none,"Ginger root, raw",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:169260,none,"Okra, raw",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:169655,sweetener,"Sugars, granulated",Granulated table sugar is itself an added sugar: all of its sugar counts as added sugar (FPED definition of added sugars).,Claude; pending product owner review
+sr:169756,none,"Rice, white, long-grain, regular, raw, unenriched",Plain dry grain or flour with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:169758,none,"Rice, white, long-grain, parboiled, unenriched, dry",Plain dry grain or flour with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:169997,none,"Coriander (cilantro) leaves, raw",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170000,none,"Onions, raw",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170016,none,"Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170026,none,"Potatoes, flesh and skin, raw",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170162,none,"Nuts, cashew nuts, raw",Plain dry legume or raw nut with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170169,none,"Nuts, coconut meat, raw",Plain dry legume or raw nut with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170393,none,"Carrots, raw",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170440,none,"Potatoes, boiled, cooked without skin, flesh, without salt",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170457,none,"Tomatoes, red, ripe, raw, year round average",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170497,none,"Peppers, hot chili, green, raw",Plain vegetable with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170919,none,"Spices, cardamom",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170922,none,"Spices, coriander seed",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170923,none,"Spices, cumin seed",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170929,none,"Spices, mustard seed, ground",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170931,none,"Spices, pepper, black",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:170932,none,"Spices, pepper, red or cayenne",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:171016,none,"Oil, sesame, salad or cooking",Pure fat with nothing added. It contains no sugar.,Claude; pending product owner review
+sr:171025,none,"Oil, sunflower, linoleic, (approx. 65%)",Pure fat with nothing added. It contains no sugar.,Claude; pending product owner review
+sr:171265,none,"Milk, whole, 3.25% milkfat, with added vitamin D",Plain unsweetened dairy. Its sugar is naturally occurring lactose.,Claude; pending product owner review
+sr:171284,none,"Yogurt, plain, whole milk",Plain unsweetened dairy. Its sugar is naturally occurring lactose.,Claude; pending product owner review
+sr:171314,none,"Butter, Clarified butter (ghee)",Pure fat with nothing added. It contains no sugar.,Claude; pending product owner review
+sr:171320,none,"Spices, cinnamon, ground",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:171321,none,"Spices, cloves, ground",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:171324,none,"Spices, fenugreek seed",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:172231,none,"Spices, turmeric, ground",A single spice with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:172430,none,"Peanuts, all types, raw",Plain dry legume or raw nut with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:172436,none,"Pigeon peas (red gram), mature seeds, raw",Plain dry legume or raw nut with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:173227,none,"Beverages, tea, black, brewed, prepared with tap water",Black tea brewed with water only. Nothing is added.,Claude; pending product owner review
+sr:173468,none,"Salt, table",Table salt. It contains no sugar.,Claude; pending product owner review
+sr:173647,none,"Beverages, water, tap, drinking",Plain drinking water. It contains no sugar.,Claude; pending product owner review
+sr:173744,none,"Beans, kidney, red, mature seeds, raw",Plain dry legume or raw nut with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:173756,none,"Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",Plain dry legume or raw nut with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:174256,none,"Mung beans, mature seeds, raw",Plain dry legume or raw nut with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review
+sr:174259,none,"Mungo beans, mature seeds, raw",Plain dry legume or raw nut with nothing added. Any sugar in it is naturally occurring.,Claude; pending product owner review

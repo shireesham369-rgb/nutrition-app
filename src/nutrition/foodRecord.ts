@@ -18,8 +18,11 @@ export type NutrientKey = (typeof NUTRIENTS)[number]['key'];
 /** Per 100 g, in NUTRIENTS order. `null` means unknown and is never treated as 0; 0 is a real zero. */
 export type NutrientValues = (number | null)[];
 
-/** Where a nutrient value came from. */
-export type NutrientSource = 'sr' | 'fndds' | 'fped' | 'foundation';
+/**
+ * Where a nutrient value came from. `review`: a reviewed added-sugar value for a plain SR Legacy
+ * ingredient (data/curated/added-sugar-reviews.csv), 0 for no added sugar or the total sugar of a sweetener.
+ */
+export type NutrientSource = 'sr' | 'fndds' | 'fped' | 'foundation' | 'review';
 
 export interface Portion {
   /** The household measure exactly as USDA describes it, e.g. "1 cup, chopped". */
