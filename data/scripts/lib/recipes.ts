@@ -17,6 +17,10 @@ function validateRecipe(r: Recipe, foodIds: Set<string>, ids: Set<string>): void
   if (ids.has(r.id)) throw new Error(`${where}: duplicate id`);
   ids.add(r.id);
   if (!r.name.trim() || !r.region.trim()) throw new Error(`${where}: name and region are required`);
+  if (!r.servingDescription?.trim()) throw new Error(`${where}: servingDescription is required`);
+  if (!/app-authored estimate/i.test(r.provenance ?? '')) throw new Error(`${where}: provenance must identify the recipe as an app-authored estimate`);
+  if (!Array.isArray(r.assumptions) || r.assumptions.length === 0) throw new Error(`${where}: assumptions are required`);
+  if (/\b\d+(\.\d+)?\s*(g|grams?)\b/i.test(r.servingDescription)) throw new Error(`${where}: servingDescription must not state a weight`);
   if (!Number.isInteger(r.servings) || r.servings < 1) throw new Error(`${where}: servings must be a whole number of at least 1`);
   if (r.estimated !== true) throw new Error(`${where}: reference recipes are always estimated`);
   for (const w of ['cookedWeightGrams', 'servingWeightGrams'] as const) {

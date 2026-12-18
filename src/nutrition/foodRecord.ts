@@ -97,6 +97,12 @@ export interface Recipe {
   name: string;
   region: string;
   servings: number;
+  /** What one serving is, in words: "1 masala dosa (the recipe makes 4)". Never an invented weight or volume. */
+  servingDescription: string;
+  /** Where the recipe comes from. Reference recipes are app-authored estimates. */
+  provenance: string;
+  /** Assumptions behind the ingredient list, shown with the recipe. */
+  assumptions: string[];
   /** Measured finished weight of the whole recipe. null until measured: never estimated. */
   cookedWeightGrams: number | null;
   /** Weight of one serving, only when measured. null otherwise: never estimated. */
