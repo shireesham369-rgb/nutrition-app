@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Icon } from '../Icon/Icon.tsx';
 import { NutrientRow, type NutrientRowProps } from '../NutrientRow/NutrientRow.tsx';
 import styles from './TodaysNutrition.module.css';
@@ -28,10 +29,11 @@ export function TodaysNutrition({
   rows,
   rowsLabel,
 }: TodaysNutritionProps) {
+  const titleId = useId();
   return (
-    <section className={styles.card} aria-labelledby="todays-nutrition-title">
+    <section className={styles.card} aria-labelledby={titleId}>
       <div className={styles.heading}>
-        <h2 id="todays-nutrition-title" className={styles.title}>
+        <h2 id={titleId} className={styles.title}>
           {title}
         </h2>
         {details && (

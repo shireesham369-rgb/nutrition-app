@@ -31,8 +31,9 @@
   --border-success: var(--alias-color-success-default);
   --surface-warning: var(--alias-color-warning-subtle);
   --text-warning: var(--alias-color-warning-strong);
-  --icon-warning: var(--alias-color-warning-default);
-  --border-warning: var(--alias-color-warning-default);
+  /* Amber Default is 2.91:1 on the warning surface, below 3:1, so warning icons and borders use Strong. */
+  --icon-warning: var(--alias-color-warning-strong);
+  --border-warning: var(--alias-color-warning-strong);
   --surface-info: var(--alias-color-info-subtle);
   --text-info: var(--alias-color-info-strong);
   --icon-info: var(--alias-color-info-default);

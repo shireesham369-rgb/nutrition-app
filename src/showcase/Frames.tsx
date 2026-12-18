@@ -158,7 +158,7 @@ export function Frames() {
           </div>
           <p className={styles.measure}>150 g total. Grams are offered because this food has a verified weight.</p>
         </Card>
-        <Card padding="panel" gap={12} style={{ flexDirection: 'row' }}>
+        <Card padding="panel" gap={12} style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
           <div className={styles.variant} style={{ flex: 1 }}>
             <p className={styles.fieldLabel}>Meal</p>
             <SelectPill name="Meal" label="Dinner" />

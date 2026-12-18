@@ -83,7 +83,8 @@
 
 .values {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
+  max-width: 50%;
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
@@ -92,5 +93,6 @@
 .value {
   composes: captionDefault from '../../tokens/typography.module.css';
   color: var(--text-secondary);
-  white-space: nowrap;
+  /* One line at the default text size; wraps rather than overflowing with large text. */
+  overflow-wrap: anywhere;
 }
