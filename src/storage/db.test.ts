@@ -37,9 +37,20 @@ describe('opening', () => {
     expect(await readState(db)).toMatchObject({ format: 1, changeCounter: 0, lastBackupSavedAt: null });
   });
 
+  it('has every approved index, and generated entry ids are unique', async () => {
+    const { db, ctx } = await freshDb();
+    expect(db.entries.schema.indexes.map((i) => i.name).sort()).toEqual(['[date+meal]', '[foodKey+createdAt]', '[meal+date]', 'actionId', 'createdAt', 'date'].sort());
+    expect(db.menuItems.schema.indexes.map((i) => i.name).sort()).toEqual(['[kind+status]', 'kind', 'updatedAt']);
+    expect(db.entries.schema.primKey.name).toBe('id');
+    expect(db.meta.schema.primKey.name).toBe('key');
+    const items = Array.from({ length: 200 }, () => riceItem());
+    const r = await addEntries(db, ctx, { actionId: 'action-0001', createdAt: NOW.toISOString(), date: TODAY, meal: 'lunch', items });
+    expect(new Set(r.entries.map((e) => e.id)).size).toBe(200);
+  });
+
   it('keeps existing data and the epoch when opened again', async () => {
     const { db, ctx, factory } = await freshDb();
-    await addEntries(db, ctx, { actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
+    await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
     db.close();
     const again = await freshDb({ factory });
     expect(again.ctx.epoch).toBe(ctx.epoch);
@@ -73,7 +84,7 @@ describe('newer data is refused (Dexie does not always refuse it)', () => {
     const factory = new IDBFactory();
     const newer = await openDatabase({ name: 'n', definition: V2, indexedDB: factory, IDBKeyRange, now: NOW });
     const ctx = { epoch: (await readState(newer)).epoch, now: NOW };
-    await addEntries(newer, ctx, { actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
+    await addEntries(newer, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
     newer.close();
     expect(await code(openDatabase({ name: 'n', indexedDB: factory, IDBKeyRange, now: NOW }))).toBe('VersionTooNew');
     const check = await openDatabase({ name: 'n', definition: V2, indexedDB: factory, IDBKeyRange, now: NOW });
@@ -92,7 +103,7 @@ describe('newer data is refused (Dexie does not always refuse it)', () => {
 describe('upgrades', () => {
   it('upgrades version 1 data to a test version 2 in place, keeping every record', async () => {
     const { db, ctx, factory } = await freshDb();
-    await addEntries(db, ctx, { actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem()] }, ids());
+    await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem()] }, ids());
     db.close();
     const v2 = await openDatabase({ definition: V2, indexedDB: factory, IDBKeyRange, now: NOW });
     const entries = await v2.entries.toArray();
@@ -105,7 +116,7 @@ describe('upgrades', () => {
 
   it('a failed migration keeps the existing data and version', async () => {
     const { db, ctx, factory } = await freshDb();
-    await addEntries(db, ctx, { actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem()] }, ids());
+    await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem()] }, ids());
     db.close();
     const broken: SchemaDefinition = {
       ...V2,
@@ -142,13 +153,13 @@ describe('upgrades', () => {
 describe('failed transactions keep existing data', () => {
   it('a quota error part-way through an add rolls back every entry of the action', async () => {
     const { db, ctx } = await freshDb();
-    await addEntries(db, ctx, { actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] }, ids('kept'));
+    await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] }, ids('kept'));
     const before = await readState(db);
     // The entries are written first; the browser then refuses the action record for lack of space.
     db.meta.hook('creating', (key) => {
       if (String(key).startsWith('action:')) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
     });
-    expect(await code(addEntries(db, ctx, { actionId: 'action-0002', date: TODAY, meal: 'dinner', items: [riceItem(), dalItem()] }, ids('lost')))).toBe('QuotaExceeded');
+    expect(await code(addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0002', date: TODAY, meal: 'dinner', items: [riceItem(), dalItem()] }, ids('lost')))).toBe('QuotaExceeded');
     expect((await entriesForDate(db, TODAY)).map((e) => e.id)).toEqual(['kept-000001']);
     expect(await readState(db)).toEqual(before);
   });

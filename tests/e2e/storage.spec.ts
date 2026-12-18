@@ -18,7 +18,7 @@ function addLunch(page: Page, actionId: string, kinds: ('rice' | 'dal' | 'bar')[
     async ({ actionId, kinds }) => {
       const h = window.harness;
       const { db, ctx } = await h.open();
-      const r = await h.storage.addEntries(db, ctx, { actionId, date: h.today(), meal: 'lunch', items: kinds.map((k) => h.item(k)) });
+      const r = await h.storage.addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId, date: h.today(), meal: 'lunch', items: kinds.map((k) => h.item(k)) });
       db.close();
       return r.entries;
     },
@@ -84,6 +84,19 @@ test.describe('storage in a real browser', () => {
     } finally {
       rmSync(profile, { recursive: true, force: true });
     }
+  });
+
+  test('the persistence request and storage estimate work, best effort', async ({ page }) => {
+    await openHarness(page);
+    await addLunch(page, 'action-0001');
+    const r = await page.evaluate(async () => {
+      const s = window.harness.storage;
+      return { granted: await s.requestPersistence(), status: await s.storageStatus() };
+    });
+    expect(typeof r.granted).toBe('boolean'); // the browser decides; never assumed
+    expect(typeof r.status.persisted).toBe('boolean');
+    expect(r.status.usageBytes).toBeGreaterThan(0);
+    expect(r.status.quotaBytes).toBeGreaterThan(r.status.usageBytes!);
   });
 
   test('two tabs submitting the same action at once save it once', async ({ context }) => {
@@ -160,7 +173,7 @@ test.describe('storage in a real browser', () => {
       const before = await db.entries.orderBy('id').toArray();
       const backup = await s.generateBackup(db, new Date(), 'e2e');
       // Changes after the backup, then a restore that replaces them.
-      const extra = await s.addEntries(db, ctx, { actionId: 'action-0002', date: h.today(), meal: 'dinner', items: [h.item('rice', 2)] });
+      const extra = await s.addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0002', date: h.today(), meal: 'dinner', items: [h.item('rice', 2)] });
       const staleStamp = await h.code(s.restoreBackup(db, s.validateBackup(backup.text, new Date()), { confirmed: true, expectedStamp: backup.stamp, now: new Date() }));
       await s.restoreBackup(db, s.validateBackup(backup.text, new Date()), { confirmed: true, expectedStamp: await s.currentStamp(db), now: new Date() });
       const restored = await db.entries.orderBy('id').toArray();
@@ -187,7 +200,7 @@ test.describe('storage in a real browser', () => {
       db.meta.hook('creating', (key) => {
         if (String(key).startsWith('action:')) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
       });
-      const failure = await h.code(h.storage.addEntries(db, ctx, { actionId: 'action-0002', date: h.today(), meal: 'dinner', items: [h.item('rice'), h.item('dal')] }));
+      const failure = await h.code(h.storage.addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0002', date: h.today(), meal: 'dinner', items: [h.item('rice'), h.item('dal')] }));
       const out = { failure, count: await db.entries.count(), unchanged: JSON.stringify(before) === JSON.stringify(await h.storage.readState(db)) };
       db.close();
       return out;
@@ -202,7 +215,7 @@ test.describe('storage in a real browser', () => {
       const h = window.harness;
       const s = h.storage;
       const { db, ctx } = await h.open();
-      const templates = (await s.addEntries(db, ctx, { actionId: 'action-seed', date: h.today(), meal: 'lunch', items: [h.item('rice'), h.item('dal'), h.item('bar')] })).entries;
+      const templates = (await s.addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-seed', date: h.today(), meal: 'lunch', items: [h.item('rice'), h.item('dal'), h.item('bar')] })).entries;
       const meals = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
       const records = [];
       for (let d = 1; d <= days; d++) {

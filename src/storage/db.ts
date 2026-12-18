@@ -144,7 +144,7 @@ export async function openDatabase(options: OpenOptions = {}): Promise<Nutrition
 }
 
 export function newState(now: Date, format: number = FORMAT_VERSION, epoch: string = crypto.randomUUID()): StateMeta {
-  return { key: 'state', format, epoch, changeCounter: 0, createdAt: now.toISOString(), lastBackupSavedAt: null };
+  return { key: 'state', format, epoch, changeCounter: 0, createdAt: now.toISOString(), lastBackupSavedAt: null, actionsPrunedBefore: null };
 }
 
 /** The current state: the session epoch and change counter that writes and restores check. */

@@ -4,10 +4,17 @@ import { assertLoggableDate, isValidDateKey } from '../nutrition/dates.ts';
 import type { NutritionSnapshot } from '../nutrition/snapshot.ts';
 import { writeTransaction, type NutritionDb, type WriteContext } from './db.ts';
 import { StorageError } from './errors.ts';
-import { MEAL_SLOTS, validateEntry, type ActionMeta, type EntryRecord, type MealSlot } from './records.ts';
+import { MEAL_SLOTS, validateEntry, type ActionMeta, type EntryRecord, type MealSlot, type StateMeta } from './records.ts';
 
-/** How long action metadata is kept after an action, so a late retry is still recognised. */
+/**
+ * The retry period. An action is accepted only within this many days of the tap that made it
+ * (`AddAction.createdAt`), and its metadata is kept for the same period from that time. So every action
+ * old enough to have lost its metadata is refused (`ExpiredAction`) and can never be replayed.
+ */
 export const ACTION_RETENTION_DAYS = 7;
+const RETENTION_MS = ACTION_RETENTION_DAYS * 86_400_000;
+/** Tolerance for a tap time slightly ahead of the write time on the same device. */
+const CLOCK_TOLERANCE_MS = 5 * 60_000;
 
 export interface NewEntryItem {
   amount: ResolvedAmount;
@@ -19,6 +26,8 @@ export interface NewEntryItem {
 export interface AddAction {
   /** Made once per tap; an accidental resubmission reuses it, a deliberate new add gets a new one. */
   actionId: string;
+  /** When the person tapped (UTC ISO time), made with the action id and kept by every retry. */
+  createdAt: string;
   date: string;
   meal: MealSlot;
   items: NewEntryItem[];
@@ -66,6 +75,14 @@ export async function addEntries(db: NutritionDb, ctx: WriteContext, action: Add
   if (!MEAL_SLOTS.includes(action.meal)) throw new StorageError('InvalidRecord', 'Unknown meal', [String(action.meal)]);
   if (!Array.isArray(action.items) || action.items.length === 0) throw new StorageError('InvalidRecord', 'An action needs at least one item');
   assertDate(action.date, ctx.now);
+  const tapped = Date.parse(action.createdAt);
+  if (typeof action.createdAt !== 'string' || !action.createdAt.endsWith('Z') || Number.isNaN(tapped)) {
+    throw new StorageError('InvalidRecord', 'The action needs the time it was made', [`createdAt: ${String(action.createdAt)}`]);
+  }
+  if (tapped > ctx.now.getTime() + CLOCK_TOLERANCE_MS) throw new StorageError('InvalidRecord', 'The action was made in the future', [`createdAt: ${action.createdAt}`]);
+  if (ctx.now.getTime() - tapped > RETENTION_MS) {
+    throw new StorageError('ExpiredAction', `This was not saved because it is more than ${ACTION_RETENTION_DAYS} days old. Log it again if you still want it.`);
+  }
   const at = ctx.now.toISOString();
   const records: EntryRecord[] = action.items.map((item) => ({
     id: newId(),
@@ -86,6 +103,10 @@ export async function addEntries(db: NutritionDb, ctx: WriteContext, action: Add
   const undo: UndoToken = { kind: 'add', actionId: action.actionId, epoch: ctx.epoch };
 
   return writeTransaction(db, ctx, 'Saving the entry', [db.entries], async () => {
+    const state = (await db.meta.get('state')) as StateMeta;
+    if (state.actionsPrunedBefore && new Date(tapped).toISOString() < state.actionsPrunedBefore) {
+      throw new StorageError('ExpiredAction', `This was not saved because it is more than ${ACTION_RETENTION_DAYS} days old. Log it again if you still want it.`);
+    }
     const existing = (await db.meta.get(actionKey(action.actionId))) as ActionMeta | undefined;
     if (existing) {
       if (existing.fingerprint !== fingerprint) {
@@ -96,7 +117,8 @@ export async function addEntries(db: NutritionDb, ctx: WriteContext, action: Add
       return { entries: still, duplicate: true, status, undo };
     }
     await db.entries.bulkAdd(records);
-    const meta: ActionMeta = { key: actionKey(action.actionId), actionId: action.actionId, fingerprint, entryIds: records.map((r) => r.id), status: 'applied', createdAt: at };
+    // Kept from the tap time, the same clock the expiry check uses.
+    const meta: ActionMeta = { key: actionKey(action.actionId), actionId: action.actionId, fingerprint, entryIds: records.map((r) => r.id), status: 'applied', createdAt: new Date(tapped).toISOString() };
     await db.meta.put(meta);
     return { entries: records, duplicate: false, status: 'applied', undo };
   });
@@ -202,12 +224,19 @@ export async function entriesInRange(db: NutritionDb, from: string, to: string):
   return (await db.entries.where('date').between(from, to, true, true).toArray()).sort(byCreated);
 }
 
-/** Removes action metadata older than the retention period. Run when the app opens. */
+/**
+ * Removes action metadata older than the retry period. Run when the app opens. Safe at any time: an action
+ * whose metadata is removed is already older than `addEntries` accepts.
+ */
 export async function pruneActions(db: NutritionDb, now: Date): Promise<number> {
-  const cutoff = new Date(now.getTime() - ACTION_RETENTION_DAYS * 86_400_000).toISOString();
+  const cutoff = new Date(now.getTime() - RETENTION_MS).toISOString();
   return db.transaction('rw', db.meta, async () => {
     const old = (await db.meta.where('key').startsWith('action:').toArray()).filter((m) => (m as ActionMeta).createdAt < cutoff);
     await db.meta.bulkDelete(old.map((m) => m.key));
+    // Remember the cutoff (never lowered), so a clock set back later cannot reopen pruned actions.
+    // Not a data change: the change counter stays.
+    const state = (await db.meta.get('state')) as StateMeta | undefined;
+    if (state && (!state.actionsPrunedBefore || cutoff > state.actionsPrunedBefore)) await db.meta.put({ ...state, actionsPrunedBefore: cutoff });
     return old.length;
   });
 }

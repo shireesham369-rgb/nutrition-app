@@ -19,7 +19,7 @@ import {
 import { StorageError } from './errors.ts';
 import { dalItem, freshDb, granolaItem, ids, NOW, riceItem, TODAY } from './testing/helpers.ts';
 
-const lunch = (actionId: string, items = [riceItem(), dalItem()]): AddAction => ({ actionId, date: TODAY, meal: 'lunch', items });
+const lunch = (actionId: string, items = [riceItem(), dalItem()]): AddAction => ({ actionId, createdAt: NOW.toISOString(), date: TODAY, meal: 'lunch', items });
 
 async function code(p: Promise<unknown>): Promise<string> {
   try {
@@ -165,6 +165,63 @@ describe('Undo and delayed retries', () => {
     expect(await pruneActions(db, new Date(NOW.getTime() + (ACTION_RETENTION_DAYS - 1) * 86_400_000))).toBe(0);
     expect(await pruneActions(db, new Date(NOW.getTime() + (ACTION_RETENTION_DAYS + 1) * 86_400_000))).toBe(1);
     expect(await db.meta.get('state')).toBeDefined();
+  });
+});
+
+describe('retry period: stale pending actions are never replayed', () => {
+  const DAY = 86_400_000;
+  const later = (ms: number) => new Date(NOW.getTime() + ms);
+
+  it('a retry within 7 days of the tap is recognised, even after pruning at that moment', async () => {
+    const { db, ctx } = await freshDb();
+    const r = await addEntries(db, ctx, lunch('action-0001'), ids('a'));
+    await undo(db, ctx, r.undo);
+    const edge = later(ACTION_RETENTION_DAYS * DAY);
+    expect(await pruneActions(db, edge)).toBe(0); // metadata kept for the whole period
+    expect(await addEntries(db, { ...ctx, now: edge }, lunch('action-0001'), ids('b'))).toMatchObject({ duplicate: true, status: 'undone' });
+    expect(await db.entries.count()).toBe(0);
+  });
+
+  it('after 7 days the action is refused as expired, whether or not its metadata was pruned', async () => {
+    const { db, ctx } = await freshDb();
+    const r = await addEntries(db, ctx, lunch('action-0001'), ids('a'));
+    await undo(db, ctx, r.undo);
+    const after = { ...ctx, now: later(ACTION_RETENTION_DAYS * DAY + 1) };
+    expect(await code(addEntries(db, after, lunch('action-0001'), ids('b')))).toBe('ExpiredAction');
+    expect(await pruneActions(db, after.now)).toBe(1);
+    expect(await code(addEntries(db, after, lunch('action-0001'), ids('c')))).toBe('ExpiredAction');
+    expect(await db.entries.count()).toBe(0);
+  });
+
+  it('a pending action first saved late is accepted within 7 days of the tap, and expires 7 days after the tap', async () => {
+    const { db, ctx } = await freshDb();
+    const tap = new Date(NOW.getTime() - 6 * DAY).toISOString(); // tapped 6 days ago, never saved
+    const action = { ...lunch('action-0001'), createdAt: tap, date: '2026-12-12' };
+    expect((await addEntries(db, ctx, action, ids('a'))).duplicate).toBe(false);
+    const meta = await db.meta.get('action:action-0001');
+    expect(meta && 'createdAt' in meta && meta.createdAt).toBe(tap); // retained from the tap
+    expect((await addEntries(db, { ...ctx, now: later(DAY) }, action, ids('b'))).duplicate).toBe(true);
+    expect(await code(addEntries(db, { ...ctx, now: later(DAY + 1) }, action, ids('c')))).toBe('ExpiredAction');
+    expect(await db.entries.count()).toBe(2);
+  });
+
+  it('a device clock set back after pruning cannot reopen a pruned action', async () => {
+    const { db, ctx } = await freshDb();
+    const r = await addEntries(db, ctx, lunch('action-0001'), ids('a'));
+    await undo(db, ctx, r.undo);
+    expect(await pruneActions(db, later(30 * DAY))).toBe(1); // clock jumped ahead a month, then corrected
+    expect(await code(addEntries(db, ctx, lunch('action-0001'), ids('b')))).toBe('ExpiredAction');
+    expect(await db.entries.count()).toBe(0);
+    expect(await pruneActions(db, NOW)).toBe(0);
+    expect((await readState(db)).actionsPrunedBefore).toBe(later(23 * DAY).toISOString()); // never lowered
+  });
+
+  it('refuses an action without a valid tap time, or one made in the future', async () => {
+    const { db, ctx } = await freshDb();
+    expect(await code(addEntries(db, ctx, { ...lunch('action-0001'), createdAt: 'yesterday' }))).toBe('InvalidRecord');
+    expect(await code(addEntries(db, ctx, { ...lunch('action-0002'), createdAt: undefined as never }))).toBe('InvalidRecord');
+    expect(await code(addEntries(db, ctx, { ...lunch('action-0003'), createdAt: later(DAY).toISOString() }))).toBe('InvalidRecord');
+    expect(await db.entries.count()).toBe(0);
   });
 });
 

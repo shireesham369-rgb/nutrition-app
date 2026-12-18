@@ -9,6 +9,7 @@ export type StorageErrorCode =
   | 'WriteFailed' // any other failed write (rolled back)
   | 'InvalidRecord' // a record failed validation before any write
   | 'ConflictingAction' // the action id was already used with a different payload
+  | 'ExpiredAction' // a pending action older than the retry period: never replayed
   | 'StaleSession' // the data was replaced or deleted since this session started (restore, delete all)
   | 'StaleEdit' // the record changed in another tab since it was read
   | 'NotFound'

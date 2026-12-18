@@ -120,6 +120,11 @@ export interface StateMeta {
   createdAt: string;
   /** Only set when the browser confirmed that a backup file was saved. */
   lastBackupSavedAt: string | null;
+  /**
+   * The latest cutoff `pruneActions` used: actions tapped before it may have lost their records, so they are
+   * refused even if the device clock is later set back. null until the first prune.
+   */
+  actionsPrunedBefore: string | null;
 }
 
 /** Lightweight action metadata, kept for the retry period after its entries are deleted or undone. */

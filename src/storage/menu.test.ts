@@ -86,7 +86,7 @@ describe('My Menu', () => {
     if (!resolved.ok) throw new Error(resolved.reason);
     const amount = resolveAmount(resolved.item, { quantity: 1, unit: { kind: 'serving' } });
     const snapshot = createSnapshot(resolved.item, amount, { version: resolved.version });
-    const [entry] = (await addEntries(db, ctx, { actionId: 'action-0001', date: TODAY, meal: 'snacks', items: [{ amount, snapshot }] })).entries;
+    const [entry] = (await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'snacks', items: [{ amount, snapshot }] })).entries;
 
     await updateMenuItem(db, ctx, item.id, 1, { data: { ...bar.data, nutrients: [250, 5, 30, 9, 2, 15, 11, 80] } });
     await setMenuItemStatus(db, ctx, item.id, 2, 'archived');
@@ -142,7 +142,7 @@ describe('goals and settings', () => {
 
   it('calorie visibility off keeps every stored calorie value and creates no calorie target', async () => {
     const { db, ctx } = await freshDb();
-    await addEntries(db, ctx, { actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
+    await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
     const s = await updateSettings(db, ctx, 1, { calorieVisibility: false });
     expect(s.calorieVisibility).toBe(false);
     expect((await entriesForDate(db, TODAY))[0].snapshot.nutrients.energy.value).toBe(1.3);
@@ -156,10 +156,10 @@ describe('history', () => {
   it('last portion, Recent in [Meal], Recent and the Repeat source come from entries', async () => {
     const { db, ctx } = await freshDb();
     const at = (iso: string) => ({ ...ctx, now: new Date(iso) });
-    await addEntries(db, at('2026-12-10T08:00:00Z'), { actionId: 'action-0001', date: '2026-12-10', meal: 'lunch', items: [riceItem(1)] }, ids('a'));
-    await addEntries(db, at('2026-12-12T08:00:00Z'), { actionId: 'action-0002', date: '2026-12-12', meal: 'lunch', items: [riceItem(2), dalItem(120)] }, ids('b'));
-    await addEntries(db, at('2026-12-15T08:00:00Z'), { actionId: 'action-0003', date: '2026-12-15', meal: 'dinner', items: [dalItem(200)] }, ids('c'));
-    await addEntries(db, at('2026-10-01T08:00:00Z'), { actionId: 'action-0004', date: '2026-10-01', meal: 'lunch', items: [dalItem(80)] }, ids('d'));
+    await addEntries(db, at('2026-12-10T08:00:00Z'), { createdAt: (at('2026-12-10T08:00:00Z')).now.toISOString(), actionId: 'action-0001', date: '2026-12-10', meal: 'lunch', items: [riceItem(1)] }, ids('a'));
+    await addEntries(db, at('2026-12-12T08:00:00Z'), { createdAt: (at('2026-12-12T08:00:00Z')).now.toISOString(), actionId: 'action-0002', date: '2026-12-12', meal: 'lunch', items: [riceItem(2), dalItem(120)] }, ids('b'));
+    await addEntries(db, at('2026-12-15T08:00:00Z'), { createdAt: (at('2026-12-15T08:00:00Z')).now.toISOString(), actionId: 'action-0003', date: '2026-12-15', meal: 'dinner', items: [dalItem(200)] }, ids('c'));
+    await addEntries(db, at('2026-10-01T08:00:00Z'), { createdAt: (at('2026-10-01T08:00:00Z')).now.toISOString(), actionId: 'action-0004', date: '2026-10-01', meal: 'lunch', items: [dalItem(80)] }, ids('d'));
 
     expect((await lastEntryOf(db, 'fndds:200002'))!.amount.grams).toBe(200);
     expect(await lastEntryOf(db, 'sr:424242')).toBeUndefined();
@@ -178,8 +178,8 @@ describe('history', () => {
 
   it('a Repeat of a deleted source keeps its snapshot and records where the values came from', async () => {
     const { db, ctx } = await freshDb();
-    const [old] = (await addEntries(db, ctx, { actionId: 'action-0001', date: '2026-12-01', meal: 'lunch', items: [riceItem()] })).entries;
-    const r = await addEntries(db, { ...ctx, now: NOW }, { actionId: 'action-0002', date: TODAY, meal: 'lunch', items: [{ amount: old.amount, snapshot: old.snapshot, valuesFrom: old.date }] });
+    const [old] = (await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: '2026-12-01', meal: 'lunch', items: [riceItem()] })).entries;
+    const r = await addEntries(db, { ...ctx, now: NOW }, { createdAt: ({ ...ctx, now: NOW }).now.toISOString(), actionId: 'action-0002', date: TODAY, meal: 'lunch', items: [{ amount: old.amount, snapshot: old.snapshot, valuesFrom: old.date }] });
     expect(r.entries[0]).toMatchObject({ valuesFrom: '2026-12-01', snapshot: old.snapshot });
   });
 

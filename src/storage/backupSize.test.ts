@@ -10,7 +10,7 @@ import { dalItem, freshDb, granolaItem, NOW, riceItem, TODAY } from './testing/h
 
 async function seeded(days: number, perDay: number) {
   const { db, ctx } = await freshDb();
-  const templates = (await addEntries(db, ctx, { actionId: 'action-seed', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem(150, 'estimated'), granolaItem()] })).entries;
+  const templates = (await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-seed', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem(150, 'estimated'), granolaItem()] })).entries;
   await db.entries.clear();
   const meals = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
   const records: EntryRecord[] = [];
