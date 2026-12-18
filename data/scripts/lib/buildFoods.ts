@@ -46,6 +46,13 @@ export interface AliasRow {
   alias: FoodAlias;
 }
 
+/** A reviewed decision to withhold source values that are not reliable (data/curated/withheld-values.csv). */
+export interface WithheldValues {
+  foodId: string;
+  nutrients: NutrientKey[];
+  reason: string;
+}
+
 export interface BuildInput {
   sr: SrTables;
   fndds: FnddsTables;
@@ -53,6 +60,7 @@ export interface BuildInput {
   pairings: FoundationPairing[];
   foundation: FoundationTables | null;
   aliases: AliasRow[];
+  withheld?: WithheldValues[];
 }
 
 export interface Flag {
@@ -182,6 +190,7 @@ export function buildFoods(input: BuildInput): BuildResult {
 
   applyFoundationPairings(foods, input.pairings, input.foundation);
   applyAliases(foods, input.aliases);
+  flags.push(...applyWithheld(foods, input.withheld ?? []));
   foods.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   flags.push(...consistencyChecks(foods));
   validate(foods);
@@ -236,6 +245,29 @@ export function applyAliases(foods: FoodRecord[], aliases: AliasRow[]): void {
     if (byId.get(owner)!.name.toLowerCase() === f.name.toLowerCase()) continue;
     throw new Error(`Display name "${f.name}" collides with USDA name of ${f.id}`);
   }
+}
+
+/**
+ * Reviewed withholdings: the source value moves to `audit` with the reason and is stored as unknown,
+ * so it is shown as unavailable. Nothing replaces it.
+ */
+export function applyWithheld(foods: FoodRecord[], withheld: WithheldValues[]): Flag[] {
+  const byId = new Map(foods.map((f) => [f.id, f]));
+  const flags: Flag[] = [];
+  for (const w of withheld) {
+    const food = byId.get(w.foodId);
+    if (!food) throw new Error(`Withheld values: unknown food ${w.foodId}`);
+    if (!w.reason.trim()) throw new Error(`Withheld values for ${w.foodId}: a reason is required`);
+    for (const key of w.nutrients) {
+      const i = nutrientIndex(key);
+      const value = food.nutrients[i];
+      if (value === null) throw new Error(`Withheld values for ${w.foodId}: ${key} is already unknown`);
+      food.audit = { ...food.audit, [key]: { value, reason: w.reason } };
+      food.nutrients[i] = null;
+    }
+    flags.push({ id: food.id, name: food.name, check: 'reviewed-withheld', detail: `${w.nutrients.join(', ')} withheld: ${w.reason}` });
+  }
+  return flags;
 }
 
 /**

@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { NUTRIENTS, type FoodsFile } from '../../src/nutrition/foodRecord.ts';
-import { buildFoods, type FoundationPairing } from './lib/buildFoods.ts';
+import { buildFoods, type FoundationPairing, type WithheldValues } from './lib/buildFoods.ts';
 import { parseFpedRows } from './lib/fped.ts';
 import { openZip, parseCsv, readFpedSheet } from './lib/io.ts';
 import { verifyNutrientTable } from './lib/nutrientMap.ts';
@@ -43,6 +43,10 @@ if (pairings.length > 0) {
   foundation = { food: fd('food.csv'), foodNutrient: fd('food_nutrient.csv') };
 }
 
+const withheld: WithheldValues[] = parseCsv(readFileSync(join(curated, 'withheld-values.csv'), 'utf8')).map((r) => {
+  if (!r.evidence?.trim() || !r.reviewed_by?.trim()) throw new Error(`withheld-values.csv: ${r.food_id} needs evidence and reviewed_by`);
+  return { foodId: r.food_id, nutrients: r.nutrients.split('|').filter(Boolean) as WithheldValues['nutrients'], reason: r.reason };
+});
 const aliases = readAliases(readFileSync(join(curated, 'aliases.csv'), 'utf8'));
 const result = buildFoods({
   sr: {
@@ -62,6 +66,7 @@ const result = buildFoods({
   pairings,
   foundation,
   aliases,
+  withheld,
 });
 
 const counts = {
@@ -83,10 +88,17 @@ const foodsFile: FoodsFile = {
 const recipesFile = readRecipes(readFileSync(join(curated, 'recipes.json'), 'utf8'), result.foods);
 const index = buildSearchIndex(result.foods, recipesFile.recipes);
 
+const searchNotes = parseCsv(readFileSync(join(curated, 'search-notes.csv'), 'utf8')).map((r) => {
+  const terms = r.terms.split('|').map((t) => t.trim()).filter(Boolean);
+  if (terms.length === 0 || !r.note?.trim()) throw new Error('search-notes.csv: every row needs terms and a note');
+  return { terms, note: r.note.trim() };
+});
+
 const outputs: Record<string, string> = {
   'public/data/foods.json': serializeFoods(foodsFile),
   'public/data/recipes.json': JSON.stringify(recipesFile, null, 2) + '\n',
   'public/data/search-index.json': JSON.stringify(index) + '\n',
+  'public/data/search-notes.json': JSON.stringify({ format: 1, notes: searchNotes }, null, 2) + '\n',
 };
 const sizes = Object.fromEntries(
   Object.entries(outputs).map(([p, text]) => [p, { bytes: Buffer.byteLength(text), gzipBytes: gzipSync(text, { level: 9 }).length }]),
