@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nutrition app</title>
+    <script>
+      // GitHub Pages deep-link support: 404.html sends unknown paths here as
+      // ?__p=/route. Restore the real address before the app starts.
+      (function () {
+        var p = new URLSearchParams(window.location.search).get('__p');
+        if (p !== null) {
+          window.history.replaceState(null, '', window.location.pathname.replace(/\/$/, '') + p + window.location.hash);
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/nutrition-app/assets/index-ESl-jOP0.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
