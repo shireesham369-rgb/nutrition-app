@@ -2,6 +2,8 @@
 // production at /nutrition-app/, a simulated pull request preview at
 // /nutrition-app/pr-preview/pr-1/, and the production 404.html (status 404)
 // for every missing path, just as Pages serves the site-root 404.html.
+// Tests only: the storage test harness (dist-harness/, never deployed) at
+// /nutrition-app/__storage-harness__/, on the same origin as the app.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -9,6 +11,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 const port = Number(process.env.PORT ?? 4173);
 const root = resolve(import.meta.dirname, '..');
 const mounts = [
+  ['/nutrition-app/__storage-harness__/', join(root, 'dist-harness')],
   ['/nutrition-app/pr-preview/pr-1/', join(root, 'dist-pr-sim')],
   ['/nutrition-app/', join(root, 'dist')],
 ];

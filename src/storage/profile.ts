@@ -1,0 +1,45 @@
+// Goals, nutrient choices, targets and settings. Targets are only ever what the person entered.
+import { writeTransaction, type NutritionDb, type WriteContext } from './db.ts';
+import { StorageError } from './errors.ts';
+import { validateGoals, validateSettings, type GoalsRecord, type SettingsRecord } from './records.ts';
+
+export async function getGoals(db: NutritionDb): Promise<GoalsRecord> {
+  const g = await db.goals.get('current');
+  if (!g) throw new StorageError('NotFound', 'Goals are missing');
+  return g;
+}
+
+export async function getSettings(db: NutritionDb): Promise<SettingsRecord> {
+  const s = await db.settings.get('current');
+  if (!s) throw new StorageError('NotFound', 'Settings are missing');
+  return s;
+}
+
+type GoalsChanges = Partial<Pick<GoalsRecord, 'goal' | 'nutrients' | 'targets'>>;
+type SettingsChanges = Partial<Pick<SettingsRecord, 'calorieVisibility' | 'mealSlots' | 'onboardingComplete'>>;
+
+/** Saves goal, nutrients or targets. Refused if another tab saved a newer version (`expectedRev`). */
+export async function updateGoals(db: NutritionDb, ctx: WriteContext, expectedRev: number, changes: GoalsChanges): Promise<GoalsRecord> {
+  return writeTransaction(db, ctx, 'Saving your goals', [db.goals], async () => {
+    const current = await getGoals(db);
+    if (current.rev !== expectedRev) throw new StorageError('StaleEdit', 'Your goals were changed in another tab. Reload to see the latest.');
+    const next: GoalsRecord = { ...current, ...changes, id: 'current', updatedAt: ctx.now.toISOString(), rev: current.rev + 1 };
+    const problems = validateGoals(next).list;
+    if (problems.length) throw new StorageError('InvalidRecord', 'Your goals could not be saved', problems);
+    await db.goals.put(next);
+    return next;
+  });
+}
+
+/** Saves settings. Calorie visibility off only hides calories on screen; no calorie data is removed. */
+export async function updateSettings(db: NutritionDb, ctx: WriteContext, expectedRev: number, changes: SettingsChanges): Promise<SettingsRecord> {
+  return writeTransaction(db, ctx, 'Saving your settings', [db.settings], async () => {
+    const current = await getSettings(db);
+    if (current.rev !== expectedRev) throw new StorageError('StaleEdit', 'Your settings were changed in another tab. Reload to see the latest.');
+    const next: SettingsRecord = { ...current, ...changes, id: 'current', updatedAt: ctx.now.toISOString(), rev: current.rev + 1 };
+    const problems = validateSettings(next).list;
+    if (problems.length) throw new StorageError('InvalidRecord', 'Your settings could not be saved', problems);
+    await db.settings.put(next);
+    return next;
+  });
+}
