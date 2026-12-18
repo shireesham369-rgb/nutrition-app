@@ -34,7 +34,7 @@ for (const src of sources.files) {
 if (failures.length) finish();
 
 // 2. Reproducibility
-const outputs = ['public/data/foods.json', 'public/data/recipes.json', 'public/data/search-index.json', 'data/build-report.json'];
+const outputs = ['public/data/foods.json', 'public/data/recipes.json', 'public/data/search-index.json', 'public/data/search-notes.json', 'data/build-report.json'];
 const tmp = mkdtempSync(join(tmpdir(), 'foods-verify-'));
 try {
   execFileSync(process.execPath, [join(dataDir, 'scripts/build-foods.ts'), '--out', tmp], { stdio: 'ignore' });
