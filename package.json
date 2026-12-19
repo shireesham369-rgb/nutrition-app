@@ -1,6 +1,6 @@
 {
   "name": "nutrition-app",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "A nutrition tracking app that helps users monitor their daily food intake and progress toward personal nutrition goals.",
