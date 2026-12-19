@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderApp, setProfile, testDb, NOW } from './testing/renderApp.tsx';
 import { AppDataProvider } from './AppData.tsx';
-import { OfflineProvider, READY_NOTICE } from './OfflineStatus.tsx';
+import { READY_NOTICE } from './OfflineStatus.tsx';
 import { useToasts } from './Toasts.tsx';
 import { ToastProvider } from './Toasts.tsx';
 import type { OfflineDeps } from './offline.ts';
