@@ -4,7 +4,7 @@
   flex-direction: column;
   width: 100%;
   max-width: var(--size-screen-max);
-  min-height: 100dvh;
+  min-height: var(--size-screen-min-height);
   margin: 0 auto;
   background: var(--surface-page);
 }

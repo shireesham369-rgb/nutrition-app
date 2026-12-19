@@ -11,9 +11,12 @@ const defined = parseCustomProperties(
   ['brand.css', 'alias.css', 'mapped.css', 'extensions.css', 'sizes.css'].map((f) => readFileSync(join(tokens, f), 'utf8')).join('\n'),
 );
 
-const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
-  .filter((f) => f.endsWith('.module.css'))
-  .map((f) => ({ name: f, css: readFileSync(join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '') }));
+// Components, and the screens and app shell built from them (Milestone 5), follow the same rule.
+const sheets = (dir: string, prefix: string) =>
+  readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('.module.css'))
+    .map((f) => ({ name: `${prefix}${f}`, css: readFileSync(join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '') }));
+const files = [...sheets(root, ''), ...sheets(join(root, '..', 'screens'), 'screens/'), ...sheets(join(root, '..', 'app'), 'app/')];
 
 // Values inside url(), composes: lines and selectors are not style values.
 const declarations = (css: string) =>

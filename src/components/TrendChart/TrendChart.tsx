@@ -37,10 +37,7 @@ export function TrendChart({ summary, days, goal, tone = 'protein' }: TrendChart
   const slot = 100 / n;
   const barW = slot * (n > 10 ? 0.6 : 0.5);
   return (
-    <figure className={cx(styles.chart, styles[`tone-${tone}`])}>
-      <VisuallyHidden>
-        <figcaption>{summary}</figcaption>
-      </VisuallyHidden>
+    <figure className={cx(styles.chart, styles[`tone-${tone}`])} aria-label={summary}>
       <div className={styles.plot}>
         <svg className={styles.svg} viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
           {goal?.type === 'range' && <rect className={styles.range} x={0} width={100} y={y(goal.max)} height={y(goal.min) - y(goal.max)} />}

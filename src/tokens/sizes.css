@@ -32,6 +32,7 @@
   --size-logged-badge: 16px; /* Decision 4: Day Cell logged check badge (code-only) */
   --size-screen-max: 393px; /* Figma mobile baseline; wider layouts are not designed yet */
   --size-sheet-max-height: 90dvh;
+  --size-screen-min-height: 100dvh; /* App screens fill the visible viewport (Milestone 5) */
 
   --border-width-hairline: 1px;
   --border-width-day-marker: 1.5px;
