@@ -1,0 +1,40 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.order {
+  display: flex;
+  flex-direction: column;
+}
+
+.orderRow {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.orderName {
+  composes: bodyDefault from '../../tokens/typography.module.css';
+  flex: 1 1 0;
+}
+
+/* The chevrons point up and down for reordering. */
+.up {
+  transform: rotate(90deg);
+}
+
+.down {
+  transform: rotate(90deg);
+}
+
+.target {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

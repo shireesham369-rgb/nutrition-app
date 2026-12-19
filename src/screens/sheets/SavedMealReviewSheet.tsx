@@ -1,0 +1,110 @@
+// Saved meal review (flow C): each item with its amount, adjust or remove, then Add. Changes apply to
+// this log only, and the meal can be logged under any meal whatever its tags. Each item becomes its
+// own entry, from its current version.
+import { useMemo, useState } from 'react';
+import { ActionBar, BottomSheet, IconButton, PortionStepper, SelectPill } from '../../components/index.ts';
+import { resolveAmount, type ResolvedAmount } from '../../nutrition/amount.ts';
+import { resolveMeal, undo, type Catalog, type MealSlot, type MenuItemRecord } from '../../storage/index.ts';
+import { useAppData } from '../../app/AppData.tsx';
+import { pillDate } from '../../app/dates.ts';
+import { amountText } from '../../app/entries.ts';
+import { entryItem, logItems, newTap, type ResolvedOk } from '../../app/logging.ts';
+import { mealForTime, mealName } from '../../app/meals.ts';
+import { useToasts } from '../../app/Toasts.tsx';
+import shared from '../screens.module.css';
+import styles from './sheets.module.css';
+import { DatePickerSheet, MealPickerSheet } from './Pickers.tsx';
+
+export function SavedMealReviewSheet({ meal, catalog, session, onClose }: { meal: MenuItemRecord | null; catalog: Catalog; session?: { meal: MealSlot; date: string }; onClose: () => void }) {
+  return meal ? <Review key={`${meal.id}:${meal.version}`} meal={meal} catalog={catalog} session={session} onClose={onClose} /> : null;
+}
+
+interface Line {
+  ref: string;
+  resolved: ResolvedOk;
+  quantity: number;
+  unit: ResolvedAmount['unit'];
+}
+
+function Review({ meal, catalog, session, onClose }: { meal: MenuItemRecord; catalog: Catalog; session?: { meal: MealSlot; date: string }; onClose: () => void }) {
+  const { db, settings, today, writeContext, now } = useAppData();
+  const toasts = useToasts();
+  const initial = useMemo(() => resolveMeal(meal, catalog), [meal, catalog]);
+  const [lines, setLines] = useState<Line[]>(() =>
+    initial.flatMap((it) => (it.resolved.ok ? [{ ref: it.ref, resolved: it.resolved, quantity: it.amount.quantity, unit: it.amount.unit }] : [])),
+  );
+  const unavailable = initial.filter((it) => !it.resolved.ok);
+  const [slot, setSlot] = useState<MealSlot>(session?.meal ?? mealForTime(settings, now()));
+  const [date, setDate] = useState(session?.date ?? today);
+  const [picker, setPicker] = useState<'meal' | 'date' | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const amounts = lines.map((l) => {
+    try {
+      return resolveAmount(l.resolved.item, { quantity: l.quantity, unit: l.unit });
+    } catch {
+      return null;
+    }
+  });
+
+  const add = async () => {
+    if (busy || lines.length === 0) return;
+    const tap = newTap(now());
+    setBusy(true);
+    try {
+      const items = lines.flatMap((l, i) => (amounts[i] ? [entryItem(l.resolved, amounts[i]!)] : []));
+      const result = await logItems(db, writeContext(), tap, slot, date, items);
+      onClose();
+      toasts.show({
+        message: `Added ${meal.name} to ${mealName(settings, slot)} · ${items.length} ${items.length === 1 ? 'food' : 'foods'}`,
+        action: { label: 'Undo', onClick: () => void undo(db, writeContext(), result.undo).catch((e) => toasts.showError(e)) },
+      });
+    } catch (e) {
+      toasts.showError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <BottomSheet
+      open
+      onClose={onClose}
+      title={meal.name}
+      footer={<ActionBar summary="Changes apply to this log only. The saved meal stays as it is." action={{ label: `Add to ${mealName(settings, slot)}`, onClick: add, busy, disabled: lines.length === 0 }} />}
+    >
+      <div className={shared.stack}>
+        <div className={shared.row}>
+          <div className={shared.half}>
+            <p className={shared.fieldLabel}>Meal</p>
+            <SelectPill name="Meal" label={mealName(settings, slot)} open={picker === 'meal'} onClick={() => setPicker('meal')} />
+          </div>
+          <div className={shared.half}>
+            <p className={shared.fieldLabel}>Date</p>
+            <SelectPill name="Date" icon="calendar" label={pillDate(date, today)} open={picker === 'date'} onClick={() => setPicker('date')} />
+          </div>
+        </div>
+        <ul className={shared.list} aria-label="Foods in this meal">
+          {lines.map((l, i) => (
+            <li key={`${l.ref}-${i}`} className={styles.line}>
+              <div className={styles.lineText}>
+                <p className={styles.lineName}>{l.resolved.item.name}</p>
+                <p className={shared.caption}>{amounts[i] ? amountText(amounts[i]!) : 'This amount no longer applies'}</p>
+              </div>
+              <PortionStepper value={l.quantity} onChange={(q) => setLines(lines.map((x, j) => (j === i ? { ...x, quantity: q } : x)))} label={`amount of ${l.resolved.item.name}`} step={l.unit.kind === 'grams' ? 10 : 1} min={l.unit.kind === 'grams' ? 1 : 0.25} />
+              <IconButton icon="x" label={`Remove ${l.resolved.item.name} from this log`} surface="none" tone="default" onClick={() => setLines(lines.filter((_, j) => j !== i))} />
+            </li>
+          ))}
+        </ul>
+        {lines.length === 0 && <p className={shared.cardMeta}>Every food was removed, so there is nothing to add.</p>}
+        {unavailable.length > 0 && (
+          <p className={shared.cardMeta}>
+            Not included: {unavailable.length} {unavailable.length === 1 ? 'food that is' : 'foods that are'} no longer available.
+          </p>
+        )}
+      </div>
+      <MealPickerSheet open={picker === 'meal'} value={slot} onChoose={setSlot} onClose={() => setPicker(null)} />
+      {picker === 'date' && <DatePickerSheet open value={date} onChoose={setDate} onClose={() => setPicker(null)} />}
+    </BottomSheet>
+  );
+}

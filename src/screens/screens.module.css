@@ -1,0 +1,106 @@
+/* Shared screen-level layout pieces, as drawn on the Figma frames. Mapped tokens and named scales only. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+}
+
+.stackTight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--brand-spacing-spacing-scale-4) var(--brand-spacing-spacing-scale-8);
+}
+
+.cardTitle {
+  composes: titleCard from '../tokens/typography.module.css';
+}
+
+.cardMeta {
+  composes: bodySmall from '../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.caption {
+  composes: captionDefault from '../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.fieldLabel {
+  composes: captionStrong from '../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.sectionHeading {
+  composes: headingSection from '../tokens/typography.module.css';
+}
+
+.footerRow {
+  display: flex;
+  padding: var(--brand-spacing-spacing-scale-4) 0;
+}
+
+.indent {
+  padding-left: var(--brand-spacing-spacing-scale-4);
+}
+
+.half {
+  display: flex;
+  flex: 1 1 calc(var(--brand-spacing-spacing-scale-96) + var(--brand-spacing-spacing-scale-24));
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brand-spacing-spacing-scale-12);
+}
+
+.focusTitle {
+  composes: eyebrow from '../tokens/typography.module.css';
+  color: var(--text-on-focus-secondary);
+}
+
+.focusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--brand-spacing-spacing-scale-4) var(--brand-spacing-spacing-scale-8);
+  color: var(--text-on-focus);
+}
+
+.focusName {
+  composes: bodyStrong from '../tokens/typography.module.css';
+}
+
+.focusValue {
+  composes: bodySmall from '../tokens/typography.module.css';
+  color: var(--text-on-focus);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.loading {
+  composes: bodySmall from '../tokens/typography.module.css';
+  padding: var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-4);
+  color: var(--text-secondary);
+}

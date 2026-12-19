@@ -1,0 +1,38 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+/* Frame: tag filters in one row that scrolls sideways when it does not fit. */
+.filters {
+  display: flex;
+  gap: var(--brand-spacing-spacing-scale-8);
+  overflow-x: auto;
+}
+
+.listHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--brand-spacing-spacing-scale-8);
+  min-height: var(--size-touch-target);
+  padding-left: var(--brand-spacing-spacing-scale-4);
+}
+
+.listLabel {
+  composes: eyebrow from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.error {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-error);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--brand-spacing-spacing-scale-96) + var(--brand-spacing-spacing-scale-40)), 1fr));
+  gap: var(--brand-spacing-spacing-scale-12);
+}

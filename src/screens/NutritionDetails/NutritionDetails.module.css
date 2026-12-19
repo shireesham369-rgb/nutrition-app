@@ -1,0 +1,56 @@
+.end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.anchor {
+  scroll-margin-top: var(--brand-spacing-spacing-scale-16);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.groupLabel {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  padding-top: var(--brand-spacing-spacing-scale-4);
+  color: var(--text-secondary);
+}
+
+/* Frame: an 8 px bar, one segment per meal in the nutrient's colour at falling strengths. */
+.shares {
+  display: flex;
+  height: var(--size-contribution-bar-height);
+  overflow: hidden;
+  border-radius: var(--brand-corner-radius-radius-scale-4);
+  background: var(--border-subtle);
+}
+
+.shares > span {
+  flex-basis: 0;
+  background: var(--share-colour);
+}
+
+.tone-protein { --share-colour: var(--progress-protein); }
+.tone-carbs { --share-colour: var(--progress-carbs); }
+.tone-fat { --share-colour: var(--progress-fat); }
+.tone-calories { --share-colour: var(--progress-calories); }
+.tone-default { --share-colour: var(--progress-fill); }
+
+.share0 {
+  opacity: 1;
+}
+
+.share1 {
+  opacity: 0.8;
+}
+
+.share2 {
+  opacity: 0.6;
+}
+
+.share3 {
+  opacity: 0.45;
+}
