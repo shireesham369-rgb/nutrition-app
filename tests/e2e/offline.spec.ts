@@ -219,17 +219,33 @@ test.describe('storage limits', () => {
   });
 });
 
+/** Simulates a deploy of build A or B for this browser only (scripts/serve-pages.mjs), from one of its pages. */
+async function deploy(page: Page, build: 'a' | 'b') {
+  await page.evaluate(async (b) => {
+    await fetch(`/__test__/deploy?build=${b}`, { cache: 'no-store' });
+  }, build);
+}
+
 test.describe('updates', () => {
+  // The simulated deploy is kept per browser, so within one browser these run one at a time.
+  test.describe.configure({ mode: 'serial' });
+  test.afterEach(async ({ context }) => {
+    const p = await context.newPage();
+    await p.goto('/__test__/blank');
+    await deploy(p, 'a');
+  });
+
   test('a new version waits while the app is open, keeps every entry, and applies on the next open', async ({ page, context }) => {
     test.setTimeout(90_000);
+    await page.goto('/__test__/blank');
+    await deploy(page, 'a');
     await skipOnboarding(page, UPDATE);
     await waitReady(page);
     await addFromSearch(page, UPDATE, 'rice brown', /Rice, brown/);
     await expect(offlineStatus(page)).toHaveAttribute('data-build', 'a');
 
     // Deploy build B, and let the open app find it.
-    // The deploy is simulated for this browser context only (scripts/serve-pages.mjs).
-    await context.addCookies([{ name: '__test_build', value: 'b', url: ORIGIN }]);
+    await deploy(page, 'b');
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
     await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 60_000 }).toBe(true);
 

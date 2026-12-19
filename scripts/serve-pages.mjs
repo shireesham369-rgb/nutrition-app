@@ -19,10 +19,12 @@ const mounts = [
   ['/nutrition-app/', join(root, 'dist')],
 ];
 // Tests only: a simulated deploy for the update tests. /nutrition-app/pr-preview/pr-2/ serves build A
-// (dist-update-a), or build B (dist-update-b, which differs only by BUILD_VARIANT=b) to a browser context
-// holding the cookie __test_build=b. The switch is per context, so the update test can run in several
-// browser engines at the same time without one engine's deploy reaching another's.
+// (dist-update-a), or build B (dist-update-b, which differs only by BUILD_VARIANT=b) after
+// GET /__test__/deploy?build=b. The switch is kept per browser (by its User-Agent), so the update test can
+// run in several engines at the same time without one engine's deploy reaching another's. (A cookie was
+// tried first, but WebKit's service worker did not send it when installing the new version.)
 const updateMount = mounts[2][0];
+const deployedB = new Set();
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -59,12 +61,19 @@ createServer(async (req, res) => {
     req.socket.destroy();
     return;
   }
-  const { pathname } = new URL(req.url ?? '/', 'http://localhost');
+  const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
   if (pathname === '/__test__/blank') {
     res.writeHead(200, { 'Content-Type': types['.html'] }).end('<!doctype html><title>blank</title>');
     return;
   }
-  const buildB = /(?:^|;\s*)__test_build=b(?:;|$)/.test(req.headers.cookie ?? '');
+  const agent = req.headers['user-agent'] ?? '';
+  if (pathname === '/__test__/deploy') {
+    if (searchParams.get('build') === 'b') deployedB.add(agent);
+    else deployedB.delete(agent);
+    res.writeHead(204).end();
+    return;
+  }
+  const buildB = deployedB.has(agent);
   // Like Pages, a folder address without its trailing slash redirects to it.
   if (!pathname.endsWith('/') && (await fileFor(`${pathname}/`, buildB))) {
     res.writeHead(301, { Location: `${pathname}/` }).end();
