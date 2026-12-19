@@ -121,7 +121,7 @@ export function Gallery({ showCalories }: { showCalories: boolean }) {
         <FoodLogSummary state="empty" onLogFood={noop} />
       </Specimen>
 
-      <Specimen id="nutrient-row" name="NutrientRow" figma="Nutrient Row · Goal=Target, Range, Limit × Data=Complete, Incomplete" surface="card" note="Incomplete uses a hollow marker and reads “at least” with the missing-data count. Unknown draws no bar and never 0. A partial sum whose known part is 0 reads “at least 0 g”.">
+      <Specimen id="nutrient-row" name="NutrientRow" figma="Nutrient Row · Goal=Target, Range, Limit × Data=Complete, Incomplete" surface="card" note="Incomplete uses a hollow marker and reads “at least” with the missing-data count. Unknown draws no bar and never 0. A partial sum whose known part is 0 reads “Incomplete data” with the missing-food count; the 0 lower bound is kept internally.">
         <Variant label="Goal=Target, Data=Complete">
           <NutrientRow name="Calories" goalText="Target 2,400 kcal" goal={{ type: 'target', value: 2400 }} value={v(1420)} unit="kcal" tone="calories" />
         </Variant>
@@ -181,7 +181,7 @@ export function Gallery({ showCalories }: { showCalories: boolean }) {
         <SearchField value="salmon" onChange={noop} placeholder="Search foods" />
       </Specimen>
 
-      <Specimen id="segment" name="SegmentedControl (Segment)" figma="Segment · Selected=True/False, in its Segmented control" note="A radio group: Tab to it, then use the arrow keys.">
+      <Specimen id="segment" name="SegmentedControl (Segment)" figma="Segment · Selected=True/False, in its Segmented control" note="A radio group: Tab to it, then use the arrow keys. The selected segment has the accessible border/brand outline (approved in the PR 5 review).">
         <SegmentedControl label="Show" options={[{ value: 'recent', label: 'Recent' }, { value: 'menu', label: 'My Menu' }]} value={segment} onChange={setSegment} />
         <SegmentedControl label="My Menu section" options={[{ value: 'meals', label: 'Meals' }, { value: 'recipes', label: 'Recipes' }, { value: 'custom', label: 'Custom foods' }]} value={segment3} onChange={setSegment3} />
       </Specimen>
@@ -221,25 +221,23 @@ export function Gallery({ showCalories }: { showCalories: boolean }) {
         <ScreenHeader title="Log food" leading={{ kind: 'close', onClick: noop }} headingLevel={2} />
       </Specimen>
 
-      <Specimen id="saved-meal-card" name="SavedMealCard" figma="Saved Meal Card · Show tags, Show tag 2" note="Nutrient values come from the person's chosen nutrients (at most two). Protein is not built in. Toggle calories at the top.">
-        <Variant label="Calories and protein (Figma sample)">
-          <SavedMealCard name="Usual breakfast" foods="Rolled oats, Greek yogurt with honey" nutrients={[part('energy', v(412)), part('protein', v(25))]} showCalories={showCalories} tags={['Breakfast']} onLog={noop} onOpen={noop} />
+      <Specimen id="saved-meal-card" name="SavedMealCard" figma="Saved Meal Card · Show tags, Show tag 2" note="Calories show on their own when calorie visibility is on, plus up to two of the person's priority nutrients. Protein is not built in. Values wrap between values on narrow screens. Toggle calories at the top.">
+        <Variant label="Calories and one priority, protein (Figma sample)">
+          <SavedMealCard name="Usual breakfast" foods="Rolled oats, Greek yogurt with honey" calories={part('energy', v(412))} nutrients={[part('protein', v(25))]} showCalories={showCalories} tags={['Breakfast']} onLog={noop} onOpen={noop} />
         </Variant>
-        <Variant label="Other chosen nutrients: fiber and sodium">
-          <SavedMealCard name="Chicken rice bowl" foods="Chicken breast, brown rice, garden salad" nutrients={[part('fiber', v(6.5, false, 1)), part('sodium', v(410))]} showCalories={showCalories} tags={['Lunch', 'Dinner']} onLog={noop} />
+        <Variant label="Calories and two priorities: fiber and sodium">
+          <SavedMealCard name="Chicken rice bowl" foods="Chicken breast, brown rice, garden salad" calories={part('energy', v(688))} nutrients={[part('fiber', v(6.5, false, 1)), part('sodium', v(410))]} showCalories={showCalories} tags={['Lunch', 'Dinner']} onLog={noop} />
         </Variant>
-        <Variant label="Three chosen: only the first two show">
-          <SavedMealCard name="Apple & peanut butter" foods="Apple, peanut butter" nutrients={[part('protein', v(7)), part('carbs', v(38)), part('fat', v(16))]} showCalories={showCalories} tags={['Snacks']} onLog={noop} />
+        <Variant label="Three priorities chosen: only the first two show">
+          <SavedMealCard name="Apple & peanut butter" foods="Apple, peanut butter" calories={part('energy', v(320))} nutrients={[part('protein', v(7)), part('carbs', v(38)), part('fat', v(16))]} showCalories={showCalories} tags={['Snacks']} onLog={noop} />
         </Variant>
-        <Variant label="Calories first; with calories hidden the next nutrient moves up">
-          <SavedMealCard name="Yogurt & apple" foods="Greek yogurt with honey, apple" nutrients={[part('energy', v(308)), part('protein', v(17)), part('fiber', v(4.4, false, 1))]} showCalories={showCalories} onLog={noop} />
-        </Variant>
-        <Variant label="No nutrients chosen: no values line">
-          <SavedMealCard name="Toast & jam" foods="Wholemeal toast, strawberry jam" nutrients={[]} onLog={noop} />
+        <Variant label="No priorities chosen: calories only (no values line when calories are hidden)">
+          <SavedMealCard name="Toast & jam" foods="Wholemeal toast, strawberry jam" calories={part('energy', v(265))} nutrients={[]} showCalories={showCalories} onLog={noop} />
         </Variant>
         <Variant label="Unknown, incomplete and estimated">
-          <SavedMealCard name="Homemade lentil soup" foods="Lentil soup (recipe)" nutrients={[part('addedSugar', unknownValue(4)), part('fiber', atLeast(9, 1))]} onLog={noop} />
-          <SavedMealCard name="Restaurant salad" foods="Garden salad with olive oil" nutrients={[part('energy', v(241, true)), part('protein', v(3, true))]} showCalories={showCalories} onLog={noop} />
+          <SavedMealCard name="Homemade lentil soup" foods="Lentil soup (recipe)" calories={part('energy', atLeast(310, 1))} nutrients={[part('addedSugar', unknownValue(4)), part('fiber', atLeast(9, 1))]} showCalories={showCalories} onLog={noop} />
+          <SavedMealCard name="Plain tea with lemon" foods="Black tea, lemon wedge" calories={part('energy', v(4))} nutrients={[part('addedSugar', atLeast(0, 1))]} showCalories={showCalories} onLog={noop} />
+          <SavedMealCard name="Restaurant salad" foods="Garden salad with olive oil" calories={part('energy', v(241, true))} nutrients={[part('protein', v(3, true)), part('fiber', v(4, true))]} showCalories={showCalories} onLog={noop} />
         </Variant>
       </Specimen>
 
@@ -291,6 +289,7 @@ export function Gallery({ showCalories }: { showCalories: boolean }) {
         <NutritionValueRow nutrient="energy" name="Calories" value={v(290)} unit="kcal" showCalories={showCalories} />
         <NutritionValueRow nutrient="carbs" name="Carbs" value={v(0)} unit="g" />
         <NutritionValueRow nutrient="fiber" name="Fiber" value={atLeast(16, 1)} unit="g" size="detailed" />
+        <NutritionValueRow nutrient="sodium" name="Sodium" value={atLeast(0, 2)} unit="mg" size="detailed" />
         <NutritionValueRow nutrient="addedSugar" name="Added sugars" value={unknownValue(6)} unit="g" size="detailed" completeness="Not available for 6 foods" />
         <NutritionValueRow nutrient="protein" name="Protein" value={v(3, true)} unit="g" size="detailed" completeness="Estimated portion" />
       </Specimen>

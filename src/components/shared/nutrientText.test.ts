@@ -15,10 +15,18 @@ describe('value wording keeps the states distinct', () => {
     for (const text of [valueText(unknown(3), 'g'), partText(part('fiber', unknown(3)))]) expect(text).not.toMatch(/\b0\b/);
   });
 
-  it('a partial sum whose known part is zero reads "at least 0 g", with its missing count', () => {
-    expect(valueText(atLeast(0, 1), 'g')).toBe('at least 0 g');
-    expect(partText(part('fiber', atLeast(0, 1)))).toBe('at least 0 g fiber (1 missing)');
-    expect(valueWords(atLeast(0, 1)).spoken('g', 'food')).toBe('at least 0 g, unknown for 1 food');
+  it('a partial sum whose known part is zero reads "Incomplete data", with its missing count', () => {
+    const d = atLeast(0, 1);
+    expect(valueText(d, 'g')).toBe('Incomplete data');
+    expect(partText(part('fiber', d))).toBe('fiber: incomplete data (1 missing)');
+    expect(partText(part('energy', atLeast(0, 2)))).toBe('calories: incomplete data (2 missing)');
+    expect(valueWords(d).spoken('g', 'food')).toBe('incomplete data, unknown for 1 food');
+    // The lower bound is kept, not turned into unknown.
+    expect(d).toMatchObject({ kind: 'at-least', value: 0, missing: 1 });
+  });
+
+  it('a non-zero partial sum still reads "at least"', () => {
+    expect(valueText(atLeast(0.4, 1), 'g')).toBe('at least 0.4 g');
   });
 
   it('estimated is spoken as estimated, and an estimated partial stays a partial', () => {

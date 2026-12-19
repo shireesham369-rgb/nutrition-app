@@ -73,6 +73,11 @@
   color: var(--text-emphasis);
 }
 
+/* A value wraps as a whole; only a value wider than the card wraps inside itself. */
+.value {
+  display: inline-block;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;

@@ -212,10 +212,10 @@ export function Frames() {
           <p className={styles.sectionLabel}>4 meals · Recently used</p>
           <Button styleVariant="tonal" icon="plus" label="Create meal" />
         </div>
-        <SavedMealCard name="Chicken rice bowl" foods="Chicken breast, brown rice, garden salad" nutrients={pv(54, 688)} tags={['Lunch', 'Dinner']} onLog={noop} />
-        <SavedMealCard name="Usual breakfast" foods="Rolled oats, Greek yogurt with honey" nutrients={pv(25, 412)} tags={['Breakfast']} onLog={noop} />
-        <SavedMealCard name="Apple & peanut butter" foods="Apple, peanut butter" nutrients={pv(7, 320)} tags={['Snacks']} onLog={noop} />
-        <SavedMealCard name="Yogurt & apple" foods="Greek yogurt with honey, apple" nutrients={pv(17, 308)} onLog={noop} />
+        <SavedMealCard name="Chicken rice bowl" foods="Chicken breast, brown rice, garden salad" calories={part('energy', v(688))} nutrients={[part('protein', v(54))]} tags={['Lunch', 'Dinner']} onLog={noop} />
+        <SavedMealCard name="Usual breakfast" foods="Rolled oats, Greek yogurt with honey" calories={part('energy', v(412))} nutrients={[part('protein', v(25))]} tags={['Breakfast']} onLog={noop} />
+        <SavedMealCard name="Apple & peanut butter" foods="Apple, peanut butter" calories={part('energy', v(320))} nutrients={[part('protein', v(7))]} tags={['Snacks']} onLog={noop} />
+        <SavedMealCard name="Yogurt & apple" foods="Greek yogurt with honey, apple" calories={part('energy', v(308))} nutrients={[part('protein', v(17))]} onLog={noop} />
       </Frame>
 
       <Frame id="create-meal" footer={<ActionBar summary="Saves to My Menu. Nothing is logged yet." action={{ label: 'Save meal', onClick: noop }} />}>

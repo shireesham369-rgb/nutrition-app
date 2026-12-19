@@ -24,9 +24,13 @@ describe('NutrientRow', () => {
     expect(c.textContent).toContain('at least 16 g, unknown for 1 food');
   });
 
-  it('a zero known part with missing data stays incomplete, not zero', () => {
+  it('a zero known part with missing data reads "Incomplete data", never 0', () => {
     const c = row(atLeast(0, 2));
-    expect(c.textContent).toContain('at least 0 g, unknown for 2 foods');
+    expect(c.firstElementChild?.getAttribute('data-data')).toBe('incomplete');
+    expect(c.textContent).toContain('Incomplete data');
+    expect(c.textContent).toContain('Unknown for 2 foods');
+    expect(c.textContent).toContain('incomplete data, unknown for 2 foods');
+    expect(c.textContent).not.toMatch(/at least|\b0 g/);
   });
 
   it('unknown is never zero and plots no marker', () => {

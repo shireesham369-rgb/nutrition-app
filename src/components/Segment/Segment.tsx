@@ -14,9 +14,9 @@ export interface SegmentedControlProps<V extends string> {
   value: V;
   onChange: (value: V) => void;
   /**
-   * Selected-state treatment. "figma" is the approved design (white pill, Elevation/Low).
-   * "outlined" adds a border/brand outline to the selected pill so the state does not rely on a
-   * 1.21:1 fill difference; shown in the showcase for review only.
+   * Selected-state treatment. "outlined" (the default, approved in the PR 5 review) adds a
+   * border/brand outline (6.22:1) to the white selected pill, so the state does not rely on its
+   * 1.21:1 fill difference. "figma" is the original Figma pill, kept only for the showcase comparison.
    */
   treatment?: 'figma' | 'outlined';
 }
@@ -25,7 +25,7 @@ export interface SegmentedControlProps<V extends string> {
  * Figma component "Segment" (Selected True/False) inside its "Segmented control" track.
  * Built on native radio buttons, so arrow keys move between segments.
  */
-export function SegmentedControl<V extends string>({ label, options, value, onChange, treatment = 'figma' }: SegmentedControlProps<V>) {
+export function SegmentedControl<V extends string>({ label, options, value, onChange, treatment = 'outlined' }: SegmentedControlProps<V>) {
   const name = useId();
   return (
     <div className={cx(styles.track, treatment === 'outlined' && styles.outlined)} role="radiogroup" aria-label={label}>

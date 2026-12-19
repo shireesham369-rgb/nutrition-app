@@ -123,20 +123,20 @@ export function Treatments() {
 
       <Specimen
         id="segment-selected"
-        name="Finding: Segment selected state"
+        name="Segment selected state"
         figma="Segment · Selected=True"
-        note="Not part of a decision: reported for review. The selected segment differs by a white pill on brand-muted (1.21:1), a soft shadow and the text colour. Screen readers hear the selected radio. An outlined option is shown; the Figma treatment is implemented."
+        note="In Figma the selected segment differs only by a white pill on brand-muted (1.21:1), a soft shadow and the text colour. Approved in the PR 5 review: every segmented control uses the outlined selected segment (border/brand, 6.22:1). Screen readers hear the selected radio. The Figma pill is shown only for comparison."
       >
         <Compare
           figma={
             <>
-              <SegmentedControl label="Figma segment" options={[{ value: 'w', label: 'Week' }, { value: 'm', label: 'Month' }]} value="w" onChange={noop} />
+              <SegmentedControl label="Figma segment" options={[{ value: 'w', label: 'Week' }, { value: 'm', label: 'Month' }]} value="w" onChange={noop} treatment="figma" />
               <Measured fg="--surface-card" bg="--surface-brand-muted" label="Pill" />
             </>
           }
           proposed={
             <>
-              <SegmentedControl label="Outlined segment" options={[{ value: 'w', label: 'Week' }, { value: 'm', label: 'Month' }]} value="w" onChange={noop} treatment="outlined" />
+              <SegmentedControl label="Outlined segment" options={[{ value: 'w', label: 'Week' }, { value: 'm', label: 'Month' }]} value="w" onChange={noop} />
               <Measured fg="--border-brand" bg="--surface-brand-muted" label="Outline" />
             </>
           }

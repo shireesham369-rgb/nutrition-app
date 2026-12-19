@@ -1,47 +1,49 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { SavedMealCard } from './SavedMealCard.tsx';
+import { SavedMealCard, type SavedMealCardProps } from './SavedMealCard.tsx';
 import { atLeast, part, unknown, value } from '../shared/testing.ts';
 
 afterEach(cleanup);
 
-const values = (container: HTMLElement) => container.querySelector('article > p:last-of-type')?.textContent ?? '';
+const kcal = part('energy', value(412));
+const card = (props: Partial<SavedMealCardProps>) =>
+  render(<SavedMealCard name="Bowl" foods="Oats, yogurt" onLog={() => {}} {...props} />).container;
+const values = (c: HTMLElement) => [...c.querySelectorAll('article > p:last-of-type > span')].map((s) => s.textContent);
 
-describe('SavedMealCard', () => {
-  it('shows the chosen nutrients, not a fixed protein line', () => {
-    const { container } = render(<SavedMealCard name="Breakfast bowl" foods="Oats, yogurt" nutrients={[part('energy', value(412)), part('fiber', value(9))]} onLog={() => {}} />);
-    expect(values(container)).toBe('412 kcal · 9 g fiber');
-    expect(container.textContent).not.toContain('protein');
+describe('SavedMealCard values', () => {
+  it('shows calories plus up to two priorities, calories not counted toward the two', () => {
+    const c = card({ calories: kcal, nutrients: [part('protein', value(25)), part('fiber', value(9)), part('sodium', value(300))] });
+    expect(values(c)).toEqual(['412 kcal', '25 g protein', '9 g fiber']);
   });
 
-  it('shows at most two nutrient values', () => {
-    const { container } = render(
-      <SavedMealCard name="Bowl" foods="Oats" nutrients={[part('energy', value(412)), part('protein', value(25)), part('sodium', value(300))]} onLog={() => {}} />,
-    );
-    expect(values(container)).toBe('412 kcal · 25 g protein');
+  it('with calories hidden, shows up to two priorities and no calorie text', () => {
+    const c = card({ calories: kcal, showCalories: false, nutrients: [part('protein', value(25)), part('fiber', value(9)), part('sodium', value(300))] });
+    expect(values(c)).toEqual(['25 g protein', '9 g fiber']);
+    expect(c.textContent).not.toMatch(/kcal|calorie/i);
   });
 
-  it('removes calories when calorie visibility is off', () => {
-    const { container } = render(
-      <SavedMealCard name="Bowl" foods="Oats" showCalories={false} nutrients={[part('energy', value(412)), part('protein', value(25)), part('sodium', value(300))]} onLog={() => {}} />,
-    );
-    expect(container.textContent).not.toMatch(/kcal|calorie/i);
-    expect(values(container)).toBe('25 g protein · 300 mg sodium');
-  });
-
-  it('shows no nutrient line when no nutrients are chosen', () => {
-    const { container } = render(<SavedMealCard name="Bowl" foods="Oats" onLog={() => {}} />);
-    expect(container.querySelectorAll('article p')).toHaveLength(1);
-  });
-
-  it('keeps unknown, incomplete and estimated values distinct', () => {
-    const { container } = render(
-      <SavedMealCard name="Bowl" foods="Oats" nutrients={[part('protein', atLeast(25, 1)), part('fiber', unknown())]} onLog={() => {}} />,
-    );
-    expect(values(container)).toBe('at least 25 g protein (1 missing) · fiber unknown');
+  it('with no priorities, shows calories only when calories are on', () => {
+    expect(values(card({ calories: kcal }))).toEqual(['412 kcal']);
     cleanup();
-    const est = render(<SavedMealCard name="Bowl" foods="Oats" nutrients={[part('protein', value(25, true))]} onLog={() => {}} />);
-    expect(values(est.container)).toBe('≈25 g protein');
+    const hidden = card({ calories: kcal, showCalories: false });
+    expect(hidden.querySelectorAll('article p')).toHaveLength(1);
+  });
+
+  it('shows the chosen priorities, with no protein built in', () => {
+    const c = card({ nutrients: [part('fiber', value(9))] });
+    expect(values(c)).toEqual(['9 g fiber']);
+    expect(c.textContent).not.toContain('protein');
+  });
+
+  it('ignores a calorie part passed as a priority', () => {
+    expect(values(card({ nutrients: [kcal, part('fiber', value(9))] }))).toEqual(['9 g fiber']);
+  });
+
+  it('keeps unknown, incomplete, incomplete-zero and estimated values distinct', () => {
+    const c = card({ calories: part('energy', value(241, true)), nutrients: [part('protein', atLeast(25, 1)), part('fiber', unknown())] });
+    expect(values(c)).toEqual(['≈241 kcal', 'at least 25 g protein (1 missing)', 'fiber unknown']);
+    cleanup();
+    expect(values(card({ nutrients: [part('fiber', atLeast(0, 2))] }))).toEqual(['fiber: incomplete data (2 missing)']);
   });
 
   it('logs with a named button and opens the meal', () => {

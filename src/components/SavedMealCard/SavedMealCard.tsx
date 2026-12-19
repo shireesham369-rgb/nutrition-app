@@ -1,4 +1,5 @@
-import { joinParts, visibleNutrients, type NutrientPart } from '../shared/nutrientText.ts';
+import { Fragment } from 'react';
+import { MAX_SUMMARY_NUTRIENTS, partText, type NutrientPart } from '../shared/nutrientText.ts';
 import { IconButton } from '../IconButton/IconButton.tsx';
 import { Tag } from '../Tag/Tag.tsx';
 import styles from './SavedMealCard.module.css';
@@ -9,9 +10,13 @@ export interface SavedMealCardProps {
   /** Figma property Foods: the foods in the meal, e.g. "Rolled oats, Greek yogurt with honey". */
   foods: string;
   /**
-   * Figma property Values: the person's chosen nutrients for the meal, in their order. At most two
-   * are shown; calories are left out when hidden. Empty when no nutrients are chosen: the line is
-   * then not shown. Nothing here assumes protein or any other nutrient.
+   * Figma property Values, first part: the meal's calories. Shown on their own, whenever calorie
+   * visibility is on, and never counted toward the two priority nutrients.
+   */
+  calories?: NutrientPart;
+  /**
+   * Figma property Values, then: the person's priority nutrients, in their order. Up to two are shown.
+   * Empty when no priorities are chosen. Nothing here assumes protein or any other nutrient.
    */
   nutrients?: readonly NutrientPart[];
   showCalories?: boolean;
@@ -24,9 +29,9 @@ export interface SavedMealCardProps {
 }
 
 /** Figma component "Saved Meal Card". */
-export function SavedMealCard({ name, foods, nutrients = [], showCalories = true, tags = [], onLog, onOpen }: SavedMealCardProps) {
-  const shown = visibleNutrients(nutrients, showCalories);
-  const values = joinParts(shown, showCalories);
+export function SavedMealCard({ name, foods, calories, nutrients = [], showCalories = true, tags = [], onLog, onOpen }: SavedMealCardProps) {
+  const priorities = nutrients.filter((p) => p.nutrient !== 'energy').slice(0, MAX_SUMMARY_NUTRIENTS);
+  const values = [...(showCalories && calories ? [calories] : []), ...priorities].map(partText);
   return (
     <article className={styles.card} aria-label={name}>
       <div className={styles.top}>
@@ -44,7 +49,17 @@ export function SavedMealCard({ name, foods, nutrients = [], showCalories = true
         </div>
         <IconButton icon="plus" label={`Log ${name}`} onClick={onLog} />
       </div>
-      {values && <p className={styles.values}>{values}</p>}
+      {values.length > 0 && (
+        // Each value stays on one line; on narrow screens the line wraps between values.
+        <p className={styles.values}>
+          {values.map((v, i) => (
+            <Fragment key={v}>
+              {i > 0 && ' · '}
+              <span className={styles.value}>{v}</span>
+            </Fragment>
+          ))}
+        </p>
+      )}
       {tags.length > 0 && (
         <ul className={styles.tags} aria-label="Meal types">
           {tags.map((t) => (

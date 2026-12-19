@@ -3,6 +3,7 @@
 //   complete  → "86 g"            (estimated: "≈86 g", read as "about 86 g, estimated")
 //   at least  → "at least 86 g"   (a lower bound, always with its missing-data count)
 //   unknown   → "unknown"         (never 0)
+//   at least 0 → "Incomplete data" (a partial total whose known sum is 0; the engine keeps value 0)
 // "No entries" (nothing logged, so there is no total at all) shows "—", as in the Figma empty states.
 import type { DisplayValue } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
@@ -26,7 +27,10 @@ export type SummaryPart = string | NutrientPart;
 /** At most this many nutrient values appear on compact rows and cards (spec: the top two nutrients). */
 export const MAX_SUMMARY_NUTRIENTS = 2;
 
-/** The nutrient parts a compact row shows: calories left out when hidden, then the first two. */
+/**
+ * The nutrient parts a compact row shows (Food Row): calories left out when hidden, then the first two.
+ * Saved Meal Card shows calories on their own instead: see SavedMealCard.
+ */
 export function visibleNutrients(parts: readonly NutrientPart[], showCalories: boolean): NutrientPart[] {
   return parts.filter((p) => showCalories || p.nutrient !== 'energy').slice(0, MAX_SUMMARY_NUTRIENTS);
 }
@@ -42,7 +46,7 @@ export function formatNumber(d: DisplayValue): string {
 export interface ValueWords {
   /** Short prefix shown before the number: "at least", "≈" or nothing. */
   readonly prefix: '' | 'at least' | '≈';
-  /** The number, "unknown" or "—". */
+  /** The number, "unknown", "Incomplete data" or "—". */
   readonly number: string;
   /** Whether a unit follows the number. */
   readonly hasUnit: boolean;
@@ -54,6 +58,16 @@ export function valueWords(d: DisplayValue | null): ValueWords {
   if (d === null) return { prefix: '', number: '—', hasUnit: false, spoken: () => 'no entries' };
   if (d.kind === 'unknown') return { prefix: '', number: 'unknown', hasUnit: false, spoken: () => 'unknown' };
   const number = formatNumber(d);
+  // A known sum of 0 with missing data: "at least 0 g" would read as zero, so it is worded as
+  // incomplete. The lower bound stays in the engine's value for any calculation.
+  if (d.kind === 'at-least' && d.value === 0) {
+    return {
+      prefix: '',
+      number: INCOMPLETE,
+      hasUnit: false,
+      spoken: (_unit, noun = 'item') => `incomplete data, ${missingText(d.missing, noun)}`,
+    };
+  }
   if (d.kind === 'at-least') {
     return {
       prefix: 'at least',
@@ -71,6 +85,14 @@ export function valueWords(d: DisplayValue | null): ValueWords {
   };
 }
 
+/** Shown instead of "at least 0" for a partial total whose known sum is 0. */
+export const INCOMPLETE = 'Incomplete data';
+
+/** Whether a value is a partial total whose known sum is 0 (shown as "Incomplete data"). */
+export function isIncompleteZero(d: DisplayValue | null): boolean {
+  return d?.kind === 'at-least' && d.value === 0;
+}
+
 /** "unknown for 1 food" / "unknown for 3 foods". */
 export function missingText(count: number, noun = 'item'): string {
   return `unknown for ${count} ${noun}${count === 1 ? '' : 's'}`;
@@ -86,13 +108,15 @@ export function valueText(d: DisplayValue | null, unit: string): string {
 
 /**
  * Compact text for one nutrient part:
- * "25 g protein", "≈25 g protein", "at least 25 g protein (1 missing)", "protein unknown", "412 kcal".
+ * "25 g protein", "≈25 g protein", "at least 25 g protein (1 missing)", "protein unknown", "412 kcal",
+ * "fiber: incomplete data (1 missing)".
  * The missing count keeps a partial value from reading as complete, even in a compact row.
  */
 export function partText(p: NutrientPart): string {
   const label = p.label ? ` ${p.label}` : '';
   if (p.value === null) return `${p.label || p.unit} —`;
   if (p.value.kind === 'unknown') return `${p.label || p.unit} unknown`;
+  if (isIncompleteZero(p.value)) return `${p.label || 'calories'}: incomplete data (${p.value.missing} missing)`;
   const text = `${valueText(p.value, p.unit)}${label}`;
   return p.value.kind === 'at-least' ? `${text} (${p.value.missing} missing)` : text;
 }

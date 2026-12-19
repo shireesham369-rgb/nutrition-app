@@ -1,6 +1,6 @@
 import type { DisplayValue } from '../../nutrition/index.ts';
 import { cx } from '../shared/cx.ts';
-import { missingText, valueWords } from '../shared/nutrientText.ts';
+import { isIncompleteZero, missingText, valueWords } from '../shared/nutrientText.ts';
 import styles from './NutrientRow.module.css';
 
 /** Figma property Goal. Target is the spec's minimum, Limit its maximum. */
@@ -105,7 +105,7 @@ export function NutrientRow({
       <div className={styles.value}>
         <span className={styles.amount} aria-hidden="true">
           {words.prefix && words.prefix !== '≈' && <span className={styles.prefix}>{words.prefix}</span>}
-          <span className={cx(styles.number, data === 'unknown' && styles.unknownText)}>
+          <span className={cx(styles.number, (data === 'unknown' || isIncompleteZero(value)) && styles.unknownText)}>
             {words.prefix === '≈' ? '≈' : ''}
             {words.number}
           </span>

@@ -121,3 +121,26 @@ test('the production build contains no showcase code or assets', () => {
   const js = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(dist, f), 'utf8')).join('\n');
   expect(js).not.toMatch(/data-specimen|Frame checks|Showcase/);
 });
+
+for (const width of [320, 360]) {
+  test(`saved meal card values wrap between values and stay readable at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 852 });
+    await open(page);
+    const cards = page.locator('[data-specimen="saved-meal-card"] article');
+    expect(await cards.count()).toBeGreaterThan(4);
+    const problems = await cards.evaluateAll((list) =>
+      list.flatMap((card) => {
+        const box = card.getBoundingClientRect();
+        const line = card.querySelector('p:last-of-type');
+        return [...(line?.querySelectorAll('span') ?? [])]
+          .map((s) => s.getBoundingClientRect())
+          .filter((r) => r.left < box.left - 1 || r.right > box.right + 1)
+          .map(() => card.getAttribute('aria-label'));
+      }),
+    );
+    expect(problems).toEqual([]);
+    // Caption text stays at its Figma size, not shrunk to fit.
+    const size = await cards.first().locator('p').last().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    expect(size).toBeGreaterThanOrEqual(12);
+  });
+}

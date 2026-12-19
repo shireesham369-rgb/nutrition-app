@@ -56,7 +56,7 @@ Rationale: the fills stay decorative. Each meaning has a boundary, marker or tex
 
 ### Other measured findings
 
-- Segment selected state: the white selected pill on the brand-muted track is 1.21:1. The selected option is also announced as a checked radio. The code keeps the Figma look by default; the showcase shows an outlined option for review.
+- Segment selected state: the Figma white pill on the brand-muted track is 1.21:1. Approved in the PR 5 review, every segmented control uses the outlined selected segment: a border/brand outline, 6.22:1 on the track. The selected option is also announced as a checked radio. The showcase shows the Figma pill beside it for comparison.
 - Focus ring (`--border-focus`, 2 px, 2 px offset): at least 5.20:1 on every light surface.
 - Status text: at least 6.77:1 on its own surface and on the card. Icons and borders: at least 3.14:1.
 - Scrim: 40% Base Black, shown in the showcase's bottom sheet.
@@ -70,6 +70,9 @@ Rationale: the fills stay decorative. Each meaning has a boundary, marker or tex
 | Added sugars, all unknown | "—" | "unknown" | spec: all-missing shows "unknown"; "—" means no entries |
 | Log rows vs Contribution Row | no ≈ on values, but ≈3 g in Contribution Row | the frame check follows each Figma frame | Figma inconsistency, to reconcile |
 | Field outlines, Day Cell | see decision 4 | see decision 4 | decision 4 |
+| Segment, selected | white pill only | white pill with a border/brand outline | PR 5 review: accessible selected state |
+| Partial total whose known sum is 0 | not shown in Figma | "Incomplete data" with the missing-food count; the 0 lower bound is kept internally | PR 5 review (nutrition README, clarification 12) |
+| Saved Meal Card values | calories and protein (sample) | calories when shown, plus up to two of the person's priority nutrients | PR 5 review |
 | Status bar, home indicator | drawn in frames | not reproduced | device chrome |
 | Progress trend chart, legend | in frame | not built | screen parts, Milestone 5 |
 
