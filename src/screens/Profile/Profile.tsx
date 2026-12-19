@@ -27,6 +27,7 @@ import {
   type StorageStatus,
   type ValidatedBackup,
 } from '../../storage/index.ts';
+import { useBack } from '../../app/params.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { databaseNameFor, isPreviewBuild } from '../../app/dbName.ts';
 import { longDate } from '../../app/dates.ts';
@@ -54,10 +55,10 @@ function countsText(c: BackupPreview['counts']): string {
 }
 
 export function Profile() {
-  const navigate = useNavigate();
+  const back = useBack('/');
   const title = 'Profile';
   return (
-    <TaskScreen title={title} header={<ScreenHeader title={title} leading={{ kind: 'back', onClick: () => navigate(-1) }} />}>
+    <TaskScreen title={title} header={<ScreenHeader title={title} leading={{ kind: 'back', onClick: () => back() }} />}>
       <h1 className={shared.sectionHeading}>Your goals and settings</h1>
       <GoalSection />
       <NutrientSection />

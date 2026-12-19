@@ -10,7 +10,7 @@ import { useAppData } from '../../app/AppData.tsx';
 import type { FoodData } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { NUTRIENT_META, visiblePriorities } from '../../app/nutrients.ts';
-import { useQueryParam } from '../../app/params.ts';
+import { useQueryParam, useBack } from '../../app/params.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { FoodPickerSheet } from '../sheets/FoodPickerSheet.tsx';
 import { UnitPickerSheet } from '../sheets/Pickers.tsx';
@@ -21,9 +21,10 @@ import styles from './MyMenu.module.css';
 export function RecipeBuilder() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const back = useBack('/menu?tab=recipes');
   const { food, menu, catalog } = useEditorCatalog();
   const title = id ? 'Edit recipe' : 'Create recipe';
-  const header = <ScreenHeader title={title} leading={{ kind: 'close', onClick: () => navigate(-1) }} />;
+  const header = <ScreenHeader title={title} leading={{ kind: 'close', onClick: () => back() }} />;
   if (food.status === 'failed') {
     return (
       <TaskScreen title={title} header={header}>
@@ -59,6 +60,7 @@ const num = (s: string) => {
 function Builder({ existing, title, header, food, catalog, menu }: { existing?: MenuItemRecord; title: string; header: React.ReactNode; food: FoodData; catalog: Catalog; menu: MenuItemRecord[] }) {
   const { db, goals, showCalories, writeContext } = useAppData();
   const navigate = useNavigate();
+  const back = useBack('/menu?tab=recipes');
   const toasts = useToasts();
   const archive = useArchive();
   const [prefill] = useQueryParam('name');
@@ -103,7 +105,7 @@ function Builder({ existing, title, header, food, catalog, menu }: { existing?: 
       if (existing) await updateMenuItem(db, writeContext(), existing.id, existing.version, { name: name.trim(), data: draft });
       else await createMenuItem(db, writeContext(), newId, { kind: 'recipe', name: name.trim(), data: draft });
       toasts.show({ message: `Saved ${name.trim()} to My Menu` });
-      navigate(-1);
+      back();
     } catch (e) {
       toasts.showError(e);
       setBusy(false);

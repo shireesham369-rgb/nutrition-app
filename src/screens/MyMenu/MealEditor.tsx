@@ -11,7 +11,7 @@ import type { FoodData } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { mealName } from '../../app/meals.ts';
 import { NUTRIENT_META, visiblePriorities } from '../../app/nutrients.ts';
-import { mealParam, useQueryParam } from '../../app/params.ts';
+import { mealParam, useQueryParam, useBack } from '../../app/params.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { FoodPickerSheet } from '../sheets/FoodPickerSheet.tsx';
 import { UnitPickerSheet } from '../sheets/Pickers.tsx';
@@ -22,10 +22,11 @@ import styles from './MyMenu.module.css';
 export function MealEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const back = useBack('/menu');
   const { food, menu, catalog } = useEditorCatalog();
   const existing = id ? menu.find((m) => m.id === id && m.kind === 'meal') : undefined;
   const title = id ? 'Edit meal' : 'Create meal';
-  const header = <ScreenHeader title={title} leading={{ kind: 'close', onClick: () => navigate(-1) }} />;
+  const header = <ScreenHeader title={title} leading={{ kind: 'close', onClick: () => back() }} />;
   if (food.status === 'failed') {
     return (
       <TaskScreen title={title} header={header}>
@@ -55,6 +56,7 @@ export function MealEditor() {
 function Editor({ existing, title, header, food, catalog, menu }: { existing?: MenuItemRecord; title: string; header: React.ReactNode; food: FoodData | null; catalog: Catalog; menu: MenuItemRecord[] }) {
   const { db, goals, settings, showCalories, writeContext } = useAppData();
   const navigate = useNavigate();
+  const back = useBack('/menu');
   const toasts = useToasts();
   const archive = useArchive();
   const [fromDate] = useQueryParam('fromDate');
@@ -99,7 +101,7 @@ function Editor({ existing, title, header, food, catalog, menu }: { existing?: M
       if (existing) await updateMenuItem(db, writeContext(), existing.id, existing.version, { name: name.trim(), data: draft });
       else await createMenuItem(db, writeContext(), newId, { kind: 'meal', name: name.trim(), data: draft });
       toasts.show({ message: `Saved ${name.trim()} to My Menu` });
-      navigate(-1);
+      back();
     } catch (e) {
       toasts.showError(e);
       setBusy(false);

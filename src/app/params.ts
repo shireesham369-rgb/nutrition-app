@@ -1,6 +1,6 @@
 // Screen state kept in the URL (date, meal, tab), so Back, reload and shared preview links restore it.
 import { useCallback } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { isValidDateKey } from '../nutrition/index.ts';
 import type { MealSlot } from '../storage/index.ts';
 import { isMealSlot } from './meals.ts';
@@ -44,4 +44,16 @@ export function query(params: Record<string, string | null | undefined>): string
   for (const [k, v] of Object.entries(params)) if (v) p.set(k, v);
   const s = p.toString();
   return s ? `?${s}` : '';
+}
+
+/**
+ * Back within the app: the previous screen, or `fallback` when this screen was opened directly (a
+ * shared or reloaded link), so Back never leaves the app.
+ */
+export function useBack(fallback: string): () => void {
+  const navigate = useNavigate();
+  return useCallback(() => {
+    if ((window.history.state as { idx?: number } | null)?.idx) navigate(-1);
+    else navigate(fallback, { replace: true });
+  }, [navigate, fallback]);
 }

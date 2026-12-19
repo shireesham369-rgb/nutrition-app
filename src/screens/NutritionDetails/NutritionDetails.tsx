@@ -25,7 +25,7 @@ import { amountText, byMeal, dayNutrition, mealNutrition, nutritionOf } from '..
 import { TabScreen } from '../../app/Layout.tsx';
 import { mealName } from '../../app/meals.ts';
 import { NUTRIENT_META, nutrientRow, otherNutrients, visiblePriorities } from '../../app/nutrients.ts';
-import { useDateParam, useQueryParam } from '../../app/params.ts';
+import { useDateParam, useQueryParam, useBack } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import shared from '../screens.module.css';
 import styles from './NutritionDetails.module.css';
@@ -65,6 +65,7 @@ function dataNote(entries: EntryRecord[], shown: NutrientKey[], total: Record<Nu
 export function NutritionDetails() {
   const { db, goals, settings, showCalories, today } = useAppData();
   const navigate = useNavigate();
+  const back = useBack('/');
   const [date] = useDateParam(today);
   const [nutrientParam, setNutrient] = useQueryParam('nutrient');
   const entries = useLiveQuery(() => entriesForDate(db, date), [db, date]);
@@ -82,7 +83,7 @@ export function NutritionDetails() {
   }, [entries.status]);
 
   const title = `Nutrition · ${dayWords(date, today)}`;
-  const header = <ScreenHeader title={title} leading={{ kind: 'back', onClick: () => navigate(-1) }} />;
+  const header = <ScreenHeader title={title} leading={{ kind: 'back', onClick: () => back() }} />;
   if (entries.status !== 'ready') {
     return (
       <TabScreen tab="Home" title={title}>

@@ -2,13 +2,14 @@
 // nutrition for the portion and a preview of the selected day after adding (approved 19 Dec: the
 // session's date, not always today). Add writes one entry and returns to the same search.
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { ActionBar, Button, Card, DataNote, EmptyState, NutritionValueRow, PortionStepper, ScreenHeader, SegmentedControl, SelectPill } from '../../components/index.ts';
 import { joinParts, valueText } from '../../components/shared/nutrientText.ts';
 import { isLargeAmount, resolveAmount, type ResolvedAmount } from '../../nutrition/amount.ts';
 import { displayValue, NUTRIENT_KEYS, sumNutrition, type Nutrition } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
 import { entriesForDate, listMenuItems, resolveFoodKey, undo, type Catalog } from '../../storage/index.ts';
+import { useBack } from '../../app/params.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { dayWords, pillDate } from '../../app/dates.ts';
 import { amountText, dayNutrition } from '../../app/entries.ts';
@@ -27,12 +28,12 @@ import shared from '../screens.module.css';
 export function FoodDetails() {
   const { id = '' } = useParams();
   const { db, settings } = useAppData();
-  const navigate = useNavigate();
+  const back = useBack(`/log-food${useLocation().search}`);
   const session = useSessionParams();
   const food = useFoodData();
   const menu = useLiveQuery(() => Promise.all([listMenuItems(db, 'recipe'), listMenuItems(db, 'custom-food'), listMenuItems(db, 'recipe', 'archived'), listMenuItems(db, 'custom-food', 'archived')]).then((x) => x.flat()), [db]);
   const title = `Add to ${mealName(settings, session.meal)}`;
-  const header = <ScreenHeader title={title} leading={{ kind: 'back', onClick: () => navigate(-1) }} />;
+  const header = <ScreenHeader title={title} leading={{ kind: 'back', onClick: () => back() }} />;
   if (food.status === 'failed') {
     return (
       <TaskScreen title={title} header={header}>
@@ -54,7 +55,7 @@ export function FoodDetails() {
   if (!resolved.ok) {
     return (
       <TaskScreen title={title} header={header}>
-        <EmptyState title="This food isn't available" message={resolved.reason} actions={[{ label: 'Back to search', onClick: () => navigate(-1) }]} />
+        <EmptyState title="This food isn't available" message={resolved.reason} actions={[{ label: 'Back to search', onClick: () => back() }]} />
       </TaskScreen>
     );
   }
@@ -72,7 +73,7 @@ function sourceLine(resolved: ResolvedOk, catalog: Catalog): string {
 
 function Details({ resolved, catalog, title, header, session }: { resolved: ResolvedOk; catalog: Catalog; title: string; header: React.ReactNode; session: ReturnType<typeof useSessionParams> }) {
   const { db, goals, settings, showCalories, today, writeContext, now } = useAppData();
-  const navigate = useNavigate();
+  const back = useBack(`/log-food${useLocation().search}`);
   const toasts = useToasts();
   const { item } = resolved;
   const options = unitOptions(item);
@@ -114,7 +115,7 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
         message: `Added ${item.name} · ${amountText(amount)}`,
         action: { label: 'Undo', onClick: () => void undo(db, writeContext(), result.undo).catch((e) => toasts.showError(e)) },
       });
-      navigate(-1);
+      back();
     } catch (e) {
       toasts.showError(e);
       setBusy(false);

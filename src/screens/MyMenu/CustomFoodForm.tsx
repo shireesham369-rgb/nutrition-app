@@ -9,7 +9,7 @@ import { createMenuItem, listMenuItems, updateMenuItem, type CustomFoodData, typ
 import { useAppData } from '../../app/AppData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { NUTRIENT_META } from '../../app/nutrients.ts';
-import { query, useQueryParam } from '../../app/params.ts';
+import { query, useQueryParam, useBack } from '../../app/params.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useArchive } from './editorParts.tsx';
@@ -28,9 +28,10 @@ export function CustomFoodForm() {
   const { id } = useParams();
   const { db } = useAppData();
   const navigate = useNavigate();
+  const back = useBack('/menu?tab=custom');
   const items = useLiveQuery(() => Promise.all([listMenuItems(db, 'custom-food'), listMenuItems(db, 'custom-food', 'archived')]).then((x) => x.flat()), [db]);
   const title = id ? 'Edit custom food' : 'Create custom food';
-  const header = <ScreenHeader title={title} leading={{ kind: 'close', onClick: () => navigate(-1) }} />;
+  const header = <ScreenHeader title={title} leading={{ kind: 'close', onClick: () => back() }} />;
   if (items.status !== 'ready') return <TaskScreen title={title} header={header}>{null}</TaskScreen>;
   const existing = id ? items.value.find((m) => m.id === id) : undefined;
   if (id && !existing) {
@@ -46,6 +47,7 @@ export function CustomFoodForm() {
 function Form({ existing, title, header }: { existing?: MenuItemRecord; title: string; header: React.ReactNode }) {
   const { db, showCalories, writeContext } = useAppData();
   const navigate = useNavigate();
+  const back = useBack('/menu?tab=custom');
   const toasts = useToasts();
   const archive = useArchive();
   const [log] = useQueryParam('log');
@@ -87,7 +89,7 @@ function Form({ existing, title, header }: { existing?: MenuItemRecord; title: s
       else await createMenuItem(db, writeContext(), newId, { kind: 'custom-food', name: name.trim(), data: draft });
       toasts.show({ message: `Saved ${name.trim()} to My Menu` });
       if (andLog) navigate(`/log-food/food/${encodeURIComponent(id)}${query({ meal, date })}`, { replace: true });
-      else navigate(-1);
+      else back();
     } catch (e) {
       toasts.showError(e);
       setBusy(false);

@@ -50,6 +50,7 @@ export function FoodSearch() {
   const navigate = useNavigate();
   const session = useSessionParams();
   const [picker, setPicker] = useState<'meal' | 'date' | null>(null);
+  const [text, setText] = useState('');
   const food = useFoodData();
   const { settings } = useAppData();
 
@@ -64,17 +65,16 @@ export function FoodSearch() {
         <SelectPill name="Meal" label={mealName(settings, session.meal)} open={picker === 'meal'} onClick={() => setPicker('meal')} />
         <SelectPill name="Date" icon="calendar" label={pillDate(session.date, today)} open={picker === 'date'} onClick={() => setPicker('date')} />
       </div>
+      {food.status !== 'failed' && <SearchField value={text} onChange={setText} placeholder="Search foods, meals and recipes" />}
       {food.status === 'ready' ? (
-        <SearchBody data={food.data} meal={session.meal} date={session.date} />
+        <SearchBody data={food.data} meal={session.meal} date={session.date} text={text} />
       ) : food.status === 'failed' ? (
         <EmptyState title="Food data didn't load" message="The food database could not be loaded. Check your connection and try again. Your log is safe." actions={[{ label: 'Try again', onClick: food.retry }]} />
       ) : (
-        <>
-          <SearchField value="" onChange={() => undefined} placeholder="Search foods, meals and recipes" />
-          <p className={shared.loading} role="status">
-            Loading foods…
-          </p>
-        </>
+        // The field already takes typing while the foods load; results follow once they are ready.
+        <p className={shared.loading} role="status">
+          Loading foods…
+        </p>
       )}
       <MealPickerSheet open={picker === 'meal'} value={session.meal} onChoose={session.setMeal} onClose={() => setPicker(null)} />
       {picker === 'date' && <DatePickerSheet open value={session.date} onChoose={session.setDate} onClose={() => setPicker(null)} />}
@@ -91,11 +91,10 @@ interface Row {
   quick?: ReturnType<typeof quickAddPortion>;
 }
 
-function SearchBody({ data, meal, date }: { data: FoodData; meal: MealSlot; date: string }) {
+function SearchBody({ data, meal, date, text }: { data: FoodData; meal: MealSlot; date: string; text: string }) {
   const { db, goals, showCalories, today, writeContext, now } = useAppData();
   const navigate = useNavigate();
   const toasts = useToasts();
-  const [text, setText] = useState('');
   const [tab, setTab] = useState<'recent' | 'menu'>('recent');
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
   const [review, setReview] = useState<MenuItemRecord | null>(null);
@@ -253,7 +252,6 @@ function SearchBody({ data, meal, date }: { data: FoodData; meal: MealSlot; date
 
   return (
     <>
-      <SearchField value={text} onChange={setText} placeholder="Search foods, meals and recipes" />
       {!q && (
         <SegmentedControl
           label="Show"

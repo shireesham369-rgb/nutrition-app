@@ -14,6 +14,12 @@ describe('MonthCalendar', () => {
     expect(screen.getByRole('img', { name: '2 December, No entries' })).toBeTruthy();
   });
 
+  it('as a record, days still to come are blank: neither Logged nor No entries', () => {
+    render(<MonthCalendar label="December 2026" days={[day(18, true), day(19, false, true)]} firstWeekday={4} />);
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+    expect(screen.queryByText('19')).toBeNull();
+  });
+
   it('as a date picker, future days cannot be chosen', () => {
     const onSelect = vi.fn();
     render(<MonthCalendar label="December 2026" days={[day(18, false), day(19, false, true)]} firstWeekday={4} selected="2026-12-18" onSelect={onSelect} />);

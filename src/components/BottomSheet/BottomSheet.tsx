@@ -46,6 +46,26 @@ export function BottomSheet({ open, onClose, title, closeKind = 'close', childre
     if (dialog.current?.open) dialog.current.close();
   }, []);
 
+  // The phone's Back button closes the sheet first: an open sheet adds one history step with the same
+  // address. Closing it another way removes that step again, unless the app has navigated meanwhile.
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (!open || typeof window === 'undefined') return;
+    const marker = `sheet-${titleId}`;
+    window.history.pushState({ ...(window.history.state as object | null), sheet: marker }, '');
+    let popped = false;
+    const onPop = () => {
+      popped = true;
+      close.current();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if (!popped && (window.history.state as { sheet?: string } | null)?.sheet === marker) window.history.back();
+    };
+  }, [open, titleId]);
+
   return (
     <dialog
       ref={dialog}
