@@ -125,8 +125,14 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
   // "Today after adding" on today; "Wed, 16 Dec after adding" on a past date.
   const before = day.status === 'ready' ? dayNutrition(day.value, session.date).nutrition : null;
   const after: Nutrition | null = nutrition ? (before ? sumNutrition([before, nutrition]) : nutrition) : null;
-  const previewKeys = priorities.slice(0, 3);
-  const summaryParts = nutrition ? priorities.slice(0, 2).map((k) => nutrientPart(k, nutrition[k])) : [];
+  // Up to three priorities, leaving out those this food adds nothing to (as in the Figma frame, where
+  // salmon's 0 g carbs is not previewed). Unknown values stay, since they change what can be known.
+  const adds = priorities.filter((k) => !nutrition || nutrition[k].status !== 'complete' || Math.round(nutrition[k].value ?? 0) !== 0);
+  const previewKeys = (adds.length ? adds : priorities).slice(0, 3);
+  // "Adds 290 kcal · 32 g protein": calories first when they are among the top two (Figma).
+  const top = priorities.slice(0, 2);
+  const summaryKeys = top.includes('energy') ? ['energy' as const, ...top.filter((k) => k !== 'energy')] : top;
+  const summaryParts = nutrition ? summaryKeys.map((k) => nutrientPart(k, nutrition[k])) : [];
 
   return (
     <TaskScreen

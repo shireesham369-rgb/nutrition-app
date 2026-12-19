@@ -75,7 +75,7 @@ Rationale: the fills stay decorative. Each meaning has a boundary, marker or tex
 | Saved Meal Card values | calories and protein (sample) | calories when shown, plus up to two of the person's priority nutrients | PR 5 review |
 | Status bar, home indicator | drawn in frames | not reproduced | device chrome |
 | Progress trend chart, legend | solid bars, Logged / No entries legend | solid bars for complete days, dashed outlined bars for "at least" days, a "?" mark for unknown days and a dashed stub for days with no entries; the legend adds "At least" and "Unknown" when the chart shows them | spec: unknown is never 0, incomplete stays distinct (approved M5 plan, 19 Dec) |
-| My Menu list label | "N meals · Recently used" | "N meals · Recently updated" | the list is ordered by last edit; usage order is M6 ("Recent in [Meal]") |
+| My Menu list label | "N meals · Recently used" | "N meals · Last edited" | the list is ordered by last edit (a meal's use is not traceable from its logged foods yet); short enough to keep Create meal on the same row at 393 px |
 | Food Details summary | "Today after adding" | "Today after adding", or "Wed, 16 Dec after adding" when logging to a past date | approved M5 refinement: the preview uses the selected date |
 | Focus card copy | sample sentence | factual sentences from the approved Focus rules (targets, limits and ranges handled apart; no percentage or meal comparison when data is incomplete) | approved M5 refinement, 19 Dec |
 

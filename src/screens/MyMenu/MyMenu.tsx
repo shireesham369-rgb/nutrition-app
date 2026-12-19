@@ -78,7 +78,7 @@ export function MyMenu() {
       )}
       <div className={styles.listHeader}>
         <h2 className={styles.listLabel}>
-          {list.length} {list.length === 1 ? one : many} · Recently updated
+          {list.length} {list.length === 1 ? one : many} · Last edited
         </h2>
         <Button styleVariant="tonal" icon="plus" label={createLabel} onClick={() => navigate(createPath)} />
       </div>

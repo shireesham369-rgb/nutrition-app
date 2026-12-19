@@ -102,17 +102,19 @@ export async function loadSampleData(db: NutritionDb, catalog: Catalog, now: () 
 
   const menu = new Map((await db.menuItems.toArray()).map((m) => [m.id, m]));
   const withMenu: Catalog = { ...catalog, menu };
+  // Each food is its own add, a second apart, so the diary lists them in the order shown here.
+  const start = now().getTime() - 10 * 60 * 1000;
   let count = 0;
   for (let offset = 6; offset >= 0; offset--) {
     const date = addDays(today, -offset);
     for (const plan of dayPlan(offset, customId)) {
-      const items = plan.items.map(({ key, amount }) => {
+      for (const { key, amount } of plan.items) {
         const resolved = resolveFoodKey(key, withMenu);
         if (!resolved.ok) throw new Error(`Sample food missing: ${key}`);
-        return entryItem(resolved, resolveAmount(resolved.item, amount));
-      });
-      await addEntries(db, ctx(), { actionId: crypto.randomUUID(), createdAt: now().toISOString(), date, meal: plan.meal, items });
-      count += items.length;
+        const item = entryItem(resolved, resolveAmount(resolved.item, amount));
+        await addEntries(db, ctx(), { actionId: crypto.randomUUID(), createdAt: new Date(start + count * 1000).toISOString(), date, meal: plan.meal, items: [item] });
+        count += 1;
+      }
     }
   }
 

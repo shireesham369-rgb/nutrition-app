@@ -7,10 +7,11 @@
   scroll-margin-top: var(--brand-spacing-spacing-scale-16);
 }
 
+/* Frame: one row of chips that scrolls sideways, as the My Menu tag filters do. */
 .chips {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--brand-spacing-spacing-scale-8);
+  overflow-x: auto;
 }
 
 .groupLabel {
