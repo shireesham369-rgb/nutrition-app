@@ -322,7 +322,8 @@ function StorageNote() {
     };
   }, [asked]);
   if (!status) return null;
-  const safari = usesSafariStorageRules(currentPlatform());
+  const platform = currentPlatform();
+  const safari = usesSafariStorageRules(platform);
   const usage =
     status.usageBytes !== null && status.quotaBytes !== null
       ? `This app uses ${megabytes(status.usageBytes)} of about ${megabytes(status.quotaBytes)} the browser allows this site.`
@@ -336,7 +337,9 @@ function StorageNote() {
       ) : (
         <>
           <DataNote tone="warning">
-            {safari
+            {safari && platform.standalone
+              ? "Safari may remove this data when the device is low on space. Being on the Home Screen makes this less likely, but nothing guarantees it. Keep a backup."
+              : safari
               ? "Safari may remove this data when the device is low on space, or if the site isn't used for a while. Adding the app to your Home Screen makes this less likely, but nothing guarantees it. Keep a backup."
               : 'The browser may clear this data if the device runs low on space or the site is not used for a long time. Keep a backup.'}
           </DataNote>
