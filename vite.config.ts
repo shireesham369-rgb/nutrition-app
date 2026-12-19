@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -13,8 +14,12 @@ const base = process.env.BASE_PATH ?? '/nutrition-app/';
 const input: Record<string, string> = { index: fileURLToPath(new URL('./index.html', import.meta.url)) };
 if (process.env.SHOWCASE === '1') input.showcase = fileURLToPath(new URL('./showcase/index.html', import.meta.url));
 
+// The app version written into backups.
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [react()],
   build: { rollupOptions: { input } },
   test: {

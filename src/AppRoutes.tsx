@@ -7,6 +7,8 @@ import { CustomFoodForm } from './screens/MyMenu/CustomFoodForm.tsx';
 import { MealEditor } from './screens/MyMenu/MealEditor.tsx';
 import { Archived, MyMenu } from './screens/MyMenu/MyMenu.tsx';
 import { RecipeBuilder } from './screens/MyMenu/RecipeBuilder.tsx';
+import { Progress } from './screens/Progress/Progress.tsx';
+import { Profile } from './screens/Profile/Profile.tsx';
 import { Home } from './screens/Home/Home.tsx';
 import { Log } from './screens/Log/Log.tsx';
 import { Onboarding } from './screens/Onboarding/Onboarding.tsx';
@@ -35,6 +37,8 @@ export function AppRoutes() {
       <Route path="/menu/recipes/:id" element={<RecipeBuilder />} />
       <Route path="/menu/custom/new" element={<CustomFoodForm />} />
       <Route path="/menu/custom/:id" element={<CustomFoodForm />} />
+      <Route path="/progress" element={<Progress />} />
+      <Route path="/profile" element={<Profile />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

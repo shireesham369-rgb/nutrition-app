@@ -38,3 +38,11 @@
   padding: 0;
   border: 0;
 }
+
+.errors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+  padding-left: var(--brand-spacing-spacing-scale-16);
+  list-style: disc;
+}
