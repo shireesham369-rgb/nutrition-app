@@ -17,6 +17,8 @@ const phoneTests = ['offline.spec.ts', 'flows.spec.ts'];
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
+  // Visual baselines: GitHub Actions renders text slightly differently from the Claude cloud, so each keeps its own.
+  snapshotPathTemplate: `{testDir}/{testFilePath}-snapshots/{arg}-{projectName}-{platform}${process.env.CI ? '-ci' : ''}{ext}`,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
@@ -30,7 +32,16 @@ export default defineConfig({
     { name: 'chromium', use: { browserName: 'chromium', ...baseline } },
     ...(all
       ? [
-          { name: 'firefox', use: { browserName: 'firefox' as const, ...baseline } },
+          {
+            name: 'firefox',
+            // Firefox asks the person before granting persistent storage; headless, that prompt never
+            // answers. These test-only preferences answer it with Allow (storage.spec.ts).
+            use: {
+              browserName: 'firefox' as const,
+              ...baseline,
+              launchOptions: { firefoxUserPrefs: { 'dom.storageManager.prompt.testing': true, 'dom.storageManager.prompt.testing.allow': true } },
+            },
+          },
           { name: 'webkit', use: { browserName: 'webkit' as const, ...baseline } },
           { name: 'pixel-7', testMatch: phoneTests, use: { ...devices['Pixel 7'] } },
           { name: 'iphone-15', testMatch: phoneTests, use: { ...devices['iPhone 15'] } },

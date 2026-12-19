@@ -3,6 +3,7 @@
 // /nutrition-app/pr-preview/pr-1/, and the production 404.html (status 404)
 // for every missing path, just as Pages serves the site-root 404.html.
 // Tests only: a simulated deploy at /nutrition-app/pr-preview/pr-2/ (see below).
+// Tests only: connections from a browser context with the __test_offline cookie are dropped (see below).
 // Tests only: the storage test harness (dist-harness/, never deployed) at
 // /nutrition-app/__storage-harness__/, on the same origin as the app.
 import { createServer } from 'node:http';
@@ -50,6 +51,12 @@ async function fileFor(pathname) {
 }
 
 createServer(async (req, res) => {
+  // Tests only: a browser context holding this cookie is offline as far as this server is concerned:
+  // its connections are dropped, as when the network is down (see goOffline in tests/e2e/offline.spec.ts).
+  if (/(?:^|;\s*)__test_offline=1(?:;|$)/.test(req.headers.cookie ?? '')) {
+    req.socket.destroy();
+    return;
+  }
   const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
   if (pathname === '/__test__/blank') {
     res.writeHead(200, { 'Content-Type': types['.html'] }).end('<!doctype html><title>blank</title>');

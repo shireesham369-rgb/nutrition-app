@@ -3,6 +3,10 @@
 // Chromium only, at the 393 CSS px baseline with deviceScaleFactor 2, on a fixed date with the preview's
 // sample week, so the pictures do not change from day to day. After an approved visual change, update
 // the baselines with: npx playwright test tests/e2e/visual.spec.ts --update-snapshots
+// Text rendering differs slightly between machines, so GitHub Actions compares against its own baselines
+// (*-chromium-linux-ci.png) and the Claude cloud against *-chromium-linux.png. When CI finds no baseline
+// it writes one, fails, and prints the new pictures in its log, to be reviewed and committed.
+// Each picture is a soft check, so one run reports (and writes) every picture that differs.
 import { expect, test, type Page } from '@playwright/test';
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Baselines are Chromium renders');
@@ -39,7 +43,7 @@ async function matches(page: Page, name: string, fullPage = true, mask: ReturnTy
     await page.setViewportSize({ width: 393, height: Math.max(852, height) });
     await page.waitForTimeout(150);
   }
-  await expect(page).toHaveScreenshot(`${name}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01, threshold: 0.2, mask });
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01, threshold: 0.2, mask });
   await page.setViewportSize({ width: 393, height: 852 });
 }
 

@@ -30,6 +30,17 @@ async function addFromSearch(page: Page, base: string, query: string, name: RegE
   await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
 }
 
+/**
+ * Takes the browser context offline. Chromium and Firefox use Playwright's network emulation. In WebKit
+ * that emulation also fails the pages the service worker answers from its cache (page.goto reports
+ * "WebKit encountered an internal error"), so there the test server drops the context's connections
+ * instead, as a dead network would. navigator.onLine stays true in that case.
+ */
+async function goOffline(context: BrowserContext, browserName: string) {
+  if (browserName === 'webkit') await context.addCookies([{ name: '__test_offline', value: '1', url: ORIGIN }]);
+  else await context.setOffline(true);
+}
+
 /** Turns the network off and on again, which fires the page's online event. */
 async function reconnect(context: BrowserContext) {
   await context.setOffline(true);
@@ -37,7 +48,7 @@ async function reconnect(context: BrowserContext) {
 }
 
 test.describe('offline use', () => {
-  test('after one online visit everything works with the network off, including search never opened online', async ({ page, context }) => {
+  test('after one online visit everything works with the network off, including search never opened online', async ({ page, context, browserName }) => {
     const requests: string[] = [];
     context.on('request', (r) => requests.push(r.url()));
 
@@ -46,7 +57,7 @@ test.describe('offline use', () => {
     // The one-time notice (decision D2).
     await expect(page.getByRole('status').getByText(READY_NOTICE)).toBeVisible();
 
-    await context.setOffline(true);
+    await goOffline(context, browserName);
     // A deep link and a reload, offline.
     await page.goto(`${BASE}progress`);
     await expect(page.getByRole('heading', { level: 1, name: 'Progress' })).toBeVisible();
@@ -100,7 +111,7 @@ test.describe('offline use', () => {
     expect(requests.filter((u) => !u.startsWith(ORIGIN) && !u.startsWith('blob:') && !u.startsWith('data:'))).toEqual([]);
   });
 
-  test('repeat a previous meal offline', async ({ page, context }) => {
+  test('repeat a previous meal offline', async ({ page, context, browserName }) => {
     await skipOnboarding(page);
     await waitReady(page);
     // Yesterday's dinner, logged online through Food details.
@@ -111,7 +122,7 @@ test.describe('offline use', () => {
     await page.getByRole('button', { name: /^Add to / }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
 
-    await context.setOffline(true);
+    await goOffline(context, browserName);
     await page.goto(`${BASE}log-food?meal=dinner`);
     await page.getByRole('button', { name: /^Repeat Dinner from/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Repeat', exact: true }).click();

@@ -29,6 +29,19 @@ jobs:
         env:
           CI: true
           PW_ENGINES: all
+      # Visual baselines CI did not have yet (see tests/e2e/visual.spec.ts): print them, so they can be
+      # reviewed and committed, and keep them with the results below.
+      - name: Print new visual baselines
+        if: failure()
+        run: |
+          new=$(git ls-files --others --exclude-standard tests/e2e/visual.spec.ts-snapshots)
+          if [ -n "$new" ]; then
+            echo "$new"
+            echo "NEW-BASELINES-BEGIN"
+            tar -cz $new | base64 -w0
+            echo
+            echo "NEW-BASELINES-END"
+          fi
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -36,4 +49,5 @@ jobs:
           path: |
             test-results/
             playwright-report/
+            tests/e2e/visual.spec.ts-snapshots/
           retention-days: 14

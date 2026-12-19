@@ -40,7 +40,6 @@ test.describe('logging session', () => {
     await logFood(page, RICE, 'dinner', localDate(-1));
     await page.goto(`${BASE}log`);
     await mealCard(page, 'Dinner').scrollIntoViewIfNeeded();
-    const before = await page.evaluate(() => window.scrollY);
     await page.getByRole('button', { name: 'Add food to Dinner' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Done' })).toHaveCount(0);
@@ -60,8 +59,11 @@ test.describe('logging session', () => {
     await page.getByRole('button', { name: 'Done' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Log' })).toBeVisible();
     await expect(mealCard(page, 'Dinner').getByRole('button')).toHaveCount(4); // header +, two foods, Save as meal
-    await expect(page.getByRole('button', { name: 'Add food to Dinner' })).toBeFocused();
-    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(80);
+    // Back at the Dinner meal: its add button has focus and is on screen. (Log brings the last
+    // destination meal into view, so on a short phone screen the page can sit lower than before.)
+    const add = page.getByRole('button', { name: 'Add food to Dinner' });
+    await expect(add).toBeFocused();
+    await expect(add).toBeInViewport();
   });
 
   test('Log reopens at the last destination when food went to another day (decision 4), and is unchanged when nothing was added', async ({ page }) => {
