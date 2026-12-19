@@ -6,12 +6,14 @@ import { AppDataProvider, useOpenDatabase } from './app/AppData.tsx';
 import { databaseNameFor } from './app/dbName.ts';
 import { FoodDataProvider, loadFoodData } from './app/FoodData.tsx';
 import { MessageScreen } from './app/Layout.tsx';
+import { browserOfflineDeps, OfflineProvider } from './app/OfflineStatus.tsx';
 import { ToastProvider } from './app/Toasts.tsx';
 import { AppRoutes } from './AppRoutes.tsx';
 import shared from './screens/screens.module.css';
 
 const now = () => new Date();
 const BASE = import.meta.env.BASE_URL;
+const offlineDeps = browserOfflineDeps(BASE);
 
 function Reload({ label = 'Reload' }: { label?: string }) {
   return <Button styleVariant="primary" label={label} onClick={() => window.location.reload()} />;
@@ -47,9 +49,11 @@ export function App() {
   return (
     <AppDataProvider db={state.db} now={now} fallback={null}>
       <ToastProvider>
-        <FoodDataProvider load={load}>
-          <AppRoutes />
-        </FoodDataProvider>
+        <OfflineProvider deps={offlineDeps}>
+          <FoodDataProvider load={load}>
+            <AppRoutes />
+          </FoodDataProvider>
+        </OfflineProvider>
       </ToastProvider>
     </AppDataProvider>
   );

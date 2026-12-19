@@ -12,7 +12,7 @@
     "build": "vite build",
     "build:pr-sim": "SHOWCASE=1 BASE_PATH=/nutrition-app/pr-preview/pr-1/ vite build --outDir dist-pr-sim",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
     "test": "vitest run",
     "build:harness": "vite build --config tests/e2e/harness/vite.config.ts",
     "test:e2e": "npm run build && npm run build:pr-sim && npm run build:harness && playwright test",
@@ -20,15 +20,15 @@
     "data:download": "node data/scripts/download.ts",
     "data:build": "node data/scripts/build-foods.ts",
     "data:verify": "node data/scripts/verify.ts",
-    "tokens": "node scripts/generate-tokens.ts"
+    "tokens": "node scripts/generate-tokens.ts",
+    "icons": "node scripts/generate-icons.ts"
   },
   "dependencies": {
     "dexie": "4.4.7",
     "minisearch": "7.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router": "8.5.5",
-    "workbox-window": "7.4.1"
+    "react-router": "8.5.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -47,6 +47,9 @@
     "vite": "8.4.4",
     "vite-plugin-pwa": "2.0.0",
     "vitest": "5.1.2",
+    "workbox-core": "7.4.1",
+    "workbox-precaching": "7.4.1",
+    "workbox-routing": "7.4.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   }
 }

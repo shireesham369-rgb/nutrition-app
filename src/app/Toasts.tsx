@@ -17,6 +17,11 @@ interface Toasts {
    * saved when its write failed.
    */
   showError: (error: unknown, fallback?: string, action?: ToastMessage['action']) => void;
+  /**
+   * A plain notice that waits its turn: it appears only when no toast is showing, so it never replaces an
+   * Undo, a Try again or an error (Milestone 7, decision D2). `onShown` runs once it is on screen.
+   */
+  showNotice: (message: string, onShown?: () => void) => void;
 }
 
 const Context = createContext<Toasts | null>(null);
@@ -163,7 +168,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     saveUndo(null);
     setToasts((t) => t.filter((x) => !x.action));
   }, [epoch]);
-  const value = useMemo(() => ({ show, dismiss, showError, showUndo }), [show, dismiss, showError, showUndo]);
+  const [notice, setNotice] = useState<{ message: string; onShown?: () => void } | null>(null);
+  const showNotice = useCallback((message: string, onShown?: () => void) => setNotice({ message, onShown }), []);
+  useEffect(() => {
+    if (!notice || toasts.length > 0) return;
+    setNotice(null);
+    setToasts([{ id: `toast-${++counter}`, message: notice.message }]);
+    notice.onShown?.();
+  }, [notice, toasts.length]);
+  const value = useMemo(() => ({ show, dismiss, showError, showUndo, showNotice }), [show, dismiss, showError, showUndo, showNotice]);
   return (
     <Context.Provider value={value}>
       {children}
