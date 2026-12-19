@@ -183,8 +183,8 @@
       "gzipBytes": 411451
     },
     "public/data/search-notes.json": {
-      "bytes": 409,
-      "gzipBytes": 241
+      "bytes": 399,
+      "gzipBytes": 234
     }
   },
   "flags": {

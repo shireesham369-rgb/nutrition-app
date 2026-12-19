@@ -14,18 +14,28 @@ describe('ToastRegion', () => {
     expect(screen.getByRole('alert').textContent).toContain('Could not save');
   });
 
-  it('stays 10 seconds, pauses while hovered or focused, and errors never auto-dismiss', () => {
+  it('a plain confirmation stays 10 seconds and pauses while hovered or focused', () => {
     vi.useFakeTimers();
     const onDismiss = vi.fn();
-    render(<ToastRegion toasts={[{ id: 'a', message: 'Added Apple', action: { label: 'Undo', onClick: () => {} } }, { id: 'e', message: 'Failed', tone: 'error' }]} onDismiss={onDismiss} />);
+    render(<ToastRegion toasts={[{ id: 'a', message: 'Targets saved' }]} onDismiss={onDismiss} />);
     expect(TOAST_DURATION_MS).toBe(10_000);
     act(() => vi.advanceTimersByTime(9_000));
     expect(onDismiss).not.toHaveBeenCalled();
-    fireEvent.focus(screen.getByRole('button', { name: 'Undo' }));
+    fireEvent.mouseEnter(screen.getByText('Targets saved').parentElement!);
     act(() => vi.advanceTimersByTime(60_000));
     expect(onDismiss).not.toHaveBeenCalled();
-    fireEvent.blur(screen.getByRole('button', { name: 'Undo' }));
+    fireEvent.mouseLeave(screen.getByText('Targets saved').parentElement!);
     act(() => vi.advanceTimersByTime(1_100));
+    expect(onDismiss).toHaveBeenCalledExactlyOnceWith('a');
+  });
+
+  it('an Undo toast and an error stay until dismissed (M5 review)', () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+    render(<ToastRegion toasts={[{ id: 'a', message: 'Added Apple', action: { label: 'Undo', onClick: () => {} } }, { id: 'e', message: 'Failed', tone: 'error' }]} onDismiss={onDismiss} />);
+    act(() => vi.advanceTimersByTime(10 * 60_000));
+    expect(onDismiss).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' })[1]);
     expect(onDismiss).toHaveBeenCalledExactlyOnceWith('a');
   });
 

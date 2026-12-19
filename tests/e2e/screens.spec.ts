@@ -94,6 +94,32 @@ test.describe('logging', () => {
     await expect(page.getByText(/Rice, brown/)).toHaveCount(0);
   });
 
+  // Regression (M5 review): after picking a past date in Food details, Add saved the entry but left
+  // Food details open on today's date with Add disabled.
+  test('Food details: pick a past date, Add, and return to search on that date', async ({ page }) => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    test.skip(new Date().getDate() === 1, 'yesterday is in the previous month view');
+    await skipOnboarding(page);
+    await page.goto(`${BASE}log-food?meal=lunch`);
+    await page.getByRole('searchbox').fill('brown rice cooked');
+    await page.getByRole('button', { name: /Rice, brown, long-grain, cooked/ }).first().click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Add to Lunch' })).toBeVisible();
+    await page.getByRole('button', { name: /^Date/ }).click();
+    const spoken = `${yesterday.toLocaleDateString('en-GB', { weekday: 'long' })} ${yesterday.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`;
+    await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${spoken}`) }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByText(/after adding/)).toHaveCount(0); // no priorities: no preview card
+    await expect(page.getByRole('button', { name: /^Date/ })).not.toHaveText(/Today/);
+    await page.getByRole('button', { name: 'Add to Lunch' }).click();
+    await expect(page.getByRole('status').getByText(/^Added Rice, brown/)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Date/ })).not.toHaveText(/Today/);
+    // Back from search returns to where search was opened, not to Food details.
+    await page.goto(`${BASE}log?date=${localDate(-1)}`);
+    await expect(page.getByText(/Rice, brown/)).toBeVisible();
+  });
+
   test('a future date in a link falls back to today', async ({ page }) => {
     await onboardWithProtein(page);
     await page.goto(`${BASE}log-food/food/${encodeURIComponent(RICE)}?meal=lunch&date=${localDate(3)}`);

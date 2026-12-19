@@ -115,11 +115,13 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
         message: `Added ${item.name} · ${amountText(amount)}`,
         action: { label: 'Undo', onClick: () => void undo(db, writeContext(), result.undo).catch((e) => toasts.showError(e)) },
       });
+      returnToSearch(session.meal, session.date === today ? null : session.date);
       back();
     } catch (e) {
       toasts.showError(e);
-      setBusy(false);
     }
+    // The screen normally closes; if it stays (Back had nowhere to go), Add works again.
+    setBusy(false);
   };
 
   // "Today after adding" on today; "Wed, 16 Dec after adding" on a past date.
@@ -246,5 +248,27 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
       {picker === 'date' && <DatePickerSheet open value={session.date} onChoose={session.setDate} onClose={() => setPicker(null)} />}
       <UnitPickerSheet open={picker === 'unit'} options={options} value={unit} onChoose={pickUnit} onClose={() => setPicker(null)} />
     </TaskScreen>
+  );
+}
+
+/**
+ * Search keeps the meal and date chosen here (M5 review): when Back lands on Food search, its address
+ * takes this screen's meal and date, so the next add goes to the same place.
+ */
+function returnToSearch(meal: string, date: string | null) {
+  if (!(window.history.state as { idx?: number } | null)?.idx) return;
+  window.addEventListener(
+    'popstate',
+    () => {
+      const url = new URL(window.location.href);
+      if (!url.pathname.endsWith('/log-food')) return;
+      url.searchParams.set('meal', meal);
+      if (date) url.searchParams.set('date', date);
+      else url.searchParams.delete('date');
+      if (url.href === window.location.href) return;
+      window.history.replaceState(window.history.state, '', url);
+      window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+    },
+    { once: true },
   );
 }

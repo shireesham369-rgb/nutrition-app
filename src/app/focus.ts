@@ -79,6 +79,8 @@ function supportLine(key: NutrientKey, total: NutrientAmount, t: Exclude<Target,
       if (r.outcome === 'below') {
         // Rounded down, so the share is never overstated.
         const pct = Math.floor(((total.value ?? 0) / t.min) * 100);
+        // A share of estimated amounts is approximate, and says so (M5 review).
+        if (total.estimated) return `You've reached about ${pct}% of your daily ${noun(key)} target, based on estimated amounts.`;
         return `You've reached ${pct}% of your daily ${noun(key)} target.`;
       }
       return `Your ${words} target can't be confirmed ${unknownFor}.`;

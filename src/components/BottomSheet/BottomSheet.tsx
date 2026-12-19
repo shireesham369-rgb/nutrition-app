@@ -47,13 +47,16 @@ export function BottomSheet({ open, onClose, title, closeKind = 'close', childre
   }, []);
 
   // The phone's Back button closes the sheet first: an open sheet adds one history step with the same
-  // address. Closing it another way removes that step again, unless the app has navigated meanwhile.
+  // address. Closing it another way removes that step again. If a choice in the sheet replaced the
+  // address meanwhile (a new date or meal), the step is removed and the new address is kept. If the app
+  // moved to another screen, the step is left alone.
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
     if (!open || typeof window === 'undefined') return;
     const marker = `sheet-${titleId}`;
-    window.history.pushState({ ...(window.history.state as object | null), sheet: marker }, '');
+    const base = (window.history.state as { idx?: number } | null) ?? null;
+    window.history.pushState({ ...base, sheet: marker }, '');
     let popped = false;
     const onPop = () => {
       popped = true;
@@ -62,7 +65,23 @@ export function BottomSheet({ open, onClose, title, closeKind = 'close', childre
     window.addEventListener('popstate', onPop);
     return () => {
       window.removeEventListener('popstate', onPop);
-      if (!popped && (window.history.state as { sheet?: string } | null)?.sheet === marker) window.history.back();
+      if (popped) return;
+      const now = window.history.state as { idx?: number; sheet?: string } | null;
+      if (now?.sheet === marker) {
+        window.history.back();
+      } else if (now && now.idx === base?.idx) {
+        // Replaced in place: step back, then put the new address on the entry underneath.
+        const url = window.location.href;
+        window.addEventListener(
+          'popstate',
+          () => {
+            window.history.replaceState(window.history.state, '', url);
+            window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+          },
+          { once: true },
+        );
+        window.history.back();
+      }
     };
   }, [open, titleId]);
 

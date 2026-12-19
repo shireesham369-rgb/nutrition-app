@@ -35,6 +35,11 @@ describe('Focus card', () => {
     expect(JSON.stringify(none)).not.toMatch(/kcal|calorie/i);
   });
 
+  it('a percentage of estimated amounts is approximate', () => {
+    const f = focusContent({ ...base, day: day({ protein: known(80, true) }), meals: [], targets: { protein: { type: 'minimum', min: 140 } } });
+    expect(f.support).toBe("You've reached about 57% of your daily protein target, based on estimated amounts.");
+  });
+
   it('names the biggest meal only when every value is known and one meal leads', () => {
     const meals = [
       { slot: 'breakfast' as const, name: 'Breakfast', nutrition: day({ protein: known(25) }) },
