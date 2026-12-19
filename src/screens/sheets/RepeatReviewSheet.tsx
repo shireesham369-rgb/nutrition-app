@@ -36,24 +36,22 @@ export function RepeatReviewSheet(props: RepeatReviewProps) {
   const food = useFoodData();
   // Archived items still hold their data, so they repeat normally.
   const menu = useLiveQuery(() => Promise.all([listMenuItems(db, 'recipe'), listMenuItems(db, 'custom-food'), listMenuItems(db, 'recipe', 'archived'), listMenuItems(db, 'custom-food', 'archived')]).then((x) => x.flat()), [db]);
-  const { settings } = useAppData();
-  const title = repeatTitle(mealName(settings, props.meal), props.source.date, useAppData().today);
-  if (food.status !== 'ready' || menu.status !== 'ready') {
-    return (
-      <BottomSheet open onClose={props.onClose} title={title}>
-        <p className={shared.loading} role="status">
-          {food.status === 'failed' ? 'The food database could not be loaded, so this meal cannot be repeated yet. Your log is safe.' : 'Loading…'}
-        </p>
-      </BottomSheet>
-    );
-  }
-  return <Review {...props} title={title} lines={repeatLines(props.source, catalogOf(food.data, menu.value))} />;
+  // Worked out once, when the food data is ready; the person's edits then apply to these lines.
+  const lines = useMemo(
+    () => (food.status === 'ready' && menu.status === 'ready' ? repeatLines(props.source, catalogOf(food.data, menu.value)) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [food.status, menu.status === 'ready'],
+  );
+  // One sheet from loading to ready: a second sheet would take the first one's history step.
+  return <Review {...props} lines={lines} failed={food.status === 'failed'} />;
 }
 
-function Review({ meal, date, source, sessionId, onClose, title, lines: initial }: RepeatReviewProps & { title: string; lines: RepeatLine[] }) {
+function Review({ meal, date, source, sessionId, onClose, lines: initial, failed }: RepeatReviewProps & { lines: RepeatLine[] | null; failed: boolean }) {
   const { db, settings, today } = useAppData();
   const { log, isPending } = useLogAction();
-  const [lines, setLines] = useState(initial);
+  const [edited, setLines] = useState<RepeatLine[] | null>(null);
+  const lines = edited ?? initial ?? [];
+  const title = repeatTitle(mealName(settings, meal), source.date, today);
   const [removed, setRemoved] = useState<string[]>([]);
   const [choosing, setChoosing] = useState<number | null>(null);
   const label = mealName(settings, meal);
@@ -62,6 +60,7 @@ function Review({ meal, date, source, sessionId, onClose, title, lines: initial 
   const items = lines.map(repeatItem);
   const ready = items.filter((x) => x !== null);
   const waiting = lines.filter((l) => l.kind === 'needs-portion');
+  const loading = initial === null;
   const already = lines.length > 0 && lines.every((l) => logged.has(l.entry.foodKey));
   const key = `repeat:${meal}:${date}`;
 
@@ -91,7 +90,7 @@ function Review({ meal, date, source, sessionId, onClose, title, lines: initial 
     already ? `Already logged in ${label}.` : null,
     waiting.length ? `Not included until a portion is chosen: ${waiting.map(lineName).join(', ')}.` : null,
     removed.length ? `Removed from this repeat: ${removed.join(', ')}.` : null,
-    ready.length === 0 ? 'Nothing to repeat: every food was removed or needs a portion.' : null,
+    !loading && ready.length === 0 ? 'Nothing to repeat: every food was removed or needs a portion.' : null,
   ]
     .filter(Boolean)
     .join(' ');
@@ -103,11 +102,16 @@ function Review({ meal, date, source, sessionId, onClose, title, lines: initial 
       title={title}
       footer={
         <ActionBar
-          summary={summary || `Adds ${ready.length} ${ready.length === 1 ? 'food' : 'foods'} to ${label}, ${pillDate(date, today)}. The earlier meal stays as it is.`}
+          summary={loading ? undefined : summary || `Adds ${ready.length} ${ready.length === 1 ? 'food' : 'foods'} to ${label}, ${pillDate(date, today)}. The earlier meal stays as it is.`}
           action={{ label: already ? 'Add again' : 'Repeat', onClick: () => void repeat(), busy: isPending(key), disabled: ready.length === 0 }}
         />
       }
     >
+      {loading && (
+        <p className={shared.loading} role="status">
+          {failed ? 'The food database could not be loaded, so this meal cannot be repeated yet. Your log is safe.' : 'Loading…'}
+        </p>
+      )}
       <ul className={shared.list} aria-label="Foods to repeat">
         {lines.map((l, i) => {
           const name = lineName(l);

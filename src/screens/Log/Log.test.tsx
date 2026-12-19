@@ -20,7 +20,8 @@ describe('Repeat on the Log diary', () => {
     expect(screen.queryByRole('button', { name: /Repeat Breakfast/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Repeat Dinner/ })).toBeNull();
     fireEvent.click(repeat);
-    fireEvent.click(await screen.findByRole('button', { name: 'Repeat' }));
+    await screen.findByText(/Adds 1 food to Lunch/);
+    fireEvent.click(screen.getByRole('button', { name: 'Repeat' }));
     await waitFor(async () => expect(await entriesForMeal(db, TODAY, 'lunch')).toHaveLength(1));
     expect(await screen.findByText(/Repeated Lunch · 1 food/)).toBeTruthy();
     const [copy] = await entriesForMeal(db, TODAY, 'lunch');

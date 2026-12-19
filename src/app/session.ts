@@ -34,6 +34,8 @@ export interface LoggingSession {
   /** Search text and tab, restored when the person comes back from Food details (scroll comes back with Back). */
   text: string;
   tab: 'recent' | 'menu';
+  /** When it started (ms), so the latest of several sessions opened from one screen wins. */
+  startedAt: number;
   /** Each successful action once, oldest first. */
   actions: SessionAction[];
 }
@@ -144,24 +146,27 @@ export function startSession(params: { epoch: string; pinnedDate: string; fallba
     pinnedDate: params.pinnedDate,
     text: '',
     tab: 'recent',
+    startedAt: Date.now(),
     actions: [],
   };
   write(s);
   return s;
 }
 
-/** The session whose origin is this history entry, if any: the person has come back to it. */
+/**
+ * The latest session whose origin is this history entry, if any: the person has come back from it.
+ * (Opening search twice from the same screen gives two sessions with the same origin.)
+ */
 export function sessionForOrigin(key: string): LoggingSession | null {
-  for (const s of memory.values()) if (s.origin.key === key) return s;
   const st = storage();
-  if (!st) return null;
-  let found: LoggingSession | null = null;
-  for (let i = 0; i < st.length; i++) {
-    const k = st.key(i);
-    if (!k?.startsWith(PREFIX)) continue;
-    const s = readSession(k.slice(PREFIX.length));
-    if (s && s.origin.key === key && (!found || s.actions.length >= found.actions.length)) found = s;
+  if (st) {
+    for (let i = 0; i < st.length; i++) {
+      const k = st.key(i);
+      if (k?.startsWith(PREFIX)) readSession(k.slice(PREFIX.length));
+    }
   }
+  let found: LoggingSession | null = null;
+  for (const s of memory.values()) if (s.origin.key === key && (!found || s.startedAt >= found.startedAt)) found = s;
   return found;
 }
 
