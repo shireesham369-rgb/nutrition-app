@@ -2,6 +2,7 @@
 // production at /nutrition-app/, a simulated pull request preview at
 // /nutrition-app/pr-preview/pr-1/, and the production 404.html (status 404)
 // for every missing path, just as Pages serves the site-root 404.html.
+// Tests only: a simulated deploy at /nutrition-app/pr-preview/pr-2/ (see below).
 // Tests only: the storage test harness (dist-harness/, never deployed) at
 // /nutrition-app/__storage-harness__/, on the same origin as the app.
 import { createServer } from 'node:http';
@@ -13,8 +14,13 @@ const root = resolve(import.meta.dirname, '..');
 const mounts = [
   ['/nutrition-app/__storage-harness__/', join(root, 'dist-harness')],
   ['/nutrition-app/pr-preview/pr-1/', join(root, 'dist-pr-sim')],
+  ['/nutrition-app/pr-preview/pr-2/', join(root, 'dist-update-a')],
   ['/nutrition-app/', join(root, 'dist')],
 ];
+// Tests only: a simulated deploy for the update tests. /nutrition-app/pr-preview/pr-2/ serves build A
+// (dist-update-a) or build B (dist-update-b, which differs only by BUILD_VARIANT=b), switched with
+// GET /__test__/deploy?build=a|b. It has its own path so other tests running at the same time are unaffected.
+const updateMount = mounts[2];
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -44,7 +50,16 @@ async function fileFor(pathname) {
 }
 
 createServer(async (req, res) => {
-  const { pathname } = new URL(req.url ?? '/', 'http://localhost');
+  const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
+  if (pathname === '/__test__/blank') {
+    res.writeHead(200, { 'Content-Type': types['.html'] }).end('<!doctype html><title>blank</title>');
+    return;
+  }
+  if (pathname === '/__test__/deploy') {
+    updateMount[1] = join(root, searchParams.get('build') === 'b' ? 'dist-update-b' : 'dist-update-a');
+    res.writeHead(204).end();
+    return;
+  }
   // Like Pages, a folder address without its trailing slash redirects to it.
   if (!pathname.endsWith('/') && (await fileFor(`${pathname}/`))) {
     res.writeHead(301, { Location: `${pathname}/` }).end();

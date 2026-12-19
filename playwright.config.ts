@@ -14,6 +14,9 @@ export default defineConfig({
     viewport: { width: 393, height: 852 },
     deviceScaleFactor: 2,
     trace: 'off',
+    // Service workers are blocked by default so request interception in the screen and flow tests sees
+    // every request. The offline tests (offline.spec.ts) allow them.
+    serviceWorkers: 'block',
   },
   webServer: {
     command: 'node scripts/serve-pages.mjs',

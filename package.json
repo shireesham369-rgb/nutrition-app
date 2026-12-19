@@ -15,13 +15,14 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
     "test": "vitest run",
     "build:harness": "vite build --config tests/e2e/harness/vite.config.ts",
-    "test:e2e": "npm run build && npm run build:pr-sim && npm run build:harness && playwright test",
+    "test:e2e": "npm run build && npm run build:pr-sim && npm run build:update-sim && npm run build:harness && playwright test",
     "check": "npm run typecheck && npm test && npm run test:e2e",
     "data:download": "node data/scripts/download.ts",
     "data:build": "node data/scripts/build-foods.ts",
     "data:verify": "node data/scripts/verify.ts",
     "tokens": "node scripts/generate-tokens.ts",
-    "icons": "node scripts/generate-icons.ts"
+    "icons": "node scripts/generate-icons.ts",
+    "build:update-sim": "BASE_PATH=/nutrition-app/pr-preview/pr-2/ vite build --outDir dist-update-a && BUILD_VARIANT=b BASE_PATH=/nutrition-app/pr-preview/pr-2/ vite build --outDir dist-update-b"
   },
   "dependencies": {
     "dexie": "4.4.7",

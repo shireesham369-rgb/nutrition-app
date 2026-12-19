@@ -2,8 +2,11 @@
 // (/nutrition-app/) and each pull request preview (/nutrition-app/pr-preview/pr-<n>/) share one
 // GitHub Pages origin, and production's scope contains every preview's folder. These rules keep them apart.
 
-/** Folders inside a scope that belong to someone else: previews, the review showcase and the test harness. */
-const FOREIGN_FOLDERS = ['pr-preview/', 'showcase/', '__storage-harness__/'];
+/**
+ * Folders inside a scope that belong to someone else: previews and the review showcase. Folders whose
+ * names start with "__" are reserved for local test tools and are never served either.
+ */
+const FOREIGN_FOLDERS = ['pr-preview/', 'showcase/', '__'];
 
 /**
  * Whether a navigation to this path should get this app's cached page: only addresses inside the scope,
