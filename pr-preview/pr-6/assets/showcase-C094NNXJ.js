@@ -1,4 +1,4 @@
-import{A as e,B as t,D as n,E as r,F as i,G as a,H as o,I as s,K as ee,L as c,M as te,N as l,O as u,P as d,R as ne,T as f,U as re,V as p,W as ie,Y as ae,_ as m,b as h,c as g,d as _,f as v,g as y,h as oe,j as b,k as x,l as S,m as se,o as C,p as w,q as ce,s as le,u as T,v as E,x as D,y as O}from"./components-Hjw1xpZb.js";var k=ae(ce(),1),ue=ee(),A=`/* Generated from src/tokens/figma-variables.json (Figma zEDSkpAGFwn7aFvlqrjY87, captured 2026-12-18).
+import{A as e,B as t,D as n,E as r,F as i,G as a,H as o,I as s,K as ee,L as c,M as te,N as l,O as u,P as d,R as ne,T as f,U as re,V as p,W as ie,Y as ae,_ as m,b as h,c as g,d as _,f as v,g as y,h as oe,j as b,k as x,l as S,m as se,o as C,p as w,q as ce,s as le,u as T,v as E,x as D,y as O}from"./components-BG1lJ4rn.js";var k=ae(ce(),1),ue=ee(),A=`/* Generated from src/tokens/figma-variables.json (Figma zEDSkpAGFwn7aFvlqrjY87, captured 2026-12-18).
    Brand collection: raw colours, type, spacing and radius scales.
    Do not edit by hand: run \`npm run tokens\`. tokens.test.ts fails if this file and the snapshot differ. */
 
