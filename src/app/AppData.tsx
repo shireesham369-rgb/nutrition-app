@@ -26,6 +26,8 @@ export interface AppData {
   writeContext: () => WriteContext;
   /** The clock, replaceable in tests. */
   now: () => Date;
+  /** The current data epoch; a restore or Delete all (in any tab) changes it. */
+  epoch?: string;
 }
 
 const Context = createContext<AppData | null>(null);
@@ -97,7 +99,7 @@ export function AppDataProvider({ db, now, children, fallback }: { db: Nutrition
     if (profile.status !== 'ready') return null;
     const { goals, settings } = profile.value;
     if (!goals || !settings) return null;
-    return { db, goals, settings, showCalories: settings.calorieVisibility, today, writeContext, now };
+    return { db, goals, settings, showCalories: settings.calorieVisibility, today, writeContext, now, epoch: profile.value.epoch };
   }, [profile, db, today, writeContext, now]);
 
   if (profile.status === 'error') throw profile.error;

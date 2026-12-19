@@ -224,6 +224,16 @@ describe('backup validation', () => {
     expect(errors({ ...f, data: { ...f.data, entries: [knownAsNull] } })).toContain('entries[0].snapshot.nutrients.energy: a null value must be unknown');
   });
 
+  it('accepts entries with or without a position (backups made before M6), and refuses a bad position', async () => {
+    const f = await file();
+    expect(f.data.entries.every((e) => typeof e.position === 'number')).toBe(true);
+    const old = f.data.entries.map(({ position: _p, ...e }) => e);
+    expect(errors({ ...f, data: { ...f.data, entries: old } })).toEqual([]);
+    const e0 = f.data.entries[0];
+    expect(errors({ ...f, data: { ...f.data, entries: [{ ...e0, position: -1 }] } }).some((m) => m.includes('position'))).toBe(true);
+    expect(errors({ ...f, data: { ...f.data, entries: [{ ...e0, position: 1.5 }] } }).some((m) => m.includes('position'))).toBe(true);
+  });
+
   it('accepts entries whose source item no longer exists', async () => {
     const f = await file();
     const orphan = f.data.entries.find((e) => e.foodKey === 'menu:gone-0001')!;

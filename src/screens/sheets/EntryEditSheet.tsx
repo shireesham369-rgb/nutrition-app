@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ActionBar, BottomSheet, Button, PortionStepper, SegmentedControl, SelectPill } from '../../components/index.ts';
 import { resolveAmount } from '../../nutrition/amount.ts';
-import { deleteEntries, undo, updateEntry, type EntryRecord, type MealSlot } from '../../storage/index.ts';
+import { deleteEntries, updateEntry, type EntryRecord, type MealSlot } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { pillDate } from '../../app/dates.ts';
 import { amountText } from '../../app/entries.ts';
@@ -67,15 +67,7 @@ function EntryEditor({ entry, onClose }: { entry: EntryRecord; onClose: () => vo
     try {
       const { undo: token } = await deleteEntries(db, writeContext(), [entry.id]);
       close();
-      toasts.show({
-        message: `Deleted ${entry.snapshot.source.name}`,
-        action: {
-          label: 'Undo',
-          onClick: () => {
-            undo(db, writeContext(), token).catch((e) => toasts.showError(e));
-          },
-        },
-      });
+      toasts.showUndo({ message: `Deleted ${entry.snapshot.source.name}`, token });
     } catch (e) {
       toasts.showError(e);
     } finally {

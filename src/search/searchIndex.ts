@@ -1,6 +1,6 @@
 // The prepared food search index, shared by the data build (which saves it) and the app (which loads it).
-// Ranking here is relevance only. Ranking by a person's logging history is added in a later milestone,
-// and only re-orders results of similar relevance.
+// Ranking is relevance first. A person's logging history (withHistory) only re-orders results of the
+// same match type and similar relevance, so it never lifts a weaker match above a better one.
 import MiniSearch, { type Options, type SearchOptions, type SearchResult } from 'minisearch';
 import type { FoodRecord, Recipe } from '../nutrition/foodRecord.ts';
 
@@ -196,6 +196,26 @@ export function searchFoods(index: MiniSearch<SearchDoc>, query: string): FoodSe
     })
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   return diversify(scored).map(({ state: _state, ...r }) => r);
+}
+
+/**
+ * History-based ordering (spec "History-based ordering" 4): among results with the same match type and
+ * a score within the similar-relevance band of the first result of that run, foods the person has logged
+ * come first. The relative order inside each part is kept. A result outside the band, or of a different
+ * match type, is never passed.
+ */
+export function withHistory<T extends { id: string; score: number; match: MatchType }>(results: readonly T[], hasHistory: (id: string) => boolean): T[] {
+  const out: T[] = [];
+  let i = 0;
+  while (i < results.length) {
+    const head = results[i];
+    let j = i + 1;
+    while (j < results.length && results[j].match === head.match && results[j].score >= head.score * SIMILAR_RELEVANCE) j++;
+    const band = results.slice(i, j);
+    out.push(...band.filter((r) => hasHistory(r.id)), ...band.filter((r) => !hasHistory(r.id)));
+    i = j;
+  }
+  return out;
 }
 
 /**

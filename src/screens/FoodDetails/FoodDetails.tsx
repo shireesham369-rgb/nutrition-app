@@ -8,17 +8,18 @@ import { joinParts, valueText } from '../../components/shared/nutrientText.ts';
 import { isLargeAmount, resolveAmount, type ResolvedAmount } from '../../nutrition/amount.ts';
 import { displayValue, NUTRIENT_KEYS, sumNutrition, type Nutrition } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
-import { entriesForDate, listMenuItems, resolveFoodKey, undo, type Catalog } from '../../storage/index.ts';
+import { entriesForDate, listMenuItems, resolveFoodKey, type Catalog } from '../../storage/index.ts';
 import { useBack } from '../../app/params.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { dayWords, pillDate } from '../../app/dates.ts';
 import { amountText, dayNutrition } from '../../app/entries.ts';
 import { catalogOf, useFoodData } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
-import { entryItem, logItems, newTap, portionNutrition, type ResolvedOk } from '../../app/logging.ts';
+import { entryItem, portionNutrition, type ResolvedOk } from '../../app/logging.ts';
 import { mealName } from '../../app/meals.ts';
 import { ADDED_SUGAR_NOTE, formatTargetNumber, NUTRIENT_META, nutrientPart, visiblePriorities } from '../../app/nutrients.ts';
-import { useToasts } from '../../app/Toasts.tsx';
+import { useLoggingSession } from '../../app/useSession.ts';
+import { useLogAction } from '../../app/useLogAction.ts';
 import { choiceFor, defaultUnitKey, unitOptions, unitPillLabel } from '../../app/units.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { DatePickerSheet, MealPickerSheet, UnitPickerSheet } from '../sheets/Pickers.tsx';
@@ -29,7 +30,7 @@ export function FoodDetails() {
   const { id = '' } = useParams();
   const { db, settings } = useAppData();
   const back = useBack(`/log-food${useLocation().search}`);
-  const session = useSessionParams();
+  const session = useSessionParams(useLoggingSession({ create: false }));
   const food = useFoodData();
   const menu = useLiveQuery(() => Promise.all([listMenuItems(db, 'recipe'), listMenuItems(db, 'custom-food'), listMenuItems(db, 'recipe', 'archived'), listMenuItems(db, 'custom-food', 'archived')]).then((x) => x.flat()), [db]);
   const title = `Add to ${mealName(settings, session.meal)}`;
@@ -72,9 +73,9 @@ function sourceLine(resolved: ResolvedOk, catalog: Catalog): string {
 }
 
 function Details({ resolved, catalog, title, header, session }: { resolved: ResolvedOk; catalog: Catalog; title: string; header: React.ReactNode; session: ReturnType<typeof useSessionParams> }) {
-  const { db, goals, settings, showCalories, today, writeContext, now } = useAppData();
+  const { db, goals, settings, showCalories, today } = useAppData();
   const back = useBack(`/log-food${useLocation().search}`);
-  const toasts = useToasts();
+  const { log, isPending } = useLogAction();
   const { item } = resolved;
   const options = unitOptions(item);
   const [unit, setUnit] = useState(defaultUnitKey(item));
@@ -82,8 +83,9 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
   const [measured, setMeasured] = useState<'weighed' | 'estimated'>('estimated');
   const [picker, setPicker] = useState<'meal' | 'date' | 'unit' | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
   const day = useLiveQuery(() => entriesForDate(db, session.date), [db, session.date]);
+  // "Already logged in Lunch": the destination meal on the session's date already holds this food.
+  const already = day.status === 'ready' && day.value.some((e) => e.meal === session.meal && e.foodKey === item.id);
 
   let amount: ResolvedAmount | null = null;
   try {
@@ -105,23 +107,22 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
     setUnit(key);
   };
 
+  const addKey = `details:${item.id}`;
+  const busy = isPending(addKey);
   const add = async () => {
     if (!amount || busy) return;
-    const tap = newTap(now());
-    setBusy(true);
-    try {
-      const result = await logItems(db, writeContext(), tap, session.meal, session.date, [entryItem(resolved, amount)]);
-      toasts.show({
-        message: `Added ${item.name} · ${amountText(amount)}`,
-        action: { label: 'Undo', onClick: () => void undo(db, writeContext(), result.undo).catch((e) => toasts.showError(e)) },
-      });
-      returnToSearch(session.meal, session.date === today ? null : session.date);
-      back();
-    } catch (e) {
-      toasts.showError(e);
-    }
-    // The screen normally closes; if it stays (Back had nowhere to go), Add works again.
-    setBusy(false);
+    const result = await log({
+      key: addKey,
+      meal: session.meal,
+      date: session.date,
+      items: [entryItem(resolved, amount)],
+      message: `Added ${item.name} · ${amountText(amount)}`,
+      undoneMessage: `Removed ${item.name}`,
+      sessionId: session.sid,
+    });
+    if (!result) return; // Not saved: the screen stays, with the error toast, and Add works again.
+    returnToSearch(session.meal, session.dateQuery);
+    back();
   };
 
   // "Today after adding" on today; "Wed, 16 Dec after adding" on a past date.
@@ -143,7 +144,7 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
       footer={
         <ActionBar
           summary={nutrition && summaryParts.length ? `Adds ${joinParts(summaryParts, showCalories)} to ${mealLabel}` : undefined}
-          action={{ label: `Add to ${mealLabel}`, onClick: add, busy, disabled: !amount }}
+          action={{ label: already ? `Add again to ${mealLabel}` : `Add to ${mealLabel}`, onClick: () => void add(), busy, disabled: !amount }}
         />
       }
     >
@@ -191,6 +192,7 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
           <SelectPill name="Date" icon="calendar" label={pillDate(session.date, today)} open={picker === 'date'} onClick={() => setPicker('date')} />
         </div>
         </div>
+        {already && <p className={shared.caption}>Already logged in {mealLabel}</p>}
       </Card>
       <Card padding="rows" gap={0} aria-labelledby="portion-nutrition">
         <h2 id="portion-nutrition" className={shared.cardTitle}>

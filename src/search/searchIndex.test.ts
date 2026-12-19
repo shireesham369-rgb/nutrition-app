@@ -172,3 +172,24 @@ describe('index build', () => {
     expect(normalizeName('  Stir-Fry,  CHICKEN ')).toBe('stir fry chicken');
   });
 });
+
+describe('history ordering (M6)', () => {
+  it('lifts a logged food only among results of the same match type and similar relevance', async () => {
+    const { withHistory } = await import('./searchIndex.ts');
+    const r = (id: string, score: number, match: MatchType = 'text') => ({ id, kind: 'food' as const, score, match });
+    const list = [r('a', 10, 'exact-name'), r('b', 9), r('c', 8), r('d', 7.2), r('e', 3)];
+    // 'c' and 'd' sit in the band of 'b' (within 75%): history lifts 'd' above them; 'e' is far weaker.
+    expect(withHistory(list, (id) => id === 'd' || id === 'e').map((x) => x.id)).toEqual(['a', 'd', 'b', 'c', 'e']);
+    // An exact name is never passed by a text match with history.
+    expect(withHistory(list, (id) => id === 'b')[0].id).toBe('a');
+  });
+
+  it('on the real index, history never moves the best match for "rice" below a weaker one', async () => {
+    const { withHistory } = await import('./searchIndex.ts');
+    const results = searchFoods(index, 'rice');
+    const last = results[results.length - 1].id;
+    const ordered = withHistory(results, (id) => id === last);
+    expect(ordered[0].score).toBeGreaterThanOrEqual(ordered.find((x) => x.id === last)!.score);
+    for (let i = 1; i < ordered.length; i++) if (ordered[i - 1].match !== ordered[i].match) expect(results.indexOf(ordered[i - 1])).toBeLessThan(results.indexOf(ordered[i]));
+  });
+});

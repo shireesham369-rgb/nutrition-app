@@ -14,6 +14,7 @@ import { mealForTime, mealName } from '../../app/meals.ts';
 import { nutrientRow, visiblePriorities } from '../../app/nutrients.ts';
 import { query, useDateParam } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
+import { useOpenSearch, useSessionReturn } from '../../app/useSession.ts';
 import styles from '../screens.module.css';
 
 const MACROS: ReadonlySet<NutrientKey> = new Set(['protein', 'carbs', 'fat']);
@@ -23,6 +24,8 @@ export function Home() {
   const navigate = useNavigate();
   const [date, setDate] = useDateParam(today);
   const entries = useLiveQuery(() => entriesForDate(db, date), [db, date]);
+  const openSearch = useOpenSearch('home');
+  useSessionReturn('home', entries.status === 'ready');
 
   const title = date === today ? 'Today' : date === addDays(today, -1) ? 'Yesterday' : weekday(date);
   const header = (
@@ -60,7 +63,7 @@ export function Home() {
     meals: logged.map((slot) => ({ slot, name: mealName(settings, slot), nutrition: mealNutrition(list, date, slot).nutrition! })),
   });
 
-  const logFood = () => navigate(`/log-food${query({ meal: date === today ? mealForTime(settings, now()) : 'breakfast', date: date === today ? null : date, from: 'home' })}`);
+  const logFood = () => openSearch({ meal: date === today ? mealForTime(settings, now()) : 'breakfast', date: date === today ? null : date }, 'Log food');
   const rows: NutrientRowProps[] = priorities.filter((k) => k !== 'energy').map((k) => nutrientRow(k, total, goals.targets[k]));
   const calories = priorities.includes('energy') ? nutrientRow('energy', total, goals.targets.energy) : undefined;
   const allMacros = rows.length > 0 && priorities.filter((k) => k !== 'energy').every((k) => MACROS.has(k));

@@ -1,11 +1,12 @@
 // Log diary (Figma: Log / Daily diary — populated). Day totals, four meal cards with Add food, Save as
-// meal on meals with food, and entry rows that open the entry edit sheet.
-import { useState } from 'react';
+// meal on meals with food, Repeat on empty meals with an earlier meal in that slot (approved 19 Dec,
+// decision 3), and entry rows that open the entry edit sheet.
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, Card, FoodRow, HomeHeader, MealCardHeader } from '../../components/index.ts';
 import { joinParts, type SummaryPart } from '../../components/shared/nutrientText.ts';
 import { addDays } from '../../nutrition/index.ts';
-import { entriesForDate, MEAL_SLOTS, type EntryRecord } from '../../storage/index.ts';
+import { entriesForDate, MEAL_SLOTS, repeatSource, type EntryRecord, type MealSlot } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { longDate } from '../../app/dates.ts';
 import { amountText, byMeal, dayNutrition, initialOf, mealNutrition, nutritionOf } from '../../app/entries.ts';
@@ -14,7 +15,9 @@ import { mealName } from '../../app/meals.ts';
 import { rowParts } from '../../app/nutrients.ts';
 import { query, useDateParam } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
+import { useOpenSearch, useSessionReturn } from '../../app/useSession.ts';
 import { EntryEditSheet } from '../sheets/EntryEditSheet.tsx';
+import { RepeatReviewSheet, repeatTitle } from '../sheets/RepeatReviewSheet.tsx';
 import shared from '../screens.module.css';
 import styles from './Log.module.css';
 
@@ -26,6 +29,13 @@ export function Log() {
   const [date, setDate] = useDateParam(today);
   const entries = useLiveQuery(() => entriesForDate(db, date), [db, date]);
   const [editing, setEditing] = useState<EntryRecord | null>(null);
+  const [repeating, setRepeating] = useState<MealSlot | null>(null);
+  const sources = useLiveQuery(() => Promise.all(MEAL_SLOTS.map((m) => repeatSource(db, m, date))), [db, date]);
+  const openSearch = useOpenSearch('log');
+  const scrollToMeal = useCallback((meal: MealSlot) => {
+    requestAnimationFrame(() => document.querySelector(`[data-meal="${meal}"]`)?.scrollIntoView({ block: 'start' }));
+  }, []);
+  useSessionReturn('log', entries.status === 'ready', scrollToMeal);
 
   const header = (
     <HomeHeader
@@ -76,10 +86,16 @@ export function Log() {
         const name = mealName(settings, m);
         const total = items.length ? mealNutrition(list, date, m).nutrition : null;
         const summary: string | SummaryPart[] = items.length ? [foods(items.length), ...rowParts(total, goals.nutrients, showCalories)] : 'Nothing logged yet';
-        const add = () => navigate(`/log-food${query({ meal: m, date: dateQuery, from: 'log' })}`);
+        const add = () => openSearch({ meal: m, date: dateQuery }, `Add food to ${name}`);
+        const source = !items.length && sources.status === 'ready' ? sources.value[MEAL_SLOTS.indexOf(m)] : undefined;
         return (
-          <Card key={m} padding={items.length ? 'meal' : 'panel'} gap={0} className={items.length ? undefined : styles.emptyMeal} aria-label={name}>
+          <Card key={m} padding={items.length ? 'meal' : 'panel'} gap={0} className={items.length ? undefined : styles.emptyMeal} aria-label={name} data-meal={m}>
             <MealCardHeader title={name} summary={summary} showCalories={showCalories} add={{ label: `Add food to ${name}`, onClick: add }} />
+            {source && (
+              <div className={shared.footerRow}>
+                <Button styleVariant="tertiary" label={repeatTitle(name, source.date, today)} onClick={() => setRepeating(m)} />
+              </div>
+            )}
             {items.map((e) => (
               <FoodRow
                 key={e.id}
@@ -101,6 +117,9 @@ export function Log() {
         );
       })}
       <EntryEditSheet entry={editing} onClose={() => setEditing(null)} />
+      {repeating && sources.status === 'ready' && sources.value[MEAL_SLOTS.indexOf(repeating)] && (
+        <RepeatReviewSheet meal={repeating} date={date} source={sources.value[MEAL_SLOTS.indexOf(repeating)]!} onClose={() => setRepeating(null)} />
+      )}
     </TabScreen>
   );
 }
