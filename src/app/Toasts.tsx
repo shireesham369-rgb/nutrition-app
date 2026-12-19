@@ -1,13 +1,17 @@
 // Toasts for results ("Added Salmon, baked · 1 fillet" with Undo) and storage errors. One region for the app.
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useAppData } from './AppData.tsx';
 import { ToastRegion, type ToastMessage } from '../components/index.ts';
 import { StorageError } from '../storage/index.ts';
 
 interface Toasts {
   show: (toast: Omit<ToastMessage, 'id'>) => string;
   dismiss: (id: string) => void;
-  /** An error toast with a plain message. Nothing is ever shown as saved when its write failed. */
-  showError: (error: unknown, fallback?: string) => void;
+  /**
+   * An error toast with a plain message, optionally with an action (Try again). Nothing is ever shown as
+   * saved when its write failed.
+   */
+  showError: (error: unknown, fallback?: string, action?: ToastMessage['action']) => void;
 }
 
 const Context = createContext<Toasts | null>(null);
@@ -40,12 +44,21 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return id;
   }, []);
   const showError = useCallback(
-    (error: unknown, fallback?: string) => {
+    (error: unknown, fallback?: string, action?: ToastMessage['action']) => {
       const id = `toast-${++counter}`;
-      setToasts((t) => [...t, { id, tone: 'error', message: errorMessage(error, fallback) }]);
+      setToasts((t) => [...t, { id, tone: 'error', message: errorMessage(error, fallback), ...(action ? { action } : {}) }]);
     },
     [],
   );
+  // A restore or Delete all (in this tab or another) makes every Undo and Try again stale: remove them,
+  // so no toast offers an action that can no longer work.
+  const { epoch } = useAppData();
+  const seen = useRef(epoch);
+  useEffect(() => {
+    if (seen.current === epoch) return;
+    seen.current = epoch;
+    setToasts((t) => t.filter((x) => !x.action));
+  }, [epoch]);
   const value = useMemo(() => ({ show, dismiss, showError }), [show, dismiss, showError]);
   return (
     <Context.Provider value={value}>

@@ -53,6 +53,7 @@ function Form({ existing, title, header }: { existing?: MenuItemRecord; title: s
   const [log] = useQueryParam('log');
   const [meal] = useQueryParam('meal');
   const [date] = useQueryParam('date');
+  const [sid] = useQueryParam('s');
   const [prefill] = useQueryParam('name');
   const data = existing?.kind === 'custom-food' ? existing.data : null;
   const [name, setName] = useState(existing?.name ?? prefill ?? '');
@@ -88,7 +89,7 @@ function Form({ existing, title, header }: { existing?: MenuItemRecord; title: s
       if (existing) await updateMenuItem(db, writeContext(), existing.id, existing.version, { name: name.trim(), data: draft });
       else await createMenuItem(db, writeContext(), newId, { kind: 'custom-food', name: name.trim(), data: draft });
       toasts.show({ message: `Saved ${name.trim()} to My Menu` });
-      if (andLog) navigate(`/log-food/food/${encodeURIComponent(id)}${query({ meal, date })}`, { replace: true });
+      if (andLog) navigate(`/log-food/food/${encodeURIComponent(id)}${query({ meal, date, s: sid })}`, { replace: true });
       else back();
     } catch (e) {
       toasts.showError(e);

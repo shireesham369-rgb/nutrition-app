@@ -2,26 +2,70 @@
 // details, editors, Profile) carry a pinned footer instead. Both centre a 393 px column on wider
 // windows (no wider layout is designed) and move focus to the screen's heading when it opens.
 import { useEffect, useRef, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate, useNavigationType } from 'react-router';
 import { BottomNavTabs, V1_TABS } from '../components/index.ts';
 import styles from './Layout.module.css';
 
 const APP_NAME = 'Nutrition app';
 
-/** Sets the document title and moves focus to the screen's first heading on every navigation. */
+const SCROLL_KEY = 'nutrition-app:scroll';
+const scrolls = new Map<string, number>(readScrolls());
+
+function readScrolls(): [string, number][] {
+  try {
+    return Object.entries(JSON.parse(window.sessionStorage.getItem(SCROLL_KEY) ?? '{}') as Record<string, number>);
+  } catch {
+    return [];
+  }
+}
+
+function saveScroll(key: string, y: number) {
+  scrolls.set(key, y);
+  try {
+    window.sessionStorage.setItem(SCROLL_KEY, JSON.stringify(Object.fromEntries([...scrolls].slice(-50))));
+  } catch {
+    // Memory copy is enough for this page.
+  }
+}
+
+/** Scrolls to `y` once the page is tall enough (screen data arrives a frame or two after the screen). */
+export function restoreScroll(y: number) {
+  let tries = 0;
+  const step = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (max >= y || tries++ > 30) window.scrollTo(0, Math.min(y, Math.max(0, max)));
+    else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/**
+ * Sets the document title and moves focus to the screen's first heading on every navigation. A new
+ * screen starts at the top; coming back (Back, swipe, Done) restores where the person was (M6 plan 3.2).
+ */
 function useScreenFocus(title: string) {
   const location = useLocation();
+  const navigation = useNavigationType();
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     document.title = `${title} · ${APP_NAME}`;
   }, [title]);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const key = location.key;
+    const saved = scrolls.get(key);
+    if (navigation === 'POP' && saved) restoreScroll(saved);
+    else window.scrollTo(0, 0);
+    const onScroll = () => scrolls.set(key, window.scrollY);
+    window.addEventListener('scroll', onScroll, { passive: true });
     const heading = root.current?.querySelector<HTMLElement>('h1');
     if (heading && document.activeElement === document.body) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      saveScroll(key, scrolls.get(key) ?? 0);
+    };
     // On each new location only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
