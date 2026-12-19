@@ -1,0 +1,130 @@
+/* Figma: Button. Primary and Outline are 48 px high and fill the width; Tonal and Tertiary are 44 px and hug. */
+.button {
+  composes: labelButton from '../../tokens/typography.module.css';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--brand-spacing-spacing-scale-8);
+  min-height: var(--size-touch-target);
+  min-width: var(--size-touch-target);
+  margin: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: transparent;
+  text-align: center;
+  transition: background-color var(--motion-duration-fast) ease-out;
+}
+
+.label {
+  min-width: 0;
+}
+
+.fill {
+  display: flex;
+  width: 100%;
+}
+
+.primary,
+.outline {
+  min-height: var(--size-control-height);
+  padding: 0 var(--brand-spacing-spacing-scale-24);
+}
+
+.tonal {
+  padding: 0 var(--brand-spacing-spacing-scale-16);
+}
+
+.tertiary {
+  padding: 0 var(--brand-spacing-spacing-scale-8);
+}
+
+.primary {
+  background: var(--action-primary);
+  color: var(--text-on-brand);
+}
+
+.outline {
+  background: var(--surface-card);
+  color: var(--text-brand);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-brand);
+}
+
+.tonal {
+  background: var(--surface-brand-muted);
+  color: var(--action-tonal-content);
+}
+
+.tertiary {
+  color: var(--text-brand);
+}
+
+/* Hover only where a pointer can hover; touch screens get the pressed state instead. */
+@media (hover: hover) {
+  .primary:hover:not(:disabled, .busy) {
+    background: var(--action-primary-hover);
+  }
+
+  .outline:hover:not(:disabled, .busy),
+  .tertiary:hover:not(:disabled, .busy) {
+    background: var(--surface-card-hover);
+  }
+
+  .tonal:hover:not(:disabled, .busy) {
+    background: var(--surface-brand-muted-hover);
+  }
+}
+
+.primary:active:not(:disabled, .busy) {
+  background: var(--action-primary-pressed);
+}
+
+.outline:active:not(:disabled, .busy),
+.tertiary:active:not(:disabled, .busy) {
+  background: var(--surface-card-pressed);
+}
+
+.tonal:active:not(:disabled, .busy) {
+  background: var(--surface-brand-muted-pressed);
+}
+
+/* Disabled: muted surface and text, with the label still readable as a word (not colour alone). */
+.button:disabled {
+  color: var(--text-disabled);
+}
+
+.primary:disabled,
+.tonal:disabled {
+  background: var(--surface-disabled);
+}
+
+.outline:disabled {
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-disabled);
+}
+
+.busy {
+  cursor: progress;
+}
+
+.spinner {
+  flex: none;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  border: var(--border-width-marker) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  animation: spin var(--motion-duration-spin) linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    border-right-color: currentColor;
+    border-style: dotted;
+  }
+}

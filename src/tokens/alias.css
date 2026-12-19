@@ -1,0 +1,57 @@
+/* Generated from src/tokens/figma-variables.json (Figma zEDSkpAGFwn7aFvlqrjY87, captured 2026-12-18).
+   Alias collection: colour roles. Every value is a Brand reference.
+   Do not edit by hand: run `npm run tokens`. tokens.test.ts fails if this file and the snapshot differ. */
+
+:root {
+  --alias-color-primary-default: var(--brand-color-olive-700);
+  --alias-color-primary-hover: var(--brand-color-olive-800);
+  --alias-color-primary-pressed: var(--brand-color-olive-900);
+  --alias-color-primary-subtle: var(--brand-color-olive-50);
+  --alias-color-primary-muted: var(--brand-color-olive-100);
+  --alias-color-primary-border: var(--brand-color-olive-300);
+  --alias-color-secondary-default: var(--brand-color-apricot-300);
+  --alias-color-secondary-hover: var(--brand-color-apricot-400);
+  --alias-color-secondary-pressed: var(--brand-color-apricot-500);
+  --alias-color-secondary-subtle: var(--brand-color-apricot-50);
+  --alias-color-secondary-muted: var(--brand-color-apricot-100);
+  --alias-color-secondary-border: var(--brand-color-apricot-200);
+  --alias-color-neutral-strong: var(--brand-color-neutral-950);
+  --alias-color-neutral-default: var(--brand-color-neutral-900);
+  --alias-color-neutral-muted: var(--brand-color-neutral-600);
+  --alias-color-neutral-subdued: var(--brand-color-neutral-500);
+  --alias-color-neutral-disabled: var(--brand-color-neutral-400);
+  --alias-color-neutral-border: var(--brand-color-neutral-200);
+  --alias-color-neutral-subtle: var(--brand-color-neutral-100);
+  --alias-color-neutral-surface: var(--brand-color-neutral-50);
+  --alias-color-error-default: var(--brand-color-red-600);
+  --alias-color-error-strong: var(--brand-color-red-800);
+  --alias-color-error-subtle: var(--brand-color-red-50);
+  --alias-color-error-muted: var(--brand-color-red-100);
+  --alias-color-error-border: var(--brand-color-red-300);
+  --alias-color-success-default: var(--brand-color-green-600);
+  --alias-color-success-strong: var(--brand-color-green-800);
+  --alias-color-success-subtle: var(--brand-color-green-50);
+  --alias-color-success-muted: var(--brand-color-green-100);
+  --alias-color-success-border: var(--brand-color-green-300);
+  --alias-color-warning-default: var(--brand-color-amber-600);
+  --alias-color-warning-strong: var(--brand-color-amber-800);
+  --alias-color-warning-subtle: var(--brand-color-amber-50);
+  --alias-color-warning-muted: var(--brand-color-amber-100);
+  --alias-color-warning-border: var(--brand-color-amber-300);
+  --alias-color-info-default: var(--brand-color-blue-600);
+  --alias-color-info-strong: var(--brand-color-blue-800);
+  --alias-color-info-subtle: var(--brand-color-blue-50);
+  --alias-color-info-muted: var(--brand-color-blue-100);
+  --alias-color-info-border: var(--brand-color-blue-300);
+  --alias-color-base-white: var(--brand-color-base-white);
+  --alias-color-base-black: var(--brand-color-base-black);
+  --alias-color-primary-deep: var(--brand-color-olive-900);
+  --alias-color-primary-soft: var(--brand-color-olive-200);
+  --alias-color-primary-bold: var(--brand-color-olive-600);
+  --alias-color-secondary-soft: var(--brand-color-apricot-200);
+  --alias-color-secondary-bold: var(--brand-color-apricot-600);
+  --alias-color-secondary-strong: var(--brand-color-apricot-700);
+  --alias-color-secondary-deep: var(--brand-color-apricot-900);
+  --alias-color-secondary-deepest: var(--brand-color-apricot-950);
+  --alias-color-neutral-emphasis: var(--brand-color-neutral-700);
+}

@@ -1,0 +1,8 @@
+.message {
+  composes: bodyDefault from '../../tokens/typography.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  padding: 0 var(--brand-spacing-spacing-scale-4);
+  color: var(--text-primary);
+}

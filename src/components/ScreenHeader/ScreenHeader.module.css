@@ -1,0 +1,24 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--brand-spacing-spacing-scale-8);
+  width: 100%;
+}
+
+.title {
+  composes: titleCard from '../../tokens/typography.module.css';
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: var(--size-touch-target);
+  min-height: var(--size-touch-target);
+}

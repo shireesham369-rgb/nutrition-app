@@ -1,0 +1,54 @@
+/* Figma: Tab Item. A 56 × 32 indicator pill over a caption label, 4 px apart. */
+.item {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--brand-spacing-spacing-scale-4);
+  min-width: var(--size-touch-target);
+  min-height: var(--size-touch-target);
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  color: var(--icon-default);
+  text-decoration: none;
+}
+
+.indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-tab-indicator-width);
+  height: var(--size-tab-indicator-height);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  transition: background-color var(--motion-duration-fast) ease-out;
+}
+
+.label {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.active {
+  color: var(--nav-active-content);
+}
+
+.active .indicator {
+  background: var(--surface-brand-muted);
+}
+
+/* Active is also shown by the bold label weight and aria-current, not by colour alone. */
+.active .label {
+  font: var(--font-caption-strong);
+  letter-spacing: var(--letter-spacing-caption-strong);
+  color: var(--nav-active-content);
+}
+
+@media (hover: hover) {
+  .item:not(.active):hover .indicator {
+    background: var(--surface-card-hover);
+  }
+}
+
+.item:not(.active):active .indicator {
+  background: var(--surface-card-pressed);
+}

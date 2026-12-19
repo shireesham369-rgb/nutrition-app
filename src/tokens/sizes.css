@@ -1,0 +1,59 @@
+/* Code-only size tokens. Figma draws these as fixed component dimensions (they are not Figma
+   variables), so they are named here once and components never repeat a raw number.
+   Listed in docs/design-system.md for later reconciliation with Figma. */
+
+:root {
+  /* Minimum touch target (Icon Button, Segment, Chip and Select Pill hit areas). */
+  --size-touch-target: 44px;
+  --size-control-height: 48px; /* Search Field, Text Field input, Primary and Outline Button */
+  --size-icon-xs: 12px; /* Day Cell logged badge check (decision 4, code-only) */
+  --size-icon-sm: 16px; /* Chip check, Select Pill icons */
+  --size-icon-md: 20px; /* Button icons, Search Field, Details link, Data note */
+  --size-icon-lg: 24px; /* Icon Button, Tab Item */
+  --size-icon-stroke: 2px; /* Lucide stroke at 24 px, as in Figma */
+  --size-avatar: 40px; /* Food Row initial */
+  --size-food-row: 64px; /* Food Row height with a one-line name */
+  --size-day-marker: 36px; /* Day Cell circle */
+  --size-day-cell-width: 44px;
+  --size-chip-height: 36px; /* Chip and Select Pill visible pill, inside a 44 px hit area */
+  --size-tab-indicator-width: 56px;
+  --size-tab-indicator-height: 32px;
+  --size-stepper-value-width: 72px;
+  --size-nutrient-scale-width: 96px;
+  --size-nutrient-scale-height: 16px;
+  --size-nutrient-track: 2px;
+  --size-nutrient-bar: 4px;
+  --size-nutrient-marker: 12px;
+  --size-nutrient-goal-mark-width: 2px;
+  --size-nutrient-goal-mark-height: 20px;
+  --size-contribution-bar-width: 80px;
+  --size-contribution-bar-height: 8px;
+  --size-contribution-value-width: 56px;
+  --size-logged-badge: 16px; /* Decision 4: Day Cell logged check badge (code-only) */
+  --size-screen-max: 393px; /* Figma mobile baseline; wider layouts are not designed yet */
+  --size-sheet-max-height: 90dvh;
+
+  --border-width-hairline: 1px;
+  --border-width-day-marker: 1.5px;
+  --border-width-marker: 2px;
+  --border-width-focus: 2px;
+  --focus-offset: 2px;
+
+  /* Ruler radii inside the Nutrient Row: off the radius scale in Figma (reported, kept as drawn). */
+  --radius-ruler-mark: 1px;
+  --radius-ruler-bar: 2px;
+
+  --motion-duration-fast: 120ms;
+  --motion-duration-medium: 200ms;
+  --motion-duration-spin: 800ms; /* busy spinner; replaced by a still ring under reduced motion */
+
+  --layer-sheet: 100;
+  --layer-toast: 200;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-medium: 0ms;
+  }
+}

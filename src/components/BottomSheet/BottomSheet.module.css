@@ -1,0 +1,75 @@
+/* The dialog fills the viewport and draws the scrim itself (decision 3: Base Black at 40%), so the
+   token applies in every browser; the native ::backdrop stays transparent. */
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface-scrim);
+  color: var(--text-primary);
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.dialog::backdrop {
+  background: transparent;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--size-screen-max);
+  max-height: var(--size-sheet-max-height);
+  overflow: hidden;
+  border-radius: var(--brand-corner-radius-radius-scale-24) var(--brand-corner-radius-radius-scale-24) 0 0;
+  background: var(--surface-page);
+  box-shadow: var(--elevation-high);
+  animation: rise var(--motion-duration-medium) ease-out;
+}
+
+.header {
+  flex: none;
+  padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-16);
+}
+
+/* Long content scrolls inside the sheet; the header and the footer stay put. Focused fields scroll
+   clear of the footer. */
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+  min-height: 0;
+  padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-16)
+    max(var(--brand-spacing-spacing-scale-16), env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: var(--brand-spacing-spacing-scale-24);
+}
+
+.footer {
+  flex: none;
+}
+
+.footer + .body,
+.body:has(+ .footer) {
+  padding-bottom: var(--brand-spacing-spacing-scale-16);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(var(--brand-spacing-spacing-scale-24));
+    opacity: 0;
+  }
+}

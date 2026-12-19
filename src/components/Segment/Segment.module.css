@@ -1,0 +1,65 @@
+/* Figma: "Segmented control" track (4 px padding and gap, brand-muted, full radius) holding Segments. */
+.track {
+  display: flex;
+  gap: var(--brand-spacing-spacing-scale-4);
+  width: 100%;
+  padding: var(--brand-spacing-spacing-scale-4);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--surface-brand-muted);
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--size-touch-target);
+  /* Figma pads 16 px but lets a long label ("Custom foods") run into the padding; 4 px keeps it on one line. */
+  padding: 0 var(--brand-spacing-spacing-scale-4);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) ease-out;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.label {
+  composes: labelButton from '../../tokens/typography.module.css';
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+.selected {
+  background: var(--surface-card);
+  box-shadow: var(--elevation-low);
+  color: var(--nav-active-content);
+}
+
+.outlined .selected {
+  box-shadow: var(--elevation-low), inset 0 0 0 var(--border-width-hairline) var(--border-brand);
+}
+
+.segment:has(.input:focus-visible) {
+  outline: var(--border-width-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+
+@media (hover: hover) {
+  .segment:not(.selected):hover {
+    background: var(--surface-brand-muted-hover);
+  }
+}
+
+.segment:not(.selected):active {
+  background: var(--surface-brand-muted-pressed);
+}

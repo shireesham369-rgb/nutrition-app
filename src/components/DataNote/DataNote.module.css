@@ -1,0 +1,57 @@
+/* Figma frame "Data note": padding 12 16 12 12, 8 px gap, 16 px radius, accent-muted surface. */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--brand-spacing-spacing-scale-8);
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-16)
+    var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-12);
+  border-radius: var(--brand-corner-radius-radius-scale-16);
+}
+
+.text {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Figma colours the icon with text/on-focus-secondary (a text-scoped token), kept as drawn. */
+.accent {
+  background: var(--surface-accent-muted);
+  color: var(--text-on-focus-secondary);
+}
+
+.error {
+  background: var(--surface-error);
+  color: var(--text-error);
+}
+
+.error .icon {
+  color: var(--icon-error);
+}
+
+.warning {
+  background: var(--surface-warning);
+  color: var(--text-warning);
+}
+
+.warning .icon {
+  color: var(--icon-warning);
+}
+
+.success {
+  background: var(--surface-success);
+  color: var(--text-success);
+}
+
+.success .icon {
+  color: var(--icon-success);
+}
+
+.info {
+  background: var(--surface-info);
+  color: var(--text-info);
+}
+
+.info .icon {
+  color: var(--icon-info);
+}

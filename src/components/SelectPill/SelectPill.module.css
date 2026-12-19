@@ -1,0 +1,67 @@
+/* Figma: Select Pill. 44 px hit area, 36 px pill, 12 px side padding, 4 px gaps. */
+.select {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--size-touch-target);
+  margin: 0;
+  padding: var(--brand-spacing-spacing-scale-4) 0;
+  border: 0;
+  background: transparent;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-4);
+  min-width: 0;
+  height: var(--size-chip-height);
+  padding: 0 var(--brand-spacing-spacing-scale-12);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-subtle);
+  color: var(--text-primary);
+  transition: background-color var(--motion-duration-fast) ease-out;
+}
+
+.icon {
+  color: var(--icon-default);
+}
+
+.label {
+  composes: labelButton from '../../tokens/typography.module.css';
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select:focus-visible {
+  outline: none;
+}
+
+.select:focus-visible .pill,
+.select[aria-expanded='true'] .pill {
+  outline: var(--border-width-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+
+@media (hover: hover) {
+  .select:hover:not(:disabled) .pill {
+    background: var(--surface-card-hover);
+  }
+}
+
+.select:active:not(:disabled) .pill {
+  background: var(--surface-card-pressed);
+}
+
+.select:disabled .pill {
+  background: var(--surface-disabled);
+  box-shadow: none;
+  color: var(--text-disabled);
+}
+
+.select:disabled .icon {
+  color: var(--icon-disabled);
+}

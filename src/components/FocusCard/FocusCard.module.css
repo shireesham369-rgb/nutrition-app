@@ -1,0 +1,52 @@
+/* Figma: Focus Card. Padding 20 20 8 20, 8 px gaps, 24 px radius, the apricot focus surface. */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--brand-spacing-spacing-scale-8);
+  padding: var(--brand-spacing-spacing-scale-20) var(--brand-spacing-spacing-scale-20)
+    var(--brand-spacing-spacing-scale-8);
+  border-radius: var(--brand-corner-radius-radius-scale-24);
+  background: var(--surface-focus);
+}
+
+.eyebrow {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  color: var(--text-on-focus-secondary);
+}
+
+.observation {
+  composes: headingSection from '../../tokens/typography.module.css';
+  color: var(--text-on-focus);
+}
+
+.support {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-on-focus-secondary);
+}
+
+.action {
+  composes: labelButton from '../../tokens/typography.module.css';
+  min-height: var(--size-touch-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-on-focus-secondary);
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    color: var(--text-on-focus);
+  }
+}
+
+.action:active {
+  color: var(--text-on-focus);
+}
+
+/* Without an action, Figma keeps 12 px of space under the text (8 px gap + 8 px padding − 4). */
+.end {
+  height: var(--brand-spacing-spacing-scale-4);
+}

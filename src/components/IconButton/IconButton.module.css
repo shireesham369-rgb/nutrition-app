@@ -1,0 +1,73 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch-target);
+  height: var(--size-touch-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: transparent;
+  transition: background-color var(--motion-duration-fast) ease-out;
+}
+
+.tone-brand {
+  color: var(--icon-brand);
+}
+
+.tone-emphasis {
+  color: var(--icon-emphasis);
+}
+
+.tone-default {
+  color: var(--icon-default);
+}
+
+.brand-muted {
+  background: var(--surface-brand-muted);
+}
+
+.card {
+  background: var(--surface-card);
+}
+
+.accent-muted {
+  background: var(--surface-accent-muted);
+  color: var(--icon-on-accent-muted);
+}
+
+@media (hover: hover) {
+  .brand-muted:hover:not(:disabled) {
+    background: var(--surface-brand-muted-hover);
+  }
+
+  .card:hover:not(:disabled),
+  .none:hover:not(:disabled) {
+    background: var(--surface-card-hover);
+  }
+
+  .accent-muted:hover:not(:disabled) {
+    background: var(--surface-accent-muted-hover);
+  }
+}
+
+.brand-muted:active:not(:disabled) {
+  background: var(--surface-brand-muted-pressed);
+}
+
+.card:active:not(:disabled),
+.none:active:not(:disabled) {
+  background: var(--surface-card-pressed);
+}
+
+.accent-muted:active:not(:disabled) {
+  background: var(--surface-accent-muted-pressed);
+}
+
+/* Figma "Next day (disabled on today)": no fill and the disabled icon colour. */
+.button:disabled {
+  background: transparent;
+  color: var(--icon-disabled);
+}

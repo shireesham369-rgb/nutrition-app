@@ -1,0 +1,92 @@
+/* Figma: Day Cell. 44 px wide; Caption/Medium day over a 36 px circle, 4 px apart. */
+.cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-4);
+  width: var(--size-day-cell-width);
+}
+
+.button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: transparent;
+}
+
+.day {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-day-marker);
+  height: var(--size-day-marker);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+}
+
+.date {
+  composes: captionStrong from '../../tokens/typography.module.css';
+}
+
+.logged {
+  background: var(--surface-brand-muted);
+  color: var(--nav-active-content);
+}
+
+/* Figma: a dashed outline marks a day with no entries. */
+.notLogged {
+  border: var(--border-width-day-marker) dashed var(--border-subtle);
+  color: var(--text-tertiary);
+}
+
+/* Decision 4: a check badge in action/primary (7.55:1 on the card) marks Logged without relying on the fill. */
+.badge {
+  position: absolute;
+  right: calc(-1 * var(--brand-spacing-spacing-scale-4));
+  bottom: calc(-1 * var(--brand-spacing-spacing-scale-4));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-logged-badge);
+  height: var(--size-logged-badge);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--action-primary);
+  box-shadow: 0 0 0 var(--border-width-marker) var(--surface-card);
+  color: var(--icon-on-brand);
+}
+
+.badgeIcon {
+  width: var(--size-icon-xs);
+  height: var(--size-icon-xs);
+}
+
+.selected {
+  outline: var(--border-width-focus) solid var(--border-brand);
+  outline-offset: var(--focus-offset);
+}
+
+.future .day,
+.future .date {
+  color: var(--text-disabled);
+}
+
+.future .notLogged {
+  border-color: var(--border-disabled);
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled) .notLogged {
+    background: var(--surface-card-hover);
+  }
+}
+
+.button:active:not(:disabled) .notLogged {
+  background: var(--surface-card-pressed);
+}

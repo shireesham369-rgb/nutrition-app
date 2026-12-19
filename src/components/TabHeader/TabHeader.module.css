@@ -1,0 +1,16 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.title {
+  composes: displayL from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}

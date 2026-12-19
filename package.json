@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:pr-sim": "BASE_PATH=/nutrition-app/pr-preview/pr-1/ vite build --outDir dist-pr-sim",
+    "build:pr-sim": "SHOWCASE=1 BASE_PATH=/nutrition-app/pr-preview/pr-1/ vite build --outDir dist-pr-sim",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -19,7 +19,8 @@
     "check": "npm run typecheck && npm test && npm run test:e2e",
     "data:download": "node data/scripts/download.ts",
     "data:build": "node data/scripts/build-foods.ts",
-    "data:verify": "node data/scripts/verify.ts"
+    "data:verify": "node data/scripts/verify.ts",
+    "tokens": "node scripts/generate-tokens.ts"
   },
   "dependencies": {
     "dexie": "4.4.7",

@@ -1,0 +1,54 @@
+.logged,
+.empty {
+  border-radius: var(--brand-corner-radius-radius-scale-24);
+  background: var(--surface-card);
+}
+
+/* State=Logged: padding 20 12 12 20, 8 px gap. */
+.logged {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  padding: var(--brand-spacing-spacing-scale-20) var(--brand-spacing-spacing-scale-12)
+    var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-20);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--brand-spacing-spacing-scale-8);
+  height: var(--brand-spacing-spacing-scale-24);
+}
+
+.title {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.meals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--brand-spacing-spacing-scale-16);
+}
+
+/* State=Empty: a row, padding 12 12 12 20, 12 px gap. */
+.empty {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-12);
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-12)
+    var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-20);
+}
+
+.emptyText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.message {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}

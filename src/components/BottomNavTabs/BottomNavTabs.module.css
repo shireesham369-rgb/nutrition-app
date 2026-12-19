@@ -1,0 +1,10 @@
+/* Figma: Bottom Nav · Tabs, with the home-indicator area below it filled with the same card surface. */
+.nav {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--brand-spacing-spacing-scale-8);
+  padding-bottom: max(var(--brand-spacing-spacing-scale-8), env(safe-area-inset-bottom));
+  border-top: var(--border-width-hairline) solid var(--border-accent-subtle);
+  background: var(--surface-card);
+}

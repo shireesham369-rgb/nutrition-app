@@ -1,0 +1,9 @@
+.tag {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  display: inline-flex;
+  align-items: center;
+  padding: var(--brand-spacing-spacing-scale-4) var(--brand-spacing-spacing-scale-8);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--surface-accent-muted);
+  color: var(--text-on-focus-secondary);
+}

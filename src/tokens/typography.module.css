@@ -1,0 +1,94 @@
+/* Generated from src/tokens/figma-variables.json (Figma zEDSkpAGFwn7aFvlqrjY87, captured 2026-12-18).
+   One class per Figma text style, for `composes:` in component CSS Modules.
+   Do not edit by hand: run `npm run tokens`. tokens.test.ts fails if this file and the snapshot differ. */
+
+/* Display/XL: Newsreader Regular 72/72 */
+.displayXl {
+  font: var(--font-display-xl);
+  letter-spacing: var(--letter-spacing-display-xl);
+  text-transform: var(--text-case-display-xl);
+}
+
+/* Display/L: Newsreader Regular 48/52 */
+.displayL {
+  font: var(--font-display-l);
+  letter-spacing: var(--letter-spacing-display-l);
+  text-transform: var(--text-case-display-l);
+}
+
+/* Display/M: Newsreader Regular 40/44 */
+.displayM {
+  font: var(--font-display-m);
+  letter-spacing: var(--letter-spacing-display-m);
+  text-transform: var(--text-case-display-m);
+}
+
+/* Heading/Section: Newsreader Regular 24/32 */
+.headingSection {
+  font: var(--font-heading-section);
+  letter-spacing: var(--letter-spacing-heading-section);
+  text-transform: var(--text-case-heading-section);
+}
+
+/* Title/Card: Figtree Bold 16/24 */
+.titleCard {
+  font: var(--font-title-card);
+  letter-spacing: var(--letter-spacing-title-card);
+  text-transform: var(--text-case-title-card);
+}
+
+/* Body/Strong: Figtree SemiBold 16/24 */
+.bodyStrong {
+  font: var(--font-body-strong);
+  letter-spacing: var(--letter-spacing-body-strong);
+  text-transform: var(--text-case-body-strong);
+}
+
+/* Body/Default: Figtree Regular 16/24 */
+.bodyDefault {
+  font: var(--font-body-default);
+  letter-spacing: var(--letter-spacing-body-default);
+  text-transform: var(--text-case-body-default);
+}
+
+/* Body/Small: Figtree Regular 14/20 */
+.bodySmall {
+  font: var(--font-body-small);
+  letter-spacing: var(--letter-spacing-body-small);
+  text-transform: var(--text-case-body-small);
+}
+
+/* Label/Button: Figtree Bold 14/20 */
+.labelButton {
+  font: var(--font-label-button);
+  letter-spacing: var(--letter-spacing-label-button);
+  text-transform: var(--text-case-label-button);
+}
+
+/* Caption/Default: Figtree Regular 12/16 */
+.captionDefault {
+  font: var(--font-caption-default);
+  letter-spacing: var(--letter-spacing-caption-default);
+  text-transform: var(--text-case-caption-default);
+}
+
+/* Caption/Medium: Figtree Medium 12/16 */
+.captionMedium {
+  font: var(--font-caption-medium);
+  letter-spacing: var(--letter-spacing-caption-medium);
+  text-transform: var(--text-case-caption-medium);
+}
+
+/* Caption/Strong: Figtree Bold 12/16 */
+.captionStrong {
+  font: var(--font-caption-strong);
+  letter-spacing: var(--letter-spacing-caption-strong);
+  text-transform: var(--text-case-caption-strong);
+}
+
+/* Eyebrow: Figtree SemiBold 12/16 */
+.eyebrow {
+  font: var(--font-eyebrow);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: var(--text-case-eyebrow);
+}

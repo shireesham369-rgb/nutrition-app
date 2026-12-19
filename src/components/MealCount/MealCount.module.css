@@ -1,0 +1,15 @@
+.count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.meal {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.number {
+  composes: labelButton from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}

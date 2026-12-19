@@ -1,0 +1,19 @@
+/* Figma: Action Bar. Padding 12 16, 8 px gap, a top hairline in border/accent-subtle, then the
+   home-indicator area in the same card surface (safe-area inset on devices). */
+.bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-8);
+  width: 100%;
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-16);
+  padding-bottom: max(var(--brand-spacing-spacing-scale-12), env(safe-area-inset-bottom));
+  border-top: var(--border-width-hairline) solid var(--border-accent-subtle);
+  background: var(--surface-card);
+}
+
+.summary {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+  text-align: center;
+}
