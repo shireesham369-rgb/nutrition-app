@@ -1,0 +1,19 @@
+.days {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Frame: "116 g average logged intake" in the display face. */
+.average {
+  composes: headingSection from '../../tokens/typography.module.css';
+}
+
+.values {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.value {
+  composes: bodyStrong from '../../tokens/typography.module.css';
+}

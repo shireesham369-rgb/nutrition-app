@@ -1,0 +1,72 @@
+/* Switch: a 44 px hit area around a pill track; the thumb moves and the track fills when on. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-12);
+  min-height: var(--size-touch-target);
+}
+
+.text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  composes: bodyStrong from '../../tokens/typography.module.css';
+}
+
+.hint {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.track {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: calc(var(--size-touch-target) + var(--brand-spacing-spacing-scale-8));
+  height: var(--size-tab-indicator-height);
+  padding: var(--brand-spacing-spacing-scale-4);
+  border: var(--border-width-hairline) solid var(--border-control);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--surface-brand-muted);
+  transition: background-color var(--motion-duration-fast) ease-out;
+}
+
+.on {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+}
+
+.input {
+  position: absolute;
+  inset: calc(-1 * var(--brand-spacing-spacing-scale-8)) calc(-1 * var(--brand-spacing-spacing-scale-4));
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.input:disabled {
+  cursor: default;
+}
+
+.track:has(.input:focus-visible) {
+  outline: var(--border-width-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.thumb {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-low);
+  transition: transform var(--motion-duration-fast) ease-out;
+}
+
+.on .thumb {
+  transform: translateX(calc(var(--brand-spacing-spacing-scale-20) - var(--border-width-hairline) * 2));
+}

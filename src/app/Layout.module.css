@@ -1,0 +1,56 @@
+/* Screen layouts: the 393 px column of the Figma frames, centred on wider windows. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--size-screen-max);
+  min-height: var(--size-screen-min-height);
+  margin: 0 auto;
+  background: var(--surface-page);
+}
+
+/* Figma frame content: 8 16 16 padding and 16 between sections. */
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+  padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-24);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-16) 0;
+  background: var(--surface-page);
+}
+
+.tabBar,
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+  padding: var(--brand-spacing-spacing-scale-48) var(--brand-spacing-spacing-scale-16);
+}
+
+.messageTitle {
+  composes: displayM from '../tokens/typography.module.css';
+}
+
+.sectionLabel {
+  composes: eyebrow from '../tokens/typography.module.css';
+  padding-left: var(--brand-spacing-spacing-scale-4);
+  color: var(--text-secondary);
+}
+
+/* The heading receives focus programmatically on navigation (for screen readers); no ring for that. */
+.screen [tabindex='-1']:focus {
+  outline: none;
+}

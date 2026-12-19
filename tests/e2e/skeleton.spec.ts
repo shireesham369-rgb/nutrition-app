@@ -24,12 +24,16 @@ for (const { name, base } of bases) {
     test('loads the app with all assets', async ({ page }) => {
       const failures = trackAssetFailures(page, base);
       await page.goto(base);
-      await expect(page.getByRole('heading', { name: 'Nutrition app' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'Your goal' })).toBeVisible();
       expect(failures).toEqual([]);
     });
 
     test('restores a deep link on refresh and navigates within the base path', async ({ page }) => {
       const failures = trackAssetFailures(page, base);
+      // Deep links open once onboarding is done (before that, every path opens onboarding).
+      await page.goto(base);
+      await page.getByRole('button', { name: 'Skip for now' }).first().click();
+      await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
       await page.goto(`${base}some/deep/link?x=1#top`);
       await expect(page.getByTestId('not-found-path')).toHaveText('/some/deep/link');
       await expect(page).toHaveURL(new RegExp(`${base}some/deep/link\\?x=1#top$`));
@@ -40,16 +44,16 @@ for (const { name, base } of bases) {
       await page.getByRole('link', { name: 'Go to home' }).click();
       // The router drops the trailing slash; a refresh there must still work.
       await expect(page).toHaveURL(new RegExp(`${base.replace(/\/$/, '')}/?$`));
-      await expect(page.getByRole('heading', { name: 'Nutrition app' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
       await page.reload();
-      await expect(page.getByRole('heading', { name: 'Nutrition app' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
       expect(failures).toEqual([]);
     });
   });
 }
 
-test('captures the 393 px baseline screenshot', async ({ page }) => {
+test('captures the 393 px first-launch screenshot', async ({ page }) => {
   await page.goto('/nutrition-app/');
-  await expect(page.getByRole('heading', { name: 'Nutrition app' })).toBeVisible();
-  await page.screenshot({ path: 'test-results/screenshots/blank-app-393.png', fullPage: true });
+  await expect(page.getByRole('heading', { level: 1, name: 'Your goal' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/screenshots/first-launch-393.png', fullPage: true });
 });

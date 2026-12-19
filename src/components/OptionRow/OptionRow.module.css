@@ -1,0 +1,71 @@
+/* Option Row: a Food Row-height choice with a check on the chosen one. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-12);
+  min-height: var(--size-food-row);
+  padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-12);
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) ease-out;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--surface-card-hover);
+  }
+}
+
+.row:active {
+  background: var(--surface-card-pressed);
+}
+
+.row:has(.input:focus-visible) {
+  outline: var(--border-width-focus) solid var(--border-focus);
+  outline-offset: calc(-1 * var(--border-width-focus));
+}
+
+.selected {
+  background: var(--surface-brand-muted);
+}
+
+.disabled {
+  cursor: default;
+  color: var(--text-disabled);
+}
+
+.input {
+  position: absolute;
+  width: var(--border-width-hairline);
+  height: var(--border-width-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  composes: bodyStrong from '../../tokens/typography.module.css';
+}
+
+.detail {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.disabled .detail {
+  color: var(--text-disabled);
+}
+
+.check {
+  display: flex;
+  flex: none;
+  width: var(--size-icon-md);
+  color: var(--icon-brand);
+}

@@ -15,7 +15,10 @@ export interface ToastMessage {
   tone?: 'default' | 'error';
 }
 
-/** How long a toast stays when nobody interacts with it. Paused while it is hovered or focused. */
+/**
+ * How long a plain confirmation stays when nobody interacts with it. Paused while it is hovered or
+ * focused. A toast with an action (Undo) and an error stay until dismissed or replaced (M5 review).
+ */
 export const TOAST_DURATION_MS = 10_000;
 
 export interface ToastRegionProps {
@@ -41,7 +44,7 @@ export function ToastRegion({ toasts, onDismiss, duration = TOAST_DURATION_MS }:
       </div>
       <div role="status" aria-live="polite" className={styles.stack}>
         {polite.map((t) => (
-          <ToastItem key={t.id} toast={t} onDismiss={onDismiss} duration={duration} />
+          <ToastItem key={t.id} toast={t} onDismiss={onDismiss} duration={t.action ? null : duration} />
         ))}
       </div>
     </div>

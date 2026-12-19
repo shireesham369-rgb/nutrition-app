@@ -74,7 +74,10 @@ Rationale: the fills stay decorative. Each meaning has a boundary, marker or tex
 | Partial total whose known sum is 0 | not shown in Figma | "Incomplete data" with the missing-food count; the 0 lower bound is kept internally | PR 5 review (nutrition README, clarification 12) |
 | Saved Meal Card values | calories and protein (sample) | calories when shown, plus up to two of the person's priority nutrients | PR 5 review |
 | Status bar, home indicator | drawn in frames | not reproduced | device chrome |
-| Progress trend chart, legend | in frame | not built | screen parts, Milestone 5 |
+| Progress trend chart, legend | solid bars, Logged / No entries legend | solid bars for complete days, dashed outlined bars for "at least" days, a "?" mark for unknown days and a dashed stub for days with no entries; the legend adds "At least" and "Unknown" when the chart shows them | spec: unknown is never 0, incomplete stays distinct (approved M5 plan, 19 Dec) |
+| My Menu list label | "N meals · Recently used" | "N meals · Last edited" | the list is ordered by last edit (a meal's use is not traceable from its logged foods yet); short enough to keep Create meal on the same row at 393 px |
+| Food Details summary | "Today after adding" | "Today after adding", or "Wed, 16 Dec after adding" when logging to a past date | approved M5 refinement: the preview uses the selected date |
+| Focus card copy | sample sentence | factual sentences from the approved Focus rules (targets, limits and ranges handled apart; no percentage or meal comparison when data is incomplete) | approved M5 refinement, 19 Dec |
 
 ## Fonts and icons
 
@@ -86,10 +89,17 @@ Rationale: the fills stay decorative. Each meaning has a boundary, marker or tex
 - End-to-end tests: no horizontal overflow at 320, 360, 393 and 430 px, or at 200% text size. Controls are at least 44×44 px. Focus is visible. The bottom sheet keeps focus inside, scrolls its body, closes on Escape and returns focus. Calorie visibility removes every calorie value and label.
 - Automated checks are supporting evidence, not proof of full WCAG conformance.
 
-## Additional component candidates (not built)
+## Code-only components (approved in the Milestone 5 plan, 19 Dec)
 
-These come from approved V1 functionality without a Figma frame. Each will be proposed when its screen is built:
-- an option list row inside sheets (meal, unit and date pickers);
-- a Switch for calorie visibility in Profile;
-- a month calendar grid (reuses Day Cell);
-- the trend chart (plain SVG, Milestone 5).
+These come from approved V1 functionality without a Figma frame, and are built only from existing tokens:
+- `OptionRow`: an option row inside sheets (meal, unit and goal pickers);
+- `Switch`: calorie visibility in onboarding and Profile;
+- `MonthCalendar`: the month grid, reusing Day Cell (Progress month view and the date picker);
+- `DayLegend`: Logged / No entries, plus the trend chart's At least and Unknown marks;
+- `TrendChart`: plain SVG; days with unknown values or no entries never draw as 0.
+
+## Approved specification clarifications (product owner, 19 Dec 2026)
+
+- **Onboarding is optional throughout.** Every step has Skip, and "Skip for now" on the first step finishes onboarding with no goal, no nutrients, no targets and calories shown. The spec lists the steps of flow K but does not say whether they are required; this is a gap, not a conflict. Home, Nutrition Details and Progress stay useful with no priorities or targets.
+- **Calorie visibility is the last onboarding step** (flow K), on by default.
+- **Preview sample data** exists only in pull request previews, in that preview's own database (`nutrition-app-preview-pr-N`), and asks before replacing data there. Production never offers it.

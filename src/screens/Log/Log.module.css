@@ -1,0 +1,4 @@
+/* Figma: an empty meal card has 12 12 12 20 padding, header only. */
+.emptyMeal {
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-20);
+}

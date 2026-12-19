@@ -1,0 +1,22 @@
+/* Month Calendar: seven 44 px columns of Day Cells, under single-letter weekday labels. */
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.grid {
+  row-gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.weekday {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}

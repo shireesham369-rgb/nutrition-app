@@ -153,7 +153,7 @@ describe('no-result and limited cases', () => {
   it('disambiguates "poha": the groundcherry is labelled as a fruit, and a note explains flattened rice is missing', () => {
     expect(topIds('poha', 5)).toEqual(['sr:173043']);
     expect(label.get('sr:173043')).toBe('Groundcherries (cape gooseberries), raw');
-    for (const q of ['poha', 'Atukulu', 'flattened rice']) expect(searchNote(notes, q)).toMatch(/Flattened rice \(poha\) is not in the food data/);
+    for (const q of ['poha', 'Atukulu', 'flattened rice']) expect(searchNote(notes, q)).toMatch(/Flattened rice \(poha\) is not available in the current food database/);
     expect(searchNote(notes, 'rice')).toBeNull();
   });
 

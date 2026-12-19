@@ -1,0 +1,21 @@
+/* A food line with a stepper (saved meal review, Create meal, recipe builder), as in the Create meal frame. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-12);
+  padding: var(--brand-spacing-spacing-scale-8) 0;
+}
+
+.lineText {
+  display: flex;
+  flex: 1 1 calc(var(--brand-spacing-spacing-scale-96) + var(--brand-spacing-spacing-scale-32));
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The full name wraps here (never truncated), so a long name is always readable. */
+.lineName {
+  composes: titleCard from '../../tokens/typography.module.css';
+  font-weight: var(--brand-typography-font-weight-600);
+}

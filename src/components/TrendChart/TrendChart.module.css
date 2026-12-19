@@ -1,0 +1,96 @@
+/* Trend Chart, as in the Progress frame: bars in the nutrient's colour over a light baseline, the
+   target as a dark line (decision 4: the line carries the meaning, any band is decorative). */
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  margin: 0;
+}
+
+.tone-protein { --bar-colour: var(--progress-protein); }
+.tone-carbs { --bar-colour: var(--progress-carbs); }
+.tone-fat { --bar-colour: var(--progress-fat); }
+.tone-calories { --bar-colour: var(--progress-calories); }
+.tone-default { --bar-colour: var(--progress-fill); }
+
+.plot {
+  position: relative;
+  height: calc(var(--brand-spacing-spacing-scale-96) + var(--brand-spacing-spacing-scale-80));
+  border-bottom: var(--border-width-hairline) solid var(--border-subtle);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bar {
+  fill: var(--bar-colour);
+}
+
+/* Partial: an outlined bar to the lower bound, so "at least" never looks like a complete value. */
+.partial {
+  fill: var(--surface-card);
+  stroke: var(--bar-colour);
+  stroke-width: var(--border-width-marker);
+  stroke-dasharray: var(--brand-spacing-spacing-scale-4) var(--border-width-marker);
+}
+
+.range {
+  fill: var(--progress-range);
+}
+
+.goal {
+  stroke: var(--progress-goal-mark);
+  stroke-width: var(--border-width-marker);
+}
+
+.limit {
+  stroke-dasharray: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-4);
+}
+
+.marks {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+}
+
+.markCell {
+  display: flex;
+  justify-content: center;
+}
+
+.stub {
+  width: 50%;
+  height: var(--size-icon-xs);
+  border: var(--border-width-hairline) dashed var(--border-brand);
+  border-bottom: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-4) var(--brand-corner-radius-radius-scale-4) 0 0;
+}
+
+.unknown {
+  composes: captionStrong from '../../tokens/typography.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  margin-bottom: var(--brand-spacing-spacing-scale-4);
+  border: var(--border-width-hairline) solid var(--border-brand);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  color: var(--text-secondary);
+}
+
+.labels {
+  display: grid;
+}
+
+.label {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+  text-align: center;
+}
