@@ -34,6 +34,11 @@ export interface EntryRecord {
   snapshot: NutritionSnapshot;
   /** Set when a Repeat copied the snapshot of a permanently deleted source: the date the values come from. */
   valuesFrom?: string;
+  /**
+   * Position within the action that created it (0 = first), so a saved meal or a repeat keeps its foods'
+   * order. Absent on entries written before Milestone 6; they keep their earlier order.
+   */
+  position?: number;
   createdAt: string;
   updatedAt: string;
   /** Raised by every edit; an edit based on an older rev is refused (another tab changed it). */
@@ -321,7 +326,7 @@ function resolvedAmount(v: unknown, path: string, p: Problems) {
 // Records
 
 export function validateEntry(v: unknown, path = 'entry', p = new Problems()): Problems {
-  if (!shape(v, path, p, ['id', 'actionId', 'date', 'meal', 'foodKey', 'amount', 'snapshot', 'createdAt', 'updatedAt', 'rev'], ['valuesFrom'])) return p;
+  if (!shape(v, path, p, ['id', 'actionId', 'date', 'meal', 'foodKey', 'amount', 'snapshot', 'createdAt', 'updatedAt', 'rev'], ['valuesFrom', 'position'])) return p;
   id(v.id, `${path}.id`, p);
   id(v.actionId, `${path}.actionId`, p);
   dateKey(v.date, `${path}.date`, p);
@@ -330,6 +335,7 @@ export function validateEntry(v: unknown, path = 'entry', p = new Problems()): P
   resolvedAmount(v.amount, `${path}.amount`, p);
   snapshot(v.snapshot, `${path}.snapshot`, p);
   if (v.valuesFrom !== undefined) dateKey(v.valuesFrom, `${path}.valuesFrom`, p);
+  if (v.position !== undefined) intAtLeast(v.position, `${path}.position`, p, 0);
   timestamp(v.createdAt, `${path}.createdAt`, p);
   timestamp(v.updatedAt, `${path}.updatedAt`, p);
   intAtLeast(v.rev, `${path}.rev`, p, 1);

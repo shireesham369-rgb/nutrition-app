@@ -3,6 +3,7 @@
 import Dexie from 'dexie';
 import { addDays } from '../nutrition/dates.ts';
 import type { NutritionDb } from './db.ts';
+import { entryOrder } from './entries.ts';
 import type { EntryRecord, MealSlot } from './records.ts';
 
 /** The most recent entry of a food: quick add logs at its portion. undefined = no previous portion. */
@@ -50,5 +51,5 @@ export async function repeatSource(db: NutritionDb, meal: MealSlot, date: string
   const last = await db.entries.where('[meal+date]').between([meal, Dexie.minKey], [meal, date], true, false).last();
   if (!last) return undefined;
   const entries = await db.entries.where('[date+meal]').equals([last.date, meal]).toArray();
-  return { date: last.date, entries: entries.sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)) };
+  return { date: last.date, entries: entries.sort(entryOrder) };
 }

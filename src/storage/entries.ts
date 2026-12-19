@@ -84,7 +84,7 @@ export async function addEntries(db: NutritionDb, ctx: WriteContext, action: Add
     throw new StorageError('ExpiredAction', `This was not saved because it is more than ${ACTION_RETENTION_DAYS} days old. Log it again if you still want it.`);
   }
   const at = ctx.now.toISOString();
-  const records: EntryRecord[] = action.items.map((item) => ({
+  const records: EntryRecord[] = action.items.map((item, position) => ({
     id: newId(),
     actionId: action.actionId,
     date: action.date,
@@ -93,6 +93,7 @@ export async function addEntries(db: NutritionDb, ctx: WriteContext, action: Add
     amount: item.amount,
     snapshot: item.snapshot,
     ...(item.valuesFrom ? { valuesFrom: item.valuesFrom } : {}),
+    position,
     createdAt: at,
     updatedAt: at,
     rev: 1,
@@ -241,7 +242,20 @@ export async function pruneActions(db: NutritionDb, now: Date): Promise<number> 
   });
 }
 
-const byCreated = (a: EntryRecord, b: EntryRecord) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : a.id < b.id ? -1 : 1);
+/**
+ * Diary order: time, then action, then position within the action, then id. Foods of one saved meal or
+ * repeat keep their order, and two actions that share a timestamp never interleave. Entries without a
+ * position (written before Milestone 6) fall back to their id, as before.
+ */
+export function entryOrder(a: EntryRecord, b: EntryRecord): number {
+  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? -1 : 1;
+  if (a.actionId !== b.actionId) return a.actionId < b.actionId ? -1 : 1;
+  const pa = a.position ?? Number.MAX_SAFE_INTEGER;
+  const pb = b.position ?? Number.MAX_SAFE_INTEGER;
+  if (pa !== pb) return pa - pb;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+const byCreated = entryOrder;
 function checkDate(d: string) {
   if (!isValidDateKey(d)) throw new StorageError('InvalidRecord', 'Not a calendar date', [String(d)]);
 }

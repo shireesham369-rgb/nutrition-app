@@ -281,3 +281,38 @@ describe('nutrient states survive storage', () => {
   });
 });
 
+
+describe('entry order (saved meal order, M6)', () => {
+  // Ids that sort against the item order, so only the stored position can keep it.
+  const backwards = () => {
+    let n = 1000;
+    return () => `entry-${String(--n).padStart(6, '0')}`;
+  };
+
+  it('keeps the foods of one action in the order they were given, whatever their ids', async () => {
+    const { db, ctx } = await freshDb();
+    const r = await addEntries(db, ctx, lunch('action-0001', [riceItem(), dalItem(), granolaItem()]), backwards());
+    expect(r.entries.map((e) => e.position)).toEqual([0, 1, 2]);
+    const listed = await entriesForMeal(db, TODAY, 'lunch');
+    expect(listed.map((e) => e.foodKey)).toEqual([riceItem().snapshot.source.id, dalItem().snapshot.source.id, granolaItem().snapshot.source.id]);
+    expect((await entriesForDate(db, TODAY)).map((e) => e.id)).toEqual(listed.map((e) => e.id));
+  });
+
+  it('two actions sharing a timestamp never interleave their foods', async () => {
+    const { db, ctx } = await freshDb();
+    const next = backwards();
+    await addEntries(db, ctx, lunch('action-0002', [riceItem(), dalItem()]), next);
+    await addEntries(db, ctx, lunch('action-0001', [granolaItem(), riceItem()]), next);
+    const listed = await entriesForMeal(db, TODAY, 'lunch');
+    expect(listed.map((e) => `${e.actionId}:${e.position}`)).toEqual(['action-0001:0', 'action-0001:1', 'action-0002:0', 'action-0002:1']);
+  });
+
+  it('entries without a position (written before M6) stay valid and keep their id order', async () => {
+    const { db, ctx } = await freshDb();
+    const r = await addEntries(db, ctx, lunch('action-0001'), ids());
+    await db.entries.bulkPut(r.entries.map(({ position: _p, ...e }) => e));
+    const listed = await entriesForMeal(db, TODAY, 'lunch');
+    expect(listed.map((e) => e.id)).toEqual(['entry-000001', 'entry-000002']);
+    expect(listed.every((e) => e.position === undefined)).toBe(true);
+  });
+});
