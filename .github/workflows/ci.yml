@@ -23,10 +23,12 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      # Chromium, Firefox and WebKit (Safari's engine), plus phone emulation (Milestone 7).
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
         env:
           CI: true
+          PW_ENGINES: all
       - uses: actions/upload-artifact@v5
         if: always()
         with:

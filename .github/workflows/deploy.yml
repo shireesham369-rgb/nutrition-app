@@ -1,9 +1,19 @@
 name: Deploy production
 
+# Production publishes only after the full CI suite (every engine) has passed on main (decision D7).
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
+  # By hand: publish main again, or roll production back to an earlier release (a tag such as v1.0.0 or a
+  # commit SHA). See docs/release/rollback.md.
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag or commit to publish (empty: the latest main)'
+        required: false
+        default: ''
 
 permissions: {}
 
@@ -15,12 +25,16 @@ concurrency:
 
 jobs:
   build:
+    # From CI: only a successful run of a push to main. By hand: the ref given, or the latest main.
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v5
         with:
+          # The exact commit CI tested.
+          ref: ${{ github.event.workflow_run.head_sha || inputs.ref || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
