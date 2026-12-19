@@ -122,8 +122,10 @@ test.describe('accessibility', () => {
     await tabTo(page, (el) => /Rice, brown/.test(el.name));
     await expectVisibleFocus(page, 'search result');
     await page.keyboard.press('Enter');
-    // Food details: Add with the keyboard.
-    await tabTo(page, (el) => /^Add to /.test(el.name));
+    // Food details: Add with the keyboard. Wait for the screen to finish loading first: its heading
+    // reads "Add to Lunch" too, so Tab must look for the button.
+    await expect(page.getByRole('button', { name: /^Add to / })).toBeVisible();
+    await tabTo(page, (el) => el.role === 'button' && /^Add to /.test(el.name));
     await expectVisibleFocus(page, 'Add');
     await page.keyboard.press('Enter');
     await expect(page.getByText(/^\d+ added$/)).toHaveText('1 added');
