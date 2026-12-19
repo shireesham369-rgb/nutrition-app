@@ -150,6 +150,11 @@ or meal is refused (no nested recipes in V1).
 11. **Session counter and Undo come from storage.** "[n] added" counts the entries that still exist for the
     session's action ids. A restore or Delete all (any tab) clears the session's actions and every Undo or
     Try again toast.
+12. **The latest Undo survives a reload** (M6 review, 19 Dec). The Undo toast for an action on entries (an add,
+    a repeat, a saved meal, a delete) is kept in this tab's sessionStorage and shown again after a reload while
+    it is still valid: the same epoch, and for an add its action record still exists (within the 7-day retry
+    period) with entries remaining; for a delete, none of its entries is back. Dismissing it, using it, or a
+    newer toast replacing it forgets it.
 
 ## Measured backup sizes (heavy use: 15 entries a day)
 

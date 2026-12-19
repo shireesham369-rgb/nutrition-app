@@ -6,7 +6,7 @@
 // - Each successful action is recorded in the session once, whether it was new or a returned duplicate.
 // - The toast offers Undo of exactly that action's entries.
 import { useCallback, useRef, useState } from 'react';
-import { StorageError, undo, type AddResult, type MealSlot, type NewEntryItem } from '../storage/index.ts';
+import { StorageError, type AddResult, type MealSlot, type NewEntryItem } from '../storage/index.ts';
 import { useAppData } from './AppData.tsx';
 import { logItems, newTap, type Tap } from './logging.ts';
 import { recordAction } from './session.ts';
@@ -52,16 +52,7 @@ export function useLogAction() {
           return result;
         }
         if (request.sessionId) recordAction(request.sessionId, { actionId: tap.actionId, meal: request.meal, date: request.date });
-        toasts.show({
-          message: request.message,
-          action: {
-            label: 'Undo',
-            onClick: () =>
-              void undo(db, writeContext(), result.undo)
-                .then(({ changed }) => toasts.show({ message: changed ? request.undoneMessage : 'Nothing to undo: these entries were already removed.' }))
-                .catch((e) => toasts.showError(e)),
-          },
-        });
+        toasts.showUndo({ message: request.message, undoneMessage: request.undoneMessage, token: result.undo });
         return result;
       } catch (e) {
         const retryable = !(e instanceof StorageError && NOT_RETRYABLE.has(e.code));

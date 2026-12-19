@@ -27,7 +27,8 @@ async function logFood(page: Page, id: string, meal: string, date = localDate())
   const add = page.getByRole('button', { name: /^Add (again )?to / });
   await expect(add).toBeEnabled();
   await add.click();
-  await expect(page.getByRole('status').getByText(/^Added /)).toBeVisible();
+  // Add returns to search once the entry is saved (a kept Undo toast from an earlier add may already show).
+  await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
 }
 
 const mealCard = (page: Page, meal: string) => page.getByRole('region', { name: meal, exact: true });
@@ -254,5 +255,46 @@ test.describe('new M6 states: layout and accessibility (preview sample)', () => 
     await page.getByRole('button', { name: /^Repeat Dinner from/ }).click();
     await expect(page.getByRole('button', { name: /^(Repeat|Add again)$/ })).toBeEnabled();
     await check(page, 'Repeat review');
+  });
+});
+
+test.describe('Undo after a reload (M6 review, 19 Dec)', () => {
+  test('the latest Undo comes back after a reload and removes exactly that action', async ({ page }) => {
+    await skipOnboarding(page);
+    await logFood(page, RICE, 'lunch', localDate(-1));
+    await logFood(page, CHICKEN, 'lunch', localDate(-1));
+    await page.goto(`${BASE}log-food?meal=lunch`);
+    await page.getByRole('button', { name: /^Quick add Rice, brown/ }).click();
+    await expect(counter(page)).toHaveText('1 added');
+    await page.getByRole('button', { name: /^Repeat Lunch from/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /^(Repeat|Add again)$/ }).click();
+    await expect(counter(page)).toHaveText('3 added');
+    await page.reload();
+    await expect(counter(page)).toHaveText('3 added');
+    const undo = page.getByRole('status').getByRole('button', { name: 'Undo' });
+    await expect(page.getByRole('status').getByText(/^Repeated Lunch · 2 foods/)).toBeVisible();
+    await undo.click();
+    await expect(page.getByRole('status').getByText('Removed 2 foods')).toBeVisible();
+    await expect(counter(page)).toHaveText('1 added');
+    await page.goto(`${BASE}log`);
+    await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown/ })).toHaveCount(1);
+    await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Chicken/ })).toHaveCount(0);
+    // Used: a further reload offers no Undo.
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Log' })).toBeVisible();
+    await page.waitForTimeout(300);
+    await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+  });
+
+  test('a dismissed Undo does not come back after a reload', async ({ page }) => {
+    await skipOnboarding(page);
+    await logFood(page, RICE, 'lunch', localDate(-1));
+    await page.goto(`${BASE}log-food?meal=lunch`);
+    await page.getByRole('button', { name: /^Quick add Rice, brown/ }).click();
+    await page.getByRole('status').getByRole('button', { name: 'Dismiss' }).click();
+    await page.reload();
+    await expect(counter(page)).toHaveText('1 added');
+    await page.waitForTimeout(300);
+    await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
   });
 });

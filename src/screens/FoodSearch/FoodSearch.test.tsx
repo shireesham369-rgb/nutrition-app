@@ -165,3 +165,77 @@ describe('saved meals (M6-1)', () => {
     expect((await entriesForMeal(db, TODAY, 'dinner')).map((e) => e.foodKey)).toEqual(order);
   });
 });
+
+describe('Undo after a reload (M6 review, 19 Dec)', () => {
+  // A reload: the page is rebuilt from the same on-device data and this tab's sessionStorage.
+  async function reload(db: NutritionDb, path: string) {
+    cleanup();
+    clearSessionsForTests();
+    await renderApp(db, path);
+  }
+
+  it('brings back the latest Undo, which removes exactly that action\'s entries', async () => {
+    const { db } = await setup();
+    await renderApp(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await quickAdd(/Quick add Rice, brown/));
+    await screen.findByText('1 added');
+    fireEvent.click(await quickAdd(/Quick add Chicken/));
+    await screen.findByText('2 added');
+    // The session id from this tab's storage (the test router keeps the URL in memory).
+    const sid = Object.keys(window.sessionStorage).find((k) => k.startsWith('nutrition-app:session:'))!.slice('nutrition-app:session:'.length);
+    await reload(db, `/log-food?meal=lunch&from=home&s=${sid}`);
+    expect(await screen.findByText('2 added')).toBeTruthy();
+    expect(await screen.findByText(/^Added Chicken/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText(/Removed Chicken/)).toBeTruthy();
+    expect(await screen.findByText('1 added')).toBeTruthy();
+    expect((await lunchToday(db)).map((e) => e.foodKey)).toEqual([RICE]);
+  });
+
+  it('does not bring back an Undo that was dismissed, replaced, made stale by a restore, or expired', async () => {
+    const { db } = await setup();
+    // Dismissed.
+    await renderApp(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await quickAdd(/Quick add Rice, brown/));
+    await screen.findByRole('button', { name: 'Undo' });
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await reload(db, '/');
+    await screen.findByRole('heading', { level: 1, name: 'Today' });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+
+    // Replaced by a plain confirmation (Undo, then "Removed …").
+    await reload(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await quickAdd(/Quick add Chicken/));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await screen.findByText(/Removed Chicken/);
+    await reload(db, '/');
+    await screen.findByRole('heading', { level: 1, name: 'Today' });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+
+    // Expired: the action's record is gone (pruned after the retry period).
+    await reload(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await quickAdd(/Quick add Chicken/));
+    await screen.findByRole('button', { name: 'Undo' });
+    const keys = (await db.meta.toCollection().primaryKeys()) as string[];
+    await act(() => db.meta.bulkDelete(keys.filter((k) => k.startsWith('action:'))));
+    await reload(db, '/');
+    await screen.findByRole('heading', { level: 1, name: 'Today' });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+
+    // Stale: a restore or Delete all changed the epoch.
+    await reload(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await quickAdd(/Quick add Egg|Quick add Rice, brown/));
+    await screen.findByRole('button', { name: 'Undo' });
+    cleanup();
+    const state = await readState(db);
+    await db.meta.put({ ...state, epoch: 'restored-epoch' });
+    clearSessionsForTests();
+    await renderApp(db, '/');
+    await screen.findByRole('heading', { level: 1, name: 'Today' });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+});

@@ -43,7 +43,8 @@ async function logFood(page: Page, id: string, meal: string, date = localDate(),
   const add = page.getByRole('button', { name: /^Add to / });
   await expect(add).toBeEnabled();
   await add.click();
-  await expect(page.getByRole('status').getByText(/^Added /)).toBeVisible();
+  // Add returns to search once the entry is saved (a kept Undo toast from an earlier add may already show).
+  await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
 }
 
 test.describe('first launch', () => {
@@ -89,9 +90,9 @@ test.describe('logging', () => {
 
     await logFood(page, RICE, 'dinner', localDate(-2));
     await page.goto(`${BASE}log?date=${localDate(-2)}`);
-    await expect(page.getByText(/Rice, brown/)).toBeVisible();
+    await expect(page.locator('main').getByText(/Rice, brown/)).toBeVisible();
     await page.goto(`${BASE}log`);
-    await expect(page.getByText(/Rice, brown/)).toHaveCount(0);
+    await expect(page.locator('main').getByText(/Rice, brown/)).toHaveCount(0);
   });
 
   // Regression (M5 review): after picking a past date in Food details, Add saved the entry but left
@@ -117,7 +118,7 @@ test.describe('logging', () => {
     await expect(page.getByRole('button', { name: /^Date/ })).not.toHaveText(/Today/);
     // Back from search returns to where search was opened, not to Food details.
     await page.goto(`${BASE}log?date=${localDate(-1)}`);
-    await expect(page.getByText(/Rice, brown/)).toBeVisible();
+    await expect(page.locator('main').getByText(/Rice, brown/)).toBeVisible();
   });
 
   test('a future date in a link falls back to today', async ({ page }) => {
@@ -175,6 +176,7 @@ test.describe('logging', () => {
     const sheet = page.getByRole('dialog');
     await sheet.getByRole('button', { name: /^Add/ }).click();
     await expect(page.getByRole('status').getByText(/Rice bowl/)).toBeVisible();
+    await expect(sheet).toBeHidden();
     await page.goto(`${BASE}log`);
     await expect(page.getByRole('region', { name: /Dinner/ }).getByText(/Rice, brown/)).toBeVisible();
   });
@@ -307,7 +309,7 @@ test.describe('export and restore', () => {
     await sheet.getByRole('button', { name: 'Replace all data' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
     await page.goto(`${BASE}log`);
-    await expect(page.getByText(/Rice, brown/)).toBeVisible();
+    await expect(page.locator('main').getByText(/Rice, brown/)).toBeVisible();
     await expect(page.getByText(/Chicken breast/)).toHaveCount(0);
   });
 
