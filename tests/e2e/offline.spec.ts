@@ -220,22 +220,16 @@ test.describe('storage limits', () => {
 });
 
 test.describe('updates', () => {
-  // The simulated deploy is shared, so these run one at a time.
-  test.describe.configure({ mode: 'serial' });
-  test.afterEach(async ({ request }) => {
-    await request.get('/__test__/deploy?build=a');
-  });
-
-  test('a new version waits while the app is open, keeps every entry, and applies on the next open', async ({ page, context, request }) => {
+  test('a new version waits while the app is open, keeps every entry, and applies on the next open', async ({ page, context }) => {
     test.setTimeout(90_000);
-    await request.get('/__test__/deploy?build=a');
     await skipOnboarding(page, UPDATE);
     await waitReady(page);
     await addFromSearch(page, UPDATE, 'rice brown', /Rice, brown/);
     await expect(offlineStatus(page)).toHaveAttribute('data-build', 'a');
 
     // Deploy build B, and let the open app find it.
-    await request.get('/__test__/deploy?build=b');
+    // The deploy is simulated for this browser context only (scripts/serve-pages.mjs).
+    await context.addCookies([{ name: '__test_build', value: 'b', url: ORIGIN }]);
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
     await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 60_000 }).toBe(true);
 

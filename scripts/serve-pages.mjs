@@ -19,9 +19,10 @@ const mounts = [
   ['/nutrition-app/', join(root, 'dist')],
 ];
 // Tests only: a simulated deploy for the update tests. /nutrition-app/pr-preview/pr-2/ serves build A
-// (dist-update-a) or build B (dist-update-b, which differs only by BUILD_VARIANT=b), switched with
-// GET /__test__/deploy?build=a|b. It has its own path so other tests running at the same time are unaffected.
-const updateMount = mounts[2];
+// (dist-update-a), or build B (dist-update-b, which differs only by BUILD_VARIANT=b) to a browser context
+// holding the cookie __test_build=b. The switch is per context, so the update test can run in several
+// browser engines at the same time without one engine's deploy reaching another's.
+const updateMount = mounts[2][0];
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -33,8 +34,9 @@ const types = {
   '.webmanifest': 'application/manifest+json',
 };
 
-async function fileFor(pathname) {
-  for (const [prefix, dir] of mounts) {
+async function fileFor(pathname, buildB) {
+  for (const [prefix, mounted] of mounts) {
+    const dir = buildB && prefix === updateMount ? join(root, 'dist-update-b') : mounted;
     if (!pathname.startsWith(prefix)) continue;
     const rel = normalize(decodeURIComponent(pathname.slice(prefix.length)));
     if (rel.startsWith('..')) return null;
@@ -57,22 +59,18 @@ createServer(async (req, res) => {
     req.socket.destroy();
     return;
   }
-  const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
+  const { pathname } = new URL(req.url ?? '/', 'http://localhost');
   if (pathname === '/__test__/blank') {
     res.writeHead(200, { 'Content-Type': types['.html'] }).end('<!doctype html><title>blank</title>');
     return;
   }
-  if (pathname === '/__test__/deploy') {
-    updateMount[1] = join(root, searchParams.get('build') === 'b' ? 'dist-update-b' : 'dist-update-a');
-    res.writeHead(204).end();
-    return;
-  }
+  const buildB = /(?:^|;\s*)__test_build=b(?:;|$)/.test(req.headers.cookie ?? '');
   // Like Pages, a folder address without its trailing slash redirects to it.
-  if (!pathname.endsWith('/') && (await fileFor(`${pathname}/`))) {
+  if (!pathname.endsWith('/') && (await fileFor(`${pathname}/`, buildB))) {
     res.writeHead(301, { Location: `${pathname}/` }).end();
     return;
   }
-  const file = await fileFor(pathname);
+  const file = await fileFor(pathname, buildB);
   if (file) {
     res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
     res.end(await readFile(file));
