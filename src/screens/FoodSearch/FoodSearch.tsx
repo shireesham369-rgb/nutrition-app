@@ -145,8 +145,11 @@ function SearchBody({ data, session, meal, date, dateQuery, text }: { data: Food
   const [repeatOpen, setRepeatOpen] = useState(false);
   const menu = useLiveQuery(() => Promise.all([listMenuItems(db, 'meal'), listMenuItems(db, 'recipe'), listMenuItems(db, 'custom-food')]).then((x) => x.flat()), [db]);
   const menuItems = useMemo(() => (menu.status === 'ready' ? menu.value : []), [menu]);
-  // Search, Recent and quick add show active items only; Repeat also uses archived ones.
+  // Search, Recent and quick add show active items only. A saved meal resolves its foods with archived
+  // items too (they still hold their data), as My Menu and Repeat do.
   const catalog: Catalog = useMemo(() => catalogOf(data, menuItems), [data, menuItems]);
+  const archived = useLiveQuery(() => Promise.all([listMenuItems(db, 'recipe', 'archived'), listMenuItems(db, 'custom-food', 'archived')]).then((x) => x.flat()), [db]);
+  const mealCatalog: Catalog = useMemo(() => catalogOf(data, [...menuItems, ...(archived.status === 'ready' ? archived.value : [])]), [data, menuItems, archived]);
   const q = text.trim();
   const mealLabel = mealName(settings, meal);
   const link = (path: string, extra: Record<string, string | null> = {}) => `${path}${query({ meal, date: dateQuery, s: session.id, ...extra })}`;
@@ -263,7 +266,7 @@ function SearchBody({ data, session, meal, date, dateQuery, text }: { data: Food
           <>
             <SectionLabel>Saved meals</SectionLabel>
             {meals.map((m) => (
-              <MealCard key={m.id} meal={m} catalog={catalog} onLog={() => setReview(m)} />
+              <MealCard key={m.id} meal={m} catalog={mealCatalog} onLog={() => setReview(m)} />
             ))}
           </>
         )}
@@ -323,7 +326,7 @@ function SearchBody({ data, session, meal, date, dateQuery, text }: { data: Food
         <>
           {meals.length > 0 && <SectionLabel>Saved meals</SectionLabel>}
           {meals.map((m) => (
-            <MealCard key={m.id} meal={m} catalog={catalog} onLog={() => setReview(m)} />
+            <MealCard key={m.id} meal={m} catalog={mealCatalog} onLog={() => setReview(m)} />
           ))}
           {rows.length > 0 && <SectionLabel>Recipes and custom foods</SectionLabel>}
           {rows.length > 0 && renderRows(rows)}
@@ -345,7 +348,7 @@ function SearchBody({ data, session, meal, date, dateQuery, text }: { data: Food
         />
       )}
       <div className={styles.body}>{body}</div>
-      <SavedMealReviewSheet meal={review} catalog={catalog} session={{ meal, date, id: session.id }} onClose={() => setReview(null)} />
+      <SavedMealReviewSheet meal={review} catalog={mealCatalog} session={{ meal, date, id: session.id }} onClose={() => setReview(null)} />
       {repeatOpen && repeat && <RepeatReviewSheet meal={meal} date={date} source={repeat} sessionId={session.id} onClose={() => setRepeatOpen(false)} />}
     </>
   );

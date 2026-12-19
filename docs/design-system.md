@@ -77,6 +77,11 @@ Rationale: the fills stay decorative. Each meaning has a boundary, marker or tex
 | Progress trend chart, legend | solid bars, Logged / No entries legend | solid bars for complete days, dashed outlined bars for "at least" days, a "?" mark for unknown days and a dashed stub for days with no entries; the legend adds "At least" and "Unknown" when the chart shows them | spec: unknown is never 0, incomplete stays distinct (approved M5 plan, 19 Dec) |
 | My Menu list label | "N meals · Recently used" | "N meals · Last edited" | the list is ordered by last edit (a meal's use is not traceable from its logged foods yet); short enough to keep Create meal on the same row at 393 px |
 | Food Details summary | "Today after adding" | "Today after adding", or "Wed, 16 Dec after adding" when logging to a past date | approved M5 refinement: the preview uses the selected date |
+| Food search section label | "Recent and frequent foods" | "Recent in [Meal]" (foods logged in this meal in the last 30 days), then "Recent" | spec "History-based ordering" (M6) |
+| Food search, after the first add | no footer | Action Bar with "[n] added" and Done; X stays as drawn | spec "Logging session" (M6 decision 1) |
+| Food search, Repeat | not drawn | a text Food Row at the top for the session's meal: "Repeat [Meal] from [day]", "[n] foods · review before adding" | spec "Repeat a previous meal" (M6) |
+| Log, empty meal card | header only | header plus a tertiary "Repeat [Meal] from [day]" button when an earlier meal in that slot exists (empty cards only) | spec empty-state table (M6 decision 3) |
+| Food Row note, Food details, review sheets | not drawn | "Already logged in [Meal]" caption, and the action reads "Add again" | spec "Duplicates" (M6) |
 | Focus card copy | sample sentence | factual sentences from the approved Focus rules (targets, limits and ranges handled apart; no percentage or meal comparison when data is incomplete) | approved M5 refinement, 19 Dec |
 
 ## Fonts and icons
@@ -99,6 +104,8 @@ These come from approved V1 functionality without a Figma frame, and are built o
 - `TrendChart`: plain SVG; days with unknown values or no entries never draw as 0.
 
 ## Approved specification clarifications (product owner, 19 Dec 2026)
+
+- **Milestone 6 sheets and states** have no Figma frame and are built from existing components only: the Repeat review sheet (the saved meal review rows in a Bottom Sheet, with "Updated since [date]", "Values from [date]" and "Choose a portion" captions), the error toast with Try again (Toast with action), and the review sheets' Action Bar summary naming every excluded food.
 
 - **Onboarding is optional throughout.** Every step has Skip, and "Skip for now" on the first step finishes onboarding with no goal, no nutrients, no targets and calories shown. The spec lists the steps of flow K but does not say whether they are required; this is a gap, not a conflict. Home, Nutrition Details and Progress stay useful with no priorities or targets.
 - **Calorie visibility is the last onboarding step** (flow K), on by default.

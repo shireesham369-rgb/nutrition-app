@@ -51,6 +51,11 @@ and the round-trip tests prove the states survive storage, reloads, backups and 
     longer be accepted, and the prune cutoff is remembered: a stale pending action can never be replayed. A tap time more than 5 minutes in
     the future, or a missing one, is refused. A pending action first saved late (for example 6 days after
     the tap) is accepted, and its retries stay recognised until 7 days after the tap.
+- **Order within an action (Milestone 6).** Each entry stores `position`, its place in the action that
+  wrote it (0 = first). Entry lists sort by `createdAt`, then `actionId`, then `position`, then `id`
+  (`entryOrder`), so a saved meal or a repeat keeps its foods' order, and two actions that share a timestamp
+  never interleave. `position` is optional and not indexed: entries and backups made before it existed stay
+  valid and keep their earlier order, and no schema version change was needed.
 - **Undo.** An add's Undo removes exactly that action's remaining entries and marks the action undone. A
   delete's Undo puts the same records back, and is refused if they already exist again.
 - **Stale edits.** Entries carry `rev`, My Menu items `version`, goals and settings `rev`. An edit names the
@@ -133,6 +138,18 @@ or meal is refused (no nested recipes in V1).
    are accepted, because their snapshots are self-contained; recipes and saved meals pointing to a missing
    item are accepted with a warning and resolve as missing data. A recipe whose ingredient is a recipe or meal
    is still refused.
+
+## Approved clarifications (product owner, 19 Dec 2026, Milestone 6)
+
+9. **Returning to Log after a logging session** (decision 4). If the session added nothing, Log keeps its
+   original date, meal and scroll position. If it added food, Log opens at the last destination whose entries
+   still exist (its date, scrolled to its meal). Spec flow B says "Done returns to that diary section"; when
+   the meal or date was changed and food was added, the spec does not say which section is meant, so this is
+   a clarification, not a conflict. The spec copy is unchanged.
+10. **Entry position field** (decision 5), as described under "Writes, duplicates and Undo".
+11. **Session counter and Undo come from storage.** "[n] added" counts the entries that still exist for the
+    session's action ids. A restore or Delete all (any tab) clears the session's actions and every Undo or
+    Try again toast.
 
 ## Measured backup sizes (heavy use: 15 entries a day)
 

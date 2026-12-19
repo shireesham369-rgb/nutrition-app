@@ -120,7 +120,7 @@ function Review({ meal, date, source, sessionId, onClose, lines: initial, failed
             <li key={l.entry.id} className={styles.line}>
               <div className={styles.lineText}>
                 <p className={styles.lineName}>{name}</p>
-                <p className={shared.caption}>{l.kind === 'needs-portion' ? 'Choose a portion' : amountText(l.amount)}</p>
+                {l.kind !== 'needs-portion' && <p className={shared.caption}>{amountText(l.amount)}</p>}
                 {n && <p className={shared.caption}>{n}</p>}
               </div>
               {l.kind === 'needs-portion' ? (
