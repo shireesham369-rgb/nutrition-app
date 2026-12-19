@@ -16,6 +16,8 @@
   flex-direction: column;
   gap: var(--brand-spacing-spacing-scale-16);
   padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-24);
+  /* Room for toasts while they show, so they never cover the last controls (Toast: --toast-space). */
+  padding-bottom: calc(var(--brand-spacing-spacing-scale-24) + var(--toast-space, 0px));
 }
 
 .header {

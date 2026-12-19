@@ -55,6 +55,11 @@ button:disabled {
   cursor: default;
 }
 
+/* A control focused from the keyboard scrolls clear of any toast (Toast: --toast-reach). */
+html {
+  scroll-padding-bottom: var(--toast-reach, 0px);
+}
+
 :focus-visible {
   outline: var(--border-width-focus) solid var(--border-focus);
   outline-offset: var(--focus-offset);

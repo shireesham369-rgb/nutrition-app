@@ -35,8 +35,9 @@ export interface ToastRegionProps {
 export function ToastRegion({ toasts, onDismiss, duration = TOAST_DURATION_MS }: ToastRegionProps) {
   const polite = toasts.filter((t) => t.tone !== 'error');
   const errors = toasts.filter((t) => t.tone === 'error');
+  const region = useToastSpace(toasts.length > 0);
   return (
-    <div className={styles.region}>
+    <div ref={region} className={styles.region}>
       <div role="alert" className={styles.stack}>
         {errors.map((t) => (
           <ToastItem key={t.id} toast={t} onDismiss={onDismiss} duration={null} />
@@ -49,6 +50,40 @@ export function ToastRegion({ toasts, onDismiss, duration = TOAST_DURATION_MS }:
       </div>
     </div>
   );
+}
+
+/**
+ * While toasts show, the page gets room for them, so they never cover its last controls or a focused
+ * control (WCAG 2.2, 2.4.11 Focus Not Obscured; Milestone 7). --toast-space is the toasts' own height
+ * plus their gap, added under the screen content; --toast-reach is how far they reach up from the
+ * bottom of the window, used as scroll padding.
+ */
+function useToastSpace(showing: boolean) {
+  const region = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = region.current;
+    const root = document.documentElement;
+    const clear = () => {
+      root.style.removeProperty('--toast-space');
+      root.style.removeProperty('--toast-reach');
+    };
+    if (!el || !showing || typeof ResizeObserver === 'undefined') return clear;
+    const set = () => {
+      const rect = el.getBoundingClientRect();
+      root.style.setProperty('--toast-space', `calc(${rect.height}px + var(--brand-spacing-spacing-scale-8))`);
+      root.style.setProperty('--toast-reach', `calc(${Math.max(0, window.innerHeight - rect.top)}px + var(--brand-spacing-spacing-scale-8))`);
+    };
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    window.addEventListener('resize', set);
+    set();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', set);
+      clear();
+    };
+  }, [showing]);
+  return region;
 }
 
 function ToastItem({ toast, onDismiss, duration }: { toast: ToastMessage; onDismiss: (id: string) => void; duration: number | null }) {

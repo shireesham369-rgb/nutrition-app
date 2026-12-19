@@ -1,9 +1,9 @@
-// Real-browser storage tests (approved decision 2), run against real IndexedDB in Chromium through the
-// test-only harness. WebKit/Safari is verified in the Milestone 7 release acceptance.
+// Real-browser storage tests (approved decision 2), run against real IndexedDB through the test-only
+// harness: in Chromium here, and in Chromium, Firefox and WebKit in GitHub Actions (Milestone 7).
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const HARNESS = '/nutrition-app/__storage-harness__/';
 
@@ -67,16 +67,17 @@ test.describe('storage in a real browser', () => {
     expect(after.find((e) => e.foodKey === 'sr:100001')!.snapshot.nutrients.addedSugar.value).toBe(0);
   });
 
-  test('entries persist after the browser is closed and opened again', async ({ baseURL }) => {
+  test('entries persist after the browser is closed and opened again', async ({ baseURL, playwright, browserName }) => {
+    const engine = playwright[browserName];
     const profile = mkdtempSync(join(tmpdir(), 'nutrition-profile-'));
     try {
-      let context = await chromium.launchPersistentContext(profile, { baseURL });
+      let context = await engine.launchPersistentContext(profile, { baseURL });
       let page = context.pages()[0] ?? (await context.newPage());
       await openHarness(page);
       const saved = await addLunch(page, 'action-0001', ['rice', 'bar']);
       await context.close();
 
-      context = await chromium.launchPersistentContext(profile, { baseURL });
+      context = await engine.launchPersistentContext(profile, { baseURL });
       page = context.pages()[0] ?? (await context.newPage());
       await openHarness(page);
       expect((await readAll(page)).map((e) => e.id).sort()).toEqual(saved.map((e) => e.id).sort());
@@ -208,7 +209,7 @@ test.describe('storage in a real browser', () => {
     expect(result).toEqual({ failure: 'QuotaExceeded', count: 1, unchanged: true });
   });
 
-  for (const [label, days] of [['1 year', 365], ['5 years', 5 * 365]] as const) test(`${label} of heavy use: backup size and timing in Chromium`, async ({ page }) => {
+  for (const [label, days] of [['1 year', 365], ['5 years', 5 * 365]] as const) test(`${label} of heavy use: backup size and timing`, async ({ page, browserName }) => {
     test.setTimeout(120_000);
     await openHarness(page);
     const m = await page.evaluate(async (days) => {
@@ -235,7 +236,7 @@ test.describe('storage in a real browser', () => {
       const heapMb = ((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0) / 1048576;
       return { count, mb: backup.bytes / 1048576, generate: t1 - t0, validate: t2 - t1, restore: t3 - t2, heapMb };
     }, days);
-    console.log(`Chromium, ${label} (15 a day): ${m.count} entries, ${m.mb.toFixed(1)} MB; generate ${Math.round(m.generate)} ms, validate ${Math.round(m.validate)} ms, restore ${Math.round(m.restore)} ms; JS heap after ${Math.round(m.heapMb)} MB`);
+    console.log(`${browserName}, ${label} (15 a day): ${m.count} entries, ${m.mb.toFixed(1)} MB; generate ${Math.round(m.generate)} ms, validate ${Math.round(m.validate)} ms, restore ${Math.round(m.restore)} ms; JS heap after ${Math.round(m.heapMb)} MB`);
     expect(m.count).toBe(days * 15 + 3);
     expect(m.mb).toBeLessThan(50);
   });
