@@ -26,6 +26,8 @@ iOS 17 and later. Older browsers may work but are not tested.
 - Real devices: a Google Pixel 9a (Chrome) and an iPhone 13 (Safari) passed the main flows, including
   install, offline use, backup and restore of up to five years of logs, VoiceOver, TalkBack and large text.
   Desktop Chrome and Safari passed a smoke test. Exact timings and OS versions were not recorded.
+- Production (20 Dec 2026): the live smoke test passed, and installation and offline logging passed on
+  the Pixel 9a and iPhone 13 at the production address.
 
 ## Known limitations
 
@@ -38,6 +40,12 @@ iOS 17 and later. Older browsers may work but are not tested.
 - Recovery from interrupted caching and low storage is tested end to end in Chromium only.
 - Not in V1: barcode, photo, voice and natural-language logging; AI coaching; meal planning; check-ins;
   nested recipes; automatic tags.
+
+## Pending checks
+
+- **Updates (device checklist 4.1 and 4.2):** keeping the app open while a new version deploys, then
+  closing every window and reopening. These need the next deployed version and are pending. The update
+  behaviour is tested automatically in Chromium, Firefox and WebKit.
 
 ## Data sources
 

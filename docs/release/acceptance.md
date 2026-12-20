@@ -57,7 +57,7 @@ different kinds of evidence (approved safeguard 6):
 | M7-17 | 200% text and 320 px with no lost content; VoiceOver and TalkBack | `screens.spec.ts` overflow test; devices | Pass | Pass | Pass: VoiceOver, TalkBack and large text on both |
 | M7-18 | Spec criteria and M0 to M6 criteria still pass | this file | See above | Pass | n/a |
 | M7-19 | Screens match approved baselines, except the reviewed Profile additions | `visual.spec.ts` | Pass | Chromium only | Approved by the product owner (20 Dec) |
-| M7-20 | No request to another site; production passes the live smoke test | `offline.spec.ts` network log; live smoke test after merge | Network log: pass | Pass | Smoke test after merge |
+| M7-20 | No request to another site; production passes the live smoke test | `offline.spec.ts` network log; live smoke test after merge | Network log: pass | Pass | Production smoke test passed (20 Dec) |
 
 ## Earlier milestones
 
@@ -145,9 +145,10 @@ No pre-merge blocker is open. The product owner merges PR 8.
 
 ### After merge (separate from acceptance of this pull request)
 
-1. Deploy runs after CI passes on `main`; then the **production smoke test** (M7-20), run by Claude.
-2. On the production address: install, the offline check, and the **update checks 4.1 and 4.2**, which
-   need a later deploy to test.
+1. Deploy runs after CI passes on `main`; then the **production smoke test** (M7-20), run by Claude:
+   **passed** on 20 Dec (commit 2463afb).
+2. On the production address: install and offline logging **passed** on the Pixel 9a and iPhone 13
+   (20 Dec). The **update checks 4.1 and 4.2 are pending**: they need the next deployed version.
 3. **Tag v1.0.0 and the GitHub release**, only on the product owner's go-ahead (D7).
 4. If anything fails in production: `rollback.md`.
 
