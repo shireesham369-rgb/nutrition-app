@@ -23,6 +23,8 @@ async function logRice(page: Page, meal = 'lunch') {
 
 async function axe(page: Page, label: string) {
   await page.waitForTimeout(250);
+  // Colour contrast is only meaningful once toasts and sheets have finished fading in.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(
     results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),

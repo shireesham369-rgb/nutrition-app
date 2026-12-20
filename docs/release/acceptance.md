@@ -108,7 +108,11 @@ performance and visual comparison.
   it never answers. The real prompt, and the Profile text after "Not now", are on the device checklist.
 - **Visual comparison is Chromium only**, against baselines of CI's own (text renders slightly wider there
   than in the Claude cloud; the cloud keeps its own copies).
-- **One unexplained WebKit failure:** in one of five CI runs, the WebKit offline journey did not find
-  "Egg, whole, raw" in offline search; it passed in the other four, and in every Chromium and Firefox run.
-  CI now prints the page of any failed test, so if it happens again the cause can be read from the log.
-
+- **WebKit search text race (found and fixed in M7):** in about 1 in 20 WebKit runs, text typed into
+  Food search while its first results were still rendering was replaced by an empty field (the same field
+  and session; the food data had loaded offline correctly). It was an app defect in the controlled search
+  field, made visible by Playwright typing a whole query at once. The field now keeps what was typed and
+  reports any text it missed (`SearchField.test.tsx`). Whether a person typing on an iPhone could hit it
+  is on the device checklist (type quickly as search opens, offline and online).
+- **Axe contrast checks wait for animations:** in one WebKit run, axe measured a toast's Undo button while
+  the toast was still fading in. Axe now runs once animations have finished.

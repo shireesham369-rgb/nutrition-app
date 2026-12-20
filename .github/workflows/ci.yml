@@ -29,18 +29,6 @@ jobs:
         env:
           CI: true
           PW_ENGINES: all
-      # TEMPORARY (investigation, to be reverted): repeat the WebKit offline journey to catch the rare failure.
-      - name: Repeat WebKit offline journey
-        if: always()
-        continue-on-error: true
-        run: npx playwright test tests/e2e/zz-race.spec.ts --project=webkit --project=iphone-15 --reporter=line
-        env:
-          CI: true
-          PW_ENGINES: all
-          RACE: 1
-      - name: Print repeat failures
-        if: always()
-        run: find test-results -name error-context.md -exec sh -c 'echo "=== $1"; head -c 20000 "$1"; echo' _ {} \;
       # Visual baselines CI did not have yet (see tests/e2e/visual.spec.ts): print them, so they can be
       # reviewed and committed, and keep them with the results below.
       - name: Print new visual baselines

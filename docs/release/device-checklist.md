@@ -68,6 +68,7 @@ Use the preview's Profile → Load sample data, then Export backup and Restore, 
 | 6.1 | Reopen the installed app to Home | 2 s | | |
 | 6.2 | Open Log food and type "rice" until results show | 3 s | | |
 | 6.3 | Typing in search feels immediate | 0.1 s a key | | |
+| 6.4 | Reload, open Log food and start typing "egg" at once, before results show (once online, once offline) | Every letter stays in the field and results match it | | |
 
 ## 7. Screen readers
 
