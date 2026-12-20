@@ -30,7 +30,7 @@ import {
 import { useBack } from '../../app/params.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { databaseNameFor, isPreviewBuild } from '../../app/dbName.ts';
-import { longDate } from '../../app/dates.ts';
+import { longDate, longDateWithYear } from '../../app/dates.ts';
 import { useFoodData, catalogOf } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { loadSampleData } from '../../app/sampleData.ts';
@@ -496,7 +496,7 @@ function DataSection() {
           <div className={shared.stackTight}>
             <p className={shared.cardMeta}>
               Backup from {longDate(localDateKey(new Date(preview.exportedAt)))}: {countsText(preview.counts)}
-              {preview.dateRange ? `, logged ${longDate(preview.dateRange.from)} to ${longDate(preview.dateRange.to)}` : ''}.
+              {preview.dateRange ? `, logged ${longDateWithYear(preview.dateRange.from)} to ${longDateWithYear(preview.dateRange.to)}` : ''}.
             </p>
             {preview.warnings.map((w) => (
               <DataNote key={w} tone="warning">

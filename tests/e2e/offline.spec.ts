@@ -96,6 +96,8 @@ test.describe('offline use', () => {
     await page.getByTestId('restore-file').setInputFiles(file);
     const sheet = page.getByRole('dialog', { name: 'Replace all data with this backup?' });
     await expect(sheet.getByText(/2 entries/)).toBeVisible();
+    // A single-date backup still names the year on both dates (dates can span years).
+    await expect(sheet.getByText(/logged \w{3}, \d{1,2} \w+ \d{4} to \w{3}, \d{1,2} \w+ \d{4}\./)).toBeVisible();
     await sheet.getByRole('button', { name: 'Replace all data' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
     await page.goto(`${BASE}log`);

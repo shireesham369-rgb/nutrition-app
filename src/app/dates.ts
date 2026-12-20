@@ -24,6 +24,11 @@ export function longDate(key: string): string {
   return `${WEEKDAY.format(toDate(key))}, ${DAY_MONTH.format(toDate(key))}`;
 }
 
+/** "Wed, 16 December 2026": longDate with the year, where dates can span years (the restore confirmation). */
+export function longDateWithYear(key: string): string {
+  return `${longDate(key)} ${toDate(key).getFullYear()}`;
+}
+
 /** "Wednesday 16 December", for screen readers. */
 export function spokenDate(key: string): string {
   return `${WEEKDAY_LONG.format(toDate(key))} ${DAY_MONTH.format(toDate(key))}`;

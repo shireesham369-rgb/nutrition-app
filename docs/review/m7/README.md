@@ -19,3 +19,10 @@ a toast, built from existing components and Mapped tokens. Each addition is list
 | The browser agreed to keep data | Data Note (success tone) | [profile-storage-kept.png](profile-storage-kept.png) |
 
 The visual regression baselines for every screen are in `tests/e2e/visual.spec.ts-snapshots/`.
+
+Added on 20 Dec (product owner request): the restore confirmation now names the year on both dates of
+the logged range, including single-date backups. Shown with the 5-year test backup.
+
+| State | Closest Figma frame | Screenshot |
+|---|---|---|
+| Restore confirmation with years in the date range | Bottom Sheet (no Figma frame for restore) | [sheet-restore-confirm-years.png](sheet-restore-confirm-years.png) |
