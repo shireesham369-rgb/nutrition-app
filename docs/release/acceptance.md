@@ -17,42 +17,42 @@ different kinds of evidence (approved safeguard 6):
 
 | # | Criterion | Proved by | Chromium (cloud) | Engines (CI) | Devices |
 |---|---|---|---|---|---|
-| 1 | No screen shows 0 for an unknown; partial totals read "at least" with a count | `src/nutrition/*.test.ts`; `screens.spec.ts` "a custom food with blank values gives at least totals, never 0" | Pass | See PR 8 CI | Not run |
+| 1 | No screen shows 0 for an unknown; partial totals read "at least" with a count | `src/nutrition/*.test.ts`; `screens.spec.ts` "a custom food with blank values gives at least totals, never 0" | Pass | Pass | Not run |
 | 2 | Editing or archiving a food, recipe or meal leaves past entries unchanged | `src/storage/menu.test.ts`; `compat.test.ts` | Pass (unit) | Pass (unit) | n/a |
-| 3 | A rapid double tap on +, Add or Repeat creates one set of entries | `flows.spec.ts` "a rapid double tap…"; `entries.test.ts` | Pass | See PR 8 CI | Not run |
-| 4 | Adding the same food twice on purpose creates two entries | `flows.spec.ts` "…adding again on purpose creates another" | Pass | See PR 8 CI | Not run |
-| 5 | Undo removes exactly the entries that action created | `flows.spec.ts` Undo tests; `entries.test.ts` | Pass | See PR 8 CI | Not run |
-| 6 | Done never creates, removes or marks anything | `flows.spec.ts` session tests; `session.test.ts` | Pass | See PR 8 CI | Not run |
-| 7 | Search, saved meals and Repeat use the session's meal and date; no future dates | `screens.spec.ts` past and future date tests; `flows.spec.ts` | Pass | See PR 8 CI | Not run |
-| 8 | Saved meals with any tags, or none, log into any meal | `screens.spec.ts` "a saved meal logs into a meal its tags do not name" | Pass | See PR 8 CI | Not run |
-| 9 | Progress averages count logged days only, labelled "Average logged intake" | `screens.spec.ts` Progress tests; `Progress.test.tsx` | Pass | See PR 8 CI | Not run |
-| 10 | Core logging works with an empty My Menu | `flows.spec.ts` "every flow but saved meals works with an empty My Menu" | Pass | See PR 8 CI | Not run |
+| 3 | A rapid double tap on +, Add or Repeat creates one set of entries | `flows.spec.ts` "a rapid double tap…"; `entries.test.ts` | Pass | Pass | Not run |
+| 4 | Adding the same food twice on purpose creates two entries | `flows.spec.ts` "…adding again on purpose creates another" | Pass | Pass | Not run |
+| 5 | Undo removes exactly the entries that action created | `flows.spec.ts` Undo tests; `entries.test.ts` | Pass | Pass | Not run |
+| 6 | Done never creates, removes or marks anything | `flows.spec.ts` session tests; `session.test.ts` | Pass | Pass | Not run |
+| 7 | Search, saved meals and Repeat use the session's meal and date; no future dates | `screens.spec.ts` past and future date tests; `flows.spec.ts` | Pass | Pass | Not run |
+| 8 | Saved meals with any tags, or none, log into any meal | `screens.spec.ts` "a saved meal logs into a meal its tags do not name" | Pass | Pass | Not run |
+| 9 | Progress averages count logged days only, labelled "Average logged intake" | `screens.spec.ts` Progress tests; `Progress.test.tsx` | Pass | Pass | Not run |
+| 10 | Core logging works with an empty My Menu | `flows.spec.ts` "every flow but saved meals works with an empty My Menu" | Pass | Pass | Not run |
 | 11 | Screens match the frozen Figma references | M5 and M6 visual approval; `visual.spec.ts` baselines (D4) | Pass | Chromium only | Your review |
 
 ## Milestone 7 criteria
 
 | ID | Criterion | Proved by | Chromium (cloud) | Engines (CI) | Devices |
 |---|---|---|---|---|---|
-| M7-1 | After one online visit, everything works offline, after a reload and from a deep link | `offline.spec.ts` "after one online visit…", "repeat a previous meal offline" | Pass | See PR 8 CI | Not run |
-| M7-2 | Search works offline though never opened online | same test | Pass | See PR 8 CI | Not run |
+| M7-1 | After one online visit, everything works offline, after a reload and from a deep link | `offline.spec.ts` "after one online visit…", "repeat a previous meal offline" | Pass | Pass (WebKit: offline simulated by the server, see below) | Not run |
+| M7-2 | Search works offline though never opened online | same test | Pass | Pass | Not run |
 | M7-3 | "Ready offline" only after every file is confirmed cached | `offline.test.ts`; `OfflineStatus.test.tsx`; `offline.spec.ts` recovery tests | Pass | Unit: pass. Recovery E2E: Chromium only | Not run |
 | M7-4 | Private or unsupported modes say offline is not available | `offline.test.ts` (SecurityError, no service worker); `OfflineStatus.test.tsx` | Pass (unit) | Pass (unit) | Not run (Firefox private window on the checklist) |
-| M7-5 | An update applies on the next open, with no prompt, no lost entries and no mixed versions | `offline.spec.ts` "a new version waits…"; `FoodData.test.ts` | Pass | See PR 8 CI | Not run |
-| M7-6 | Production and preview workers, caches and databases never affect each other | `scope.test.ts`; `offline.spec.ts` preview test; `dbName.test.ts` | Pass | See PR 8 CI | n/a |
+| M7-5 | An update applies on the next open, with no prompt, no lost entries and no mixed versions | `offline.spec.ts` "a new version waits…"; `FoodData.test.ts` | Pass | Pass | Not run |
+| M7-6 | Production and preview workers, caches and databases never affect each other | `scope.test.ts`; `offline.spec.ts` preview test; `dbName.test.ts` | Pass | Pass | n/a |
 | M7-7 | Installs from Chrome on Android and Safari on iPhone, full screen, data kept | `pwa.test.ts` manifest; devices | Manifest: pass | Manifest: pass | Not run |
 | M7-8 | Install help matches the browser and hides once installed | `install.test.ts`; review screenshots | Pass | Pass (unit) | Not run |
-| M7-9 | Persistence only from the Profile button; Profile reports the browser's real answer | `OfflineStatus.test.tsx` (D3); `storage.spec.ts` persistence test | Pass | See PR 8 CI | Not run |
-| M7-10 | A full disk gives the out-of-space toast; nothing unsaved shown as saved | `offline.spec.ts` "a full disk…" (simulated); `storage.spec.ts` failed transaction | Pass | See PR 8 CI | Not run |
-| M7-11 | Storage suite passes in Firefox and WebKit; save versus download reported correctly | `storage.spec.ts`; `screens.spec.ts` export test | Pass (Chromium) | See PR 8 CI | Not run |
+| M7-9 | Persistence only from the Profile button; Profile reports the browser's real answer | `OfflineStatus.test.tsx` (D3); `storage.spec.ts` persistence test | Pass | Pass | Not run |
+| M7-10 | A full disk gives the out-of-space toast; nothing unsaved shown as saved | `offline.spec.ts` "a full disk…" (simulated); `storage.spec.ts` failed transaction | Pass | Pass | Not run |
+| M7-11 | Storage suite passes in Firefox and WebKit; save versus download reported correctly | `storage.spec.ts`; `screens.spec.ts` export test | Pass (Chromium) | Pass (Firefox: prompt answered by a test setting, see below) | Not run |
 | M7-12 | Backup timings for 1 and 5 years on a mid-range Android and an iPhone | `device-checklist.md` section 5 | n/a | n/a | Not run |
 | M7-13 | Performance budgets (D6) met at 4× CPU slowdown | `performance.spec.ts` (results below) | 9 of 9 met | Chromium only | Not run |
-| M7-14 | Full E2E suite passes in all three engines | CI | Chromium: pass | See PR 8 CI | n/a |
-| M7-15 | axe finds no WCAG 2.2 AA violations on any screen, sheet or state | `screens.spec.ts` axe tests; `accessibility.spec.ts` | Pass | See PR 8 CI | n/a |
-| M7-16 | Logging works by keyboard alone with visible focus; sheets trap and return focus | `accessibility.spec.ts` keyboard and sheet tests | Pass (after two fixes) | See PR 8 CI | Not run |
-| M7-17 | 200% text and 320 px with no lost content; VoiceOver and TalkBack | `screens.spec.ts` overflow test; devices | Pass | See PR 8 CI | Not run |
-| M7-18 | Spec criteria and M0 to M6 criteria still pass | this file | See above | See PR 8 CI | n/a |
+| M7-14 | Full E2E suite passes in all three engines | CI | Chromium: pass | Pass: Chromium 81, Firefox 72, WebKit 72, Pixel 7 19, iPhone 15 16 (skips listed below) | n/a |
+| M7-15 | axe finds no WCAG 2.2 AA violations on any screen, sheet or state | `screens.spec.ts` axe tests; `accessibility.spec.ts` | Pass | Pass | n/a |
+| M7-16 | Logging works by keyboard alone with visible focus; sheets trap and return focus | `accessibility.spec.ts` keyboard and sheet tests | Pass (after two fixes) | Pass | Not run |
+| M7-17 | 200% text and 320 px with no lost content; VoiceOver and TalkBack | `screens.spec.ts` overflow test; devices | Pass | Pass | Not run |
+| M7-18 | Spec criteria and M0 to M6 criteria still pass | this file | See above | Pass | n/a |
 | M7-19 | Screens match approved baselines, except the reviewed Profile additions | `visual.spec.ts` | Pass | Chromium only | Your review |
-| M7-20 | No request to another site; production passes the live smoke test | `offline.spec.ts` network log; live smoke test after merge | Network log: pass | See PR 8 CI | Smoke test after merge |
+| M7-20 | No request to another site; production passes the live smoke test | `offline.spec.ts` network log; live smoke test after merge | Network log: pass | Pass | Smoke test after merge |
 
 ## Earlier milestones
 
@@ -84,6 +84,10 @@ The test server sends files uncompressed; GitHub Pages compresses them, so the r
 is smaller. The offline cache holds 7.1 MB (22 files). A 4× slowdown of a desktop CPU stands in for a
 mid-range phone; it is not a phone. Real phones are timed in `device-checklist.md`.
 
+CI run for this table: GitHub Actions run 50557758456 on commit c8edda2 (260 passed, 51 skipped, 0 failed).
+Skipped by design outside Chromium: the review-screenshot scripts (run on request), the recovery tests,
+performance and visual comparison.
+
 ## Known limitations
 
 - **Interrupted caching, missing files and low-storage recovery** are tested end to end in Chromium only,
@@ -96,3 +100,15 @@ mid-range phone; it is not a phone. Real phones are timed in `device-checklist.m
   [WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849)). The install help says so and points to
   backup and restore.
 - **Persistent storage is best effort** in every browser. The app never says the data is permanent.
+- **Offline in WebKit is simulated differently.** Playwright's offline switch in WebKit also fails pages the
+  service worker answers from its cache, so in WebKit the test server drops the browser's connections
+  instead. `navigator.onLine` stays true there, so WebKit's own offline signal is untested until the device
+  pass (iPhone Safari and the Home Screen app, airplane mode).
+- **Firefox's persistent-storage prompt** is answered "Allow" by Firefox test settings in CI, because headless
+  it never answers. The real prompt, and the Profile text after "Not now", are on the device checklist.
+- **Visual comparison is Chromium only**, against baselines of CI's own (text renders slightly wider there
+  than in the Claude cloud; the cloud keeps its own copies).
+- **One unexplained WebKit failure:** in one of five CI runs, the WebKit offline journey did not find
+  "Egg, whole, raw" in offline search; it passed in the other four, and in every Chromium and Firefox run.
+  CI now prints the page of any failed test, so if it happens again the cause can be read from the log.
+
