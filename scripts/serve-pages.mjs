@@ -2,6 +2,8 @@
 // production at /nutrition-app/, a simulated pull request preview at
 // /nutrition-app/pr-preview/pr-1/, and the production 404.html (status 404)
 // for every missing path, just as Pages serves the site-root 404.html.
+// Tests only: a simulated deploy at /nutrition-app/pr-preview/pr-2/ (see below).
+// Tests only: connections from a browser context with the __test_offline cookie are dropped (see below).
 // Tests only: the storage test harness (dist-harness/, never deployed) at
 // /nutrition-app/__storage-harness__/, on the same origin as the app.
 import { createServer } from 'node:http';
@@ -13,8 +15,15 @@ const root = resolve(import.meta.dirname, '..');
 const mounts = [
   ['/nutrition-app/__storage-harness__/', join(root, 'dist-harness')],
   ['/nutrition-app/pr-preview/pr-1/', join(root, 'dist-pr-sim')],
+  ['/nutrition-app/pr-preview/pr-2/', join(root, 'dist-update-a')],
   ['/nutrition-app/', join(root, 'dist')],
 ];
+// Tests only: a simulated deploy for the update tests. /nutrition-app/pr-preview/pr-2/ serves build A
+// (dist-update-a) or build B (dist-update-b, which differs only by BUILD_VARIANT=b), switched with
+// GET /__test__/deploy?build=a|b. The update test starts a server of its own for each browser engine
+// (on another port), so one engine's deploy never reaches another's.
+const updateMount = mounts[2][0];
+let deployedB = false;
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -26,8 +35,9 @@ const types = {
   '.webmanifest': 'application/manifest+json',
 };
 
-async function fileFor(pathname) {
-  for (const [prefix, dir] of mounts) {
+async function fileFor(pathname, buildB) {
+  for (const [prefix, mounted] of mounts) {
+    const dir = buildB && prefix === updateMount ? join(root, 'dist-update-b') : mounted;
     if (!pathname.startsWith(prefix)) continue;
     const rel = normalize(decodeURIComponent(pathname.slice(prefix.length)));
     if (rel.startsWith('..')) return null;
@@ -44,13 +54,29 @@ async function fileFor(pathname) {
 }
 
 createServer(async (req, res) => {
-  const { pathname } = new URL(req.url ?? '/', 'http://localhost');
+  // Tests only: a browser context holding this cookie is offline as far as this server is concerned:
+  // its connections are dropped, as when the network is down (see goOffline in tests/e2e/offline.spec.ts).
+  if (/(?:^|;\s*)__test_offline=1(?:;|$)/.test(req.headers.cookie ?? '')) {
+    req.socket.destroy();
+    return;
+  }
+  const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
+  if (pathname === '/__test__/blank') {
+    res.writeHead(200, { 'Content-Type': types['.html'] }).end('<!doctype html><title>blank</title>');
+    return;
+  }
+  if (pathname === '/__test__/deploy') {
+    deployedB = searchParams.get('build') === 'b';
+    res.writeHead(204).end();
+    return;
+  }
+  const buildB = deployedB;
   // Like Pages, a folder address without its trailing slash redirects to it.
-  if (!pathname.endsWith('/') && (await fileFor(`${pathname}/`))) {
+  if (!pathname.endsWith('/') && (await fileFor(`${pathname}/`, buildB))) {
     res.writeHead(301, { Location: `${pathname}/` }).end();
     return;
   }
-  const file = await fileFor(pathname);
+  const file = await fileFor(pathname, buildB);
   if (file) {
     res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
     res.end(await readFile(file));

@@ -191,10 +191,15 @@ Carried into the Milestone 7 release checklist, as approved:
    (at least a mid-range Android phone in Chrome and an iPhone in Safari) with 1 year and 5 years of heavy use,
    and recorded next to the desktop measurements below, with the 50 MB limit confirmed or revised.
 
+Milestone 7 status: criterion 1 runs in GitHub Actions in Firefox and WebKit (`PW_ENGINES=all`), with the
+results in `docs/release/acceptance.md`; criterion 2 is in `docs/release/device-checklist.md`, section 5,
+for the product owner's real-device pass.
+
 ## Limitations
 
-- Chromium only in this environment; WebKit/Safari and Firefox are verified at release (Milestone 7).
-- Timings are desktop measurements; mobile devices are measured at release (Milestone 7).
+- In the cloud environment only Chromium is available; Firefox and WebKit run in GitHub Actions
+  (Milestone 7). Those are browser engines, not the browser apps on phones.
+- Timings are desktop measurements until the real-device pass records phone timings.
 - A real quota error is simulated (a `QuotaExceededError` thrown inside the transaction); filling a real disk is not tested.
 - The retry period uses the device clock. `pruneActions` records its cutoff in `meta.state`
   (`actionsPrunedBefore`, never lowered), so actions tapped before it stay refused even if the clock is later

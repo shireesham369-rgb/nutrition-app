@@ -2,7 +2,7 @@
 // nutrients and order, optional targets, calorie visibility, meal names and times, and the data on this
 // device (storage limits, export, restore, delete all). Restore and Delete all are the only
 // confirmations in V1; everything else saves at once or uses Undo.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { ActionBar, BottomSheet, Button, Card, ConfirmSheet, DataNote, ScreenHeader, Switch, TextField } from '../../components/index.ts';
 import { localDateKey, type Target } from '../../nutrition/index.ts';
@@ -30,11 +30,14 @@ import {
 import { useBack } from '../../app/params.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { databaseNameFor, isPreviewBuild } from '../../app/dbName.ts';
-import { longDate } from '../../app/dates.ts';
+import { longDate, longDateWithYear } from '../../app/dates.ts';
 import { useFoodData, catalogOf } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { loadSampleData } from '../../app/sampleData.ts';
 import { useToasts } from '../../app/Toasts.tsx';
+import { useOfflineStatus } from '../../app/OfflineStatus.tsx';
+import type { OfflineStatus } from '../../app/offline.ts';
+import { currentPlatform, hasInstallPrompt, installKind, isApple, promptInstall, subscribeInstall, usesSafariStorageRules } from '../../app/install.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { APP_VERSION } from '../../app/version.ts';
 import shared from '../screens.module.css';
@@ -241,6 +244,73 @@ function MealSlotSection() {
   );
 }
 
+const OFFLINE_TEXT: Record<OfflineStatus, { tone: 'success' | 'info' | 'warning'; text: string }> = {
+  checking: { tone: 'info', text: 'Checking offline use…' },
+  preparing: { tone: 'info', text: 'Preparing offline use… The app and food database are being saved on this device.' },
+  ready: { tone: 'success', text: 'Ready offline. The app and the food database are saved on this device, so it works without a connection.' },
+  'not-ready': {
+    tone: 'warning',
+    text: "Offline use isn't ready yet. The app still works while you're online, and it tries again when you're connected. This can happen if the connection dropped or the device is low on space.",
+  },
+  unavailable: { tone: 'info', text: "Offline use isn't available in this browser or mode, for example a private window. The app works while you're online." },
+};
+
+/** Offline status (decision D2): said "ready" only once every file is confirmed cached. */
+function OfflineNote() {
+  const status = useOfflineStatus();
+  const { tone, text } = OFFLINE_TEXT[status];
+  return (
+    <div className={shared.stackTight} data-testid="offline-note">
+      <h3 className={shared.fieldLabel}>Offline</h3>
+      <DataNote tone={tone}>{text}</DataNote>
+    </div>
+  );
+}
+
+function usePlatform() {
+  const [, setTick] = useState(0);
+  useEffect(() => subscribeInstall(() => setTick((t) => t + 1)), []);
+  const platform = currentPlatform();
+  return { platform, kind: installKind(platform, hasInstallPrompt()) };
+}
+
+/** Install help, worded for this browser. On iPhone the Home Screen app has its own storage. */
+function InstallHelp() {
+  const { platform, kind } = usePlatform();
+  const ios = isApple(platform) === 'ios';
+  let body: ReactNode;
+  if (kind === 'installed') {
+    if (!ios) return null;
+    body = <DataNote tone="info">This Home Screen app keeps its own data, separate from Safari. To bring data over from Safari, export a backup there and restore it here.</DataNote>;
+  } else if (kind === 'prompt') {
+    body = (
+      <>
+        <p className={shared.cardMeta}>Install the app to open it from your home screen, full screen. It uses the same data as this browser.</p>
+        <div>
+          <Button styleVariant="outline" label="Install app" onClick={() => void promptInstall()} />
+        </div>
+      </>
+    );
+  } else if (kind === 'ios') {
+    body = (
+      <>
+        <p className={shared.cardMeta}>To install, tap Share, then Add to Home Screen. Installing makes it less likely that Safari removes your data.</p>
+        <DataNote tone="info">The Home Screen app keeps its own data, separate from Safari. Export a backup here first, then restore it in the installed app.</DataNote>
+      </>
+    );
+  } else if (kind === 'mac-safari') {
+    body = <p className={shared.cardMeta}>To install, choose File, then Add to Dock. The Dock app keeps its own data, separate from Safari: export a backup here first, then restore it there.</p>;
+  } else {
+    return null;
+  }
+  return (
+    <div className={shared.stackTight} data-testid="install-help">
+      <h3 className={shared.fieldLabel}>Install</h3>
+      {body}
+    </div>
+  );
+}
+
 function StorageNote() {
   const [status, setStatus] = useState<StorageStatus | null>(null);
   const [asked, setAsked] = useState(false);
@@ -252,18 +322,28 @@ function StorageNote() {
     };
   }, [asked]);
   if (!status) return null;
+  const platform = currentPlatform();
+  const safari = usesSafariStorageRules(platform);
   const usage =
     status.usageBytes !== null && status.quotaBytes !== null
       ? `This app uses ${megabytes(status.usageBytes)} of about ${megabytes(status.quotaBytes)} the browser allows this site.`
       : 'The browser does not say how much space this site may use.';
   return (
-    <div className={shared.stackTight}>
+    <div className={shared.stackTight} data-testid="storage-note">
+      <h3 className={shared.fieldLabel}>Storage</h3>
       <p className={shared.cardMeta}>Your food log, My Menu and settings are stored only on this device, in this browser. {usage}</p>
       {status.persisted ? (
-        <DataNote tone="success">The browser has agreed to keep this data. Clearing site data or uninstalling the browser still removes it, so keep a backup.</DataNote>
+        <DataNote tone="success">The browser has agreed to keep this data. Clearing site data, or removing the browser or the app, still removes it, so keep a backup.</DataNote>
       ) : (
         <>
-          <DataNote tone="warning">The browser may clear this data if the device runs low on space or the site is not used for a long time. Keep a backup.</DataNote>
+          <DataNote tone="warning">
+            {safari && platform.standalone
+              ? "Safari may remove this data when the device is low on space. Being on the Home Screen makes this less likely, but nothing guarantees it. Keep a backup."
+              : safari
+              ? "Safari may remove this data when the device is low on space, or if the site isn't used for a while. Adding the app to your Home Screen makes this less likely, but nothing guarantees it. Keep a backup."
+              : 'The browser may clear this data if the device runs low on space or the site is not used for a long time. Keep a backup.'}
+          </DataNote>
+          <p className={shared.cardMeta}>Asking the browser to keep data makes it much less likely to clear it when space runs low. The browser decides, and some ask you first.</p>
           <div>
             <Button
               styleVariant="tertiary"
@@ -381,6 +461,8 @@ function DataSection() {
         Data on this device
       </h2>
       <Card padding="panel" gap={12}>
+        <OfflineNote />
+        <InstallHelp />
         <StorageNote />
         <div className={shared.stackTight}>
           <p className={shared.cardMeta}>{lastSaved ? `Last backup saved ${longDate(localDateKey(new Date(lastSaved)))}.` : 'No backup saved yet.'}</p>
@@ -413,8 +495,8 @@ function DataSection() {
         {preview && (
           <div className={shared.stackTight}>
             <p className={shared.cardMeta}>
-              Backup from {longDate(localDateKey(new Date(preview.exportedAt)))}: {countsText(preview.counts)}
-              {preview.dateRange ? `, logged ${longDate(preview.dateRange.from)} to ${longDate(preview.dateRange.to)}` : ''}.
+              Backup from {longDateWithYear(localDateKey(new Date(preview.exportedAt)))}: {countsText(preview.counts)}
+              {preview.dateRange ? `, logged ${longDateWithYear(preview.dateRange.from)} to ${longDateWithYear(preview.dateRange.to)}` : ''}.
             </p>
             {preview.warnings.map((w) => (
               <DataNote key={w} tone="warning">

@@ -111,6 +111,8 @@ function SearchSection({ session, food, meal, date, dateQuery }: { session: Logg
       {food.status !== 'failed' && <SearchField value={text} onChange={setText} placeholder="Search foods, meals and recipes" />}
       {food.status === 'ready' ? (
         <SearchBody data={food.data} session={session} meal={meal} date={date} dateQuery={dateQuery} text={text} />
+      ) : food.status === 'failed' && food.mismatch ? (
+        <EmptyState title="The app was updated" message="This screen has an older version of the app than the food database. Reload to use the latest version. Your log is safe." actions={[{ label: 'Reload', onClick: () => window.location.reload() }]} />
       ) : food.status === 'failed' ? (
         <EmptyState title="Food data didn't load" message="The food database could not be loaded. Check your connection and try again. Your log is safe." actions={[{ label: 'Try again', onClick: food.retry }]} />
       ) : (
@@ -205,6 +207,7 @@ function SearchBody({ data, session, meal, date, dateQuery, text }: { data: Food
       message: `Added ${row.name} · ${portion}`,
       undoneMessage: `Removed ${row.name}`,
       sessionId: session.id,
+      repeatGuard: true,
     });
   };
 

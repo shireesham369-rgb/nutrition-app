@@ -17,6 +17,8 @@ import { catalogOf, FoodDataProvider, type FoodData } from '../FoodData.tsx';
 import { entryItem, logItems, newTap } from '../logging.ts';
 import { resolveAmount, type AmountInput } from '../../nutrition/amount.ts';
 import { ToastProvider } from '../Toasts.tsx';
+import { OfflineProvider } from '../OfflineStatus.tsx';
+import type { OfflineDeps } from '../offline.ts';
 import { AppRoutes } from '../../AppRoutes.tsx';
 
 /** A fixed "now": 18 Dec 2026, midday UTC (the storage tests' clock). */
@@ -76,16 +78,18 @@ export async function setProfile(db: NutritionDb, ctx: WriteContext, goals: Goal
   await updateSettings(db, ctx, (await getSettings(db)).rev, { onboardingComplete: true, ...settings });
 }
 
-export async function renderApp(db: NutritionDb, path: string) {
+export async function renderApp(db: NutritionDb, path: string, options: { offline?: OfflineDeps | null } = {}) {
   const now = () => NOW;
   const data = testFoodData();
   const result = render(
     <MemoryRouter initialEntries={[path]}>
       <AppDataProvider db={db} now={now} fallback={null}>
         <ToastProvider>
-          <FoodDataProvider load={() => Promise.resolve(data)}>
-            <AppRoutes />
-          </FoodDataProvider>
+          <OfflineProvider deps={options.offline ?? null}>
+            <FoodDataProvider load={() => Promise.resolve(data)}>
+              <AppRoutes />
+            </FoodDataProvider>
+          </OfflineProvider>
         </ToastProvider>
       </AppDataProvider>
     </MemoryRouter>,

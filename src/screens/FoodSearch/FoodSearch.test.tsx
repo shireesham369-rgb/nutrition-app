@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createMenuItem, entriesForDate, entriesForMeal, readState, type NutritionDb } from '../../storage/index.ts';
 import { clearSessionsForTests } from '../../app/session.ts';
+import { REPEAT_GUARD_MS } from '../../app/useLogAction.ts';
 import { logFood, renderApp, setProfile, testDb, TODAY } from '../../app/testing/renderApp.tsx';
 
 afterEach(() => {
@@ -27,6 +28,23 @@ async function setup() {
 }
 
 const quickAdd = (name: RegExp) => screen.findByRole('button', { name });
+
+/** Moves the clock the quick-add repeat guard reads (performance.now) forward, as time passing would. */
+function guardClock() {
+  let offset = 0;
+  const real = performance.now.bind(performance);
+  vi.spyOn(performance, 'now').mockImplementation(() => real() + offset);
+  return { pass: (ms = REPEAT_GUARD_MS + 100) => void (offset += ms) };
+}
+
+/** Makes every storage write take `ms` longer (the action id hash is part of each write). */
+function slowWrites(ms: number) {
+  const digest = crypto.subtle.digest.bind(crypto.subtle);
+  vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (...args: Parameters<typeof digest>) => {
+    await new Promise((r) => setTimeout(r, ms));
+    return digest(...args);
+  });
+}
 const lunchToday = (db: NutritionDb) => entriesForMeal(db, TODAY, 'lunch');
 
 describe('quick add in a session', () => {
@@ -67,9 +85,11 @@ describe('quick add in a session', () => {
 
   it('adding the same food again on purpose creates a second entry, after "Already logged" and "Add again"', async () => {
     const { db } = await setup();
+    const clock = guardClock();
     await renderApp(db, '/log-food?meal=lunch&from=home');
     fireEvent.click(await quickAdd(/Quick add Rice, brown/));
     expect((await screen.findAllByText(/Already logged in Lunch/)).length).toBeGreaterThan(0);
+    clock.pass();
     fireEvent.click(await quickAdd(/Add Rice, brown.* again/));
     expect(await screen.findByText('2 added')).toBeTruthy();
     expect(await lunchToday(db)).toHaveLength(2);
@@ -113,6 +133,49 @@ describe('quick add in a session', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Done' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeTruthy();
     expect(await entriesForDate(db, TODAY)).toHaveLength(1);
+  });
+
+  describe('repeat guard (owner decision, 20 Dec): a second tap on the same quick add within 500 ms', () => {
+    for (const [label, delay] of [['fast write', 0], ['slow write', 300]] as const) {
+      it(`is ignored after the first write has finished (${label}); after the window it adds, the counter is right and Undo removes only that add`, async () => {
+        const { db } = await setup();
+        const clock = guardClock();
+        if (delay) slowWrites(delay);
+        await renderApp(db, '/log-food?meal=lunch&from=home');
+        fireEvent.click(await quickAdd(/Quick add Rice, brown/));
+        expect(await screen.findByText('1 added', {}, { timeout: 3000 })).toBeTruthy();
+        // The first write is saved; the double tap's second tap lands now, inside the window.
+        fireEvent.click(await quickAdd(/Add Rice, brown.* again/));
+        await act(() => new Promise((r) => setTimeout(r, delay + 100)));
+        expect(screen.getByText('1 added')).toBeTruthy();
+        const kept = await lunchToday(db);
+        expect(kept).toHaveLength(1);
+
+        // On purpose, after the window: a second entry, counted once.
+        clock.pass();
+        fireEvent.click(await quickAdd(/Add Rice, brown.* again/));
+        expect(await screen.findByText('2 added', {}, { timeout: 3000 })).toBeTruthy();
+        const both = await lunchToday(db);
+        expect(both).toHaveLength(2);
+        expect(new Set(both.map((e) => e.actionId)).size).toBe(2);
+
+        // Undo removes exactly the second add.
+        fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+        expect(await screen.findByText('1 added', {}, { timeout: 3000 })).toBeTruthy();
+        expect((await lunchToday(db)).map((e) => e.actionId)).toEqual([kept[0].actionId]);
+      });
+    }
+
+    it('never blocks a different food', async () => {
+      const { db } = await setup();
+      guardClock();
+      await renderApp(db, '/log-food?meal=lunch&from=home');
+      fireEvent.click(await quickAdd(/Quick add Rice, brown/));
+      await screen.findByText('1 added');
+      fireEvent.click(await quickAdd(/Quick add Chicken/));
+      expect(await screen.findByText('2 added')).toBeTruthy();
+      expect((await lunchToday(db)).map((e) => e.foodKey).sort()).toEqual([CHICKEN, RICE].sort());
+    });
   });
 
   it('a restore or Delete all removes stale Undo and resets the counter', async () => {

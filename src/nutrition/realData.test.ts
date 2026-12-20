@@ -44,7 +44,8 @@ describe('every bundled food', () => {
         expect(a.grams).toBe(p.grams);
       }
     }
-  });
+    // Checks all 12,728 foods: about 2 s on a quiet machine, more on a busy shared CI runner.
+  }, 60_000);
 
   it('never reads withheld audit values', () => {
     const withheld = foodsFile.foods.filter((f) => f.audit);

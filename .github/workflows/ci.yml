@@ -23,10 +23,29 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      # Chromium, Firefox and WebKit (Safari's engine), plus phone emulation (Milestone 7).
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
         env:
           CI: true
+          PW_ENGINES: all
+      # Visual baselines CI did not have yet (see tests/e2e/visual.spec.ts): print them, so they can be
+      # reviewed and committed, and keep them with the results below.
+      - name: Print new visual baselines
+        if: failure()
+        run: |
+          new=$(git ls-files --others --exclude-standard tests/e2e/visual.spec.ts-snapshots)
+          if [ -n "$new" ]; then
+            echo "$new"
+            echo "NEW-BASELINES-BEGIN"
+            tar -cz $new | base64 -w0
+            echo
+            echo "NEW-BASELINES-END"
+          fi
+      # The page as each failed test last saw it, readable from the log as well as the results below.
+      - name: Print failed test page snapshots
+        if: failure()
+        run: find test-results -name error-context.md -exec sh -c 'echo "=== $1"; head -c 20000 "$1"; echo' _ {} \;
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -34,4 +53,5 @@ jobs:
           path: |
             test-results/
             playwright-report/
+            tests/e2e/visual.spec.ts-snapshots/
           retention-days: 14

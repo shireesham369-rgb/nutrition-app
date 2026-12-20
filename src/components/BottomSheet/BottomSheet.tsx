@@ -42,8 +42,18 @@ export function BottomSheet({ open, onClose, title, closeKind = 'close', childre
     opener.current = null;
   };
 
-  useEffect(() => () => {
-    if (dialog.current?.open) dialog.current.close();
+  // A sheet removed while open (its parent stops rendering it) closes, and focus still goes back to its
+  // opener. React detaches the ref and the dialog's close handler before this cleanup runs, so the
+  // element is kept from mount (Milestone 7 keyboard check).
+  useEffect(() => {
+    const d = dialog.current;
+    return () => {
+      if (!d?.open) return;
+      d.close();
+      const el = opener.current;
+      opener.current = null;
+      if (el instanceof HTMLElement) queueMicrotask(() => el.isConnected && el.focus());
+    };
   }, []);
 
   // The phone's Back button closes the sheet first: an open sheet adds one history step with the same

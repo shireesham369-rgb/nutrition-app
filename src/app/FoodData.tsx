@@ -15,7 +15,7 @@ export interface FoodData {
   notes: SearchNote[];
 }
 
-export type FoodDataState = { status: 'idle' | 'loading' } | { status: 'ready'; data: FoodData } | { status: 'failed' };
+export type FoodDataState = { status: 'idle' | 'loading' } | { status: 'ready'; data: FoodData } | { status: 'failed'; mismatch?: boolean };
 
 interface Loader {
   state: FoodDataState;
@@ -24,18 +24,47 @@ interface Loader {
 
 const Context = createContext<Loader | null>(null);
 
-async function fetchText(url: string): Promise<string> {
-  const res = await fetch(url);
+/** The SHA-256 of each bundled food data file this build was made with (vite.config.ts). */
+declare const __DATA_VERSIONS__: Record<string, string>;
+
+/** The food data that arrived is not the version this app was built with (a mixed release). */
+export class DataVersionMismatch extends Error {
+  constructor(file: string) {
+    super(`${file} is from a different release of the app.`);
+    this.name = 'DataVersionMismatch';
+  }
+}
+
+async function sha256Hex(bytes: ArrayBuffer): Promise<string | null> {
+  // crypto.subtle exists only on secure origins (https, localhost); elsewhere the check is skipped.
+  if (typeof crypto === 'undefined' || !crypto.subtle) return null;
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Fetches one food data file at exactly the version this build expects and checks its hash, so app code
+ * and food data from two releases are never used together (Milestone 7 safeguard 4).
+ */
+export async function fetchDataFile(base: string, name: string, versions: Record<string, string> = __DATA_VERSIONS__, fetcher: typeof fetch = fetch): Promise<string> {
+  const version = versions[name];
+  const url = `${base}data/${name}${version ? `?v=${version.slice(0, 16)}` : ''}`;
+  const res = await fetcher(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  return res.text();
+  const bytes = await res.arrayBuffer();
+  if (version) {
+    const hash = await sha256Hex(bytes);
+    if (hash !== null && hash !== version) throw new DataVersionMismatch(name);
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 export async function loadFoodData(base: string): Promise<FoodData> {
   const [foods, recipes, index, notes] = await Promise.all([
-    fetchText(`${base}data/foods.json`),
-    fetchText(`${base}data/recipes.json`),
-    fetchText(`${base}data/search-index.json`),
-    fetchText(`${base}data/search-notes.json`),
+    fetchDataFile(base, 'foods.json'),
+    fetchDataFile(base, 'recipes.json'),
+    fetchDataFile(base, 'search-index.json'),
+    fetchDataFile(base, 'search-notes.json'),
   ]);
   const foodsFile = JSON.parse(foods) as FoodsFile;
   const recipesFile = JSON.parse(recipes) as RecipesFile;
@@ -55,7 +84,7 @@ export function FoodDataProvider({ children, load: loader }: { children: ReactNo
       if (s.status === 'loading' || s.status === 'ready') return s;
       loader().then(
         (data) => setState({ status: 'ready', data }),
-        () => setState({ status: 'failed' }),
+        (e: unknown) => setState({ status: 'failed', mismatch: e instanceof DataVersionMismatch }),
       );
       return { status: 'loading' };
     });

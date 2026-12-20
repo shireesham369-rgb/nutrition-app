@@ -15,7 +15,12 @@ function trackAssetFailures(page: Page, base: string) {
       failures.push(`${r.status()} ${url.pathname}`);
     }
   });
-  page.on('requestfailed', (r) => failures.push(`failed ${r.url()}`));
+  // A reload cancels loads still in flight (WebKit reports a font cancelled this way); a missing file
+  // still shows up above as a 404, and any other network failure is reported here.
+  page.on('requestfailed', (r) => {
+    const reason = r.failure()?.errorText ?? '';
+    if (!/cancel|abort/i.test(reason)) failures.push(`failed ${r.url()} ${reason}`);
+  });
   return failures;
 }
 

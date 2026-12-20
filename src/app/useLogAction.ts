@@ -1,6 +1,9 @@
 // One way to log, used by every add (quick add, Food details, saved meal review, Repeat, Save and log):
 // spec "Duplicates" and M6 plan 3.5 and 3.6.
 // - One action id per tap. A second tap while the first write is pending does nothing.
+// - Quick add only (owner decision, 20 Dec): a repeat tap on the same quick-add control within
+//   REPEAT_GUARD_MS of the last accepted tap does nothing, even if that write already finished, so a
+//   double tap on a fast phone adds once. Other foods, and the same food after the window, add normally.
 // - Try again (on the error toast) resends the stored action unchanged: the same action id, payload,
 //   meal and date, even if the header changed since. Storage returns the first result if it committed.
 // - Each successful action is recorded in the session once, whether it was new or a returned duplicate.
@@ -24,7 +27,11 @@ export interface LogRequest {
   undoneMessage: string;
   /** The session this add belongs to, if search is open. */
   sessionId?: string | null;
+  /** Quick add: ignore a repeat tap on this key within REPEAT_GUARD_MS of the last accepted one. */
+  repeatGuard?: boolean;
 }
+
+export const REPEAT_GUARD_MS = 500;
 
 const NOT_RETRYABLE = new Set(['ConflictingAction', 'ExpiredAction', 'StaleSession', 'InvalidRecord']);
 
@@ -34,6 +41,8 @@ export function useLogAction() {
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
   // Synchronous guard: two taps in the same frame both see the state before React re-renders.
   const inFlight = useRef(new Set<string>());
+  // Quick add: when each key's last tap was accepted (performance.now(), a clock that never jumps).
+  const lastTap = useRef(new Map<string, number>());
 
   const setBusy = (key: string, busy: boolean) => {
     if (busy) inFlight.current.add(key);
@@ -67,7 +76,19 @@ export function useLogAction() {
   );
 
   /** A new tap: makes the action id once, then writes. Returns null when nothing was saved. */
-  const log = useCallback((request: LogRequest) => (inFlight.current.has(request.key) ? Promise.resolve(null) : attempt(request, newTap(now()))), [attempt, now]);
+  const log = useCallback(
+    (request: LogRequest) => {
+      if (inFlight.current.has(request.key)) return Promise.resolve(null);
+      if (request.repeatGuard) {
+        const t = performance.now();
+        const last = lastTap.current.get(request.key);
+        if (last !== undefined && t - last < REPEAT_GUARD_MS) return Promise.resolve(null);
+        lastTap.current.set(request.key, t);
+      }
+      return attempt(request, newTap(now()));
+    },
+    [attempt, now],
+  );
 
   return { log, pending, isPending: (key: string) => pending.has(key) };
 }

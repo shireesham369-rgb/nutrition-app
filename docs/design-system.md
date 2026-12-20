@@ -83,6 +83,10 @@ Rationale: the fills stay decorative. Each meaning has a boundary, marker or tex
 | Log, empty meal card | header only | header plus a tertiary "Repeat [Meal] from [day]" button when an earlier meal in that slot exists (empty cards only) | spec empty-state table (M6 decision 3) |
 | Food Row note, Food details, review sheets | not drawn | "Already logged in [Meal]" caption, and the action reads "Add again" | spec "Duplicates" (M6) |
 | Focus card copy | sample sentence | factual sentences from the approved Focus rules (targets, limits and ranges handled apart; no percentage or meal comparison when data is incomplete) | approved M5 refinement, 19 Dec |
+| Profile, Data on this device (no frame) | not drawn | "Offline", "Install" and "Storage" labels (Caption Strong), each with a Data Note: offline status (success, info or warning tone), install help per browser, Safari's storage note and the persistence button's benefit | M7 decisions D2 and D3, safeguards 1 and 2 |
+| Toast, ready offline (no frame) | not drawn | a plain toast, "Ready offline. The app now works without a connection.", shown once and only when no other toast is showing | M7 decision D2 |
+| Screen content under toasts | not drawn | while a toast shows, the content gets extra bottom space equal to the toast, and focused controls scroll clear of it | WCAG 2.2, 2.4.11 (M7) |
+| App icon (no frame) | not drawn | capital N in Newsreader 500, colour `--text-on-brand`, on `--surface-hero`; maskable version inside the safe circle | M7 decision D1 (existing tokens only) |
 
 ## Fonts and icons
 
