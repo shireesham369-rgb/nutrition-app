@@ -495,7 +495,7 @@ function DataSection() {
         {preview && (
           <div className={shared.stackTight}>
             <p className={shared.cardMeta}>
-              Backup from {longDate(localDateKey(new Date(preview.exportedAt)))}: {countsText(preview.counts)}
+              Backup from {longDateWithYear(localDateKey(new Date(preview.exportedAt)))}: {countsText(preview.counts)}
               {preview.dateRange ? `, logged ${longDateWithYear(preview.dateRange.from)} to ${longDateWithYear(preview.dateRange.to)}` : ''}.
             </p>
             {preview.warnings.map((w) => (

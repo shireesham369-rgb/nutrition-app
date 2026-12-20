@@ -207,6 +207,7 @@ function SearchBody({ data, session, meal, date, dateQuery, text }: { data: Food
       message: `Added ${row.name} · ${portion}`,
       undoneMessage: `Removed ${row.name}`,
       sessionId: session.id,
+      repeatGuard: true,
     });
   };
 

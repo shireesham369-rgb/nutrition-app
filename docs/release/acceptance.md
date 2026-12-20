@@ -118,3 +118,8 @@ performance and visual comparison.
   is on the device checklist (type quickly as search opens, offline and online).
 - **Axe contrast checks wait for animations:** in one WebKit run, axe measured a toast's Undo button while
   the toast was still fading in. Axe now runs once animations have finished.
+- **Quick-add repeat guard (owner decision, 20 Dec):** beyond the spec mechanism (disabled while pending,
+  one action id per tap), a second tap on the same quick-add control within 500 ms of the last accepted
+  one is ignored, because on a fast phone the first save can finish before a double tap's second tap.
+  Other foods and Food details' Add are not affected; the same food adds again after the window.
+
