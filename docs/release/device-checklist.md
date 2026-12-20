@@ -52,7 +52,7 @@ needs a later deploy. Unrecorded timings and versions are accepted as V1 testing
 | 3.1 | Profile → Storage | Usage and quota, or "The browser does not say…"; Safari shows the Safari note | | |
 | 3.2 | Tap "Ask the browser to keep data" | The browser's answer is shown; it is never asked without a tap | Pass (20 Dec) | Pass (20 Dec) |
 
-## 4. Updates (after a later change is deployed)
+## 4. Updates (after a later change is deployed) — pending until the next version
 
 | # | Step | Expect | iPhone | Android |
 |---|---|---|---|---|
