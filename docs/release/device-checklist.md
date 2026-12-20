@@ -11,6 +11,13 @@ Use the PR preview first (its own data, so production is not touched), then prod
 
 Record each device as: model, OS version, browser and version.
 
+**Results, 20 Dec 2026 (product owner):** Google Pixel 9a (Chrome) and iPhone 13 (Safari) passed
+installation, offline use, search, logging, data persistence, 1-year and 5-year backup and restore,
+screen readers, large text, Progress and connectivity recovery. OS and browser versions and exact timings
+were not recorded, so the timing tables below stay empty. Rows marked "Pass (20 Dec)" were reported
+individually in the first pass; the summary above covers the rest of sections 1, 2, 3, 5 and 7 except
+2.4, 2.6 and 1.1, which were not reported separately. Section 4 (updates) needs a later deploy.
+
 ## 1. First visit and offline
 
 | # | Step | Expect | iPhone Safari | Android Chrome | Desktop (any) |

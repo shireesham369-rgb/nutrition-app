@@ -23,7 +23,9 @@ iOS 17 and later. Older browsers may work but are not tested.
 
 - Automated, in the cloud: Chromium. In GitHub Actions: Chromium, Firefox and WebKit, plus Pixel 7 and
   iPhone 15 emulation. See `acceptance.md` for each result.
-- Real devices: see `device-checklist.md`. Results: _to be filled in from the product owner's pass._
+- Real devices: a Google Pixel 9a (Chrome) and an iPhone 13 (Safari) passed the main flows, including
+  install, offline use, backup and restore of up to five years of logs, VoiceOver, TalkBack and large text.
+  Exact timings and OS versions were not recorded. Desktop browsers were tested as engines only.
 
 ## Known limitations
 
