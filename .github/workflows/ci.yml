@@ -29,13 +29,6 @@ jobs:
         env:
           CI: true
           PW_ENGINES: all
-      # TEMPORARY (verification of the search-field fix, to be reverted).
-      - name: Repeat WebKit offline journey
-        if: always()
-        run: npx playwright test tests/e2e/offline.spec.ts -g "after one online visit" --project=webkit --project=iphone-15 --repeat-each=20 --reporter=dot
-        env:
-          CI: true
-          PW_ENGINES: all
       # Visual baselines CI did not have yet (see tests/e2e/visual.spec.ts): print them, so they can be
       # reviewed and committed, and keep them with the results below.
       - name: Print new visual baselines
