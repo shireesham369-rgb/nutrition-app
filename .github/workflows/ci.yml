@@ -42,6 +42,10 @@ jobs:
             echo
             echo "NEW-BASELINES-END"
           fi
+      # The page as each failed test last saw it, readable from the log as well as the results below.
+      - name: Print failed test page snapshots
+        if: failure()
+        run: find test-results -name error-context.md -exec sh -c 'echo "=== $1"; head -c 20000 "$1"; echo' _ {} \;
       - uses: actions/upload-artifact@v5
         if: always()
         with:

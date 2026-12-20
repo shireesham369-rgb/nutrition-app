@@ -2,6 +2,7 @@
 // Each test gets a fresh browser context: a fresh on-device database and no worker or cache yet.
 // Failure tests (interrupted caching, low storage) intercept the worker's own requests, which Playwright
 // can do only in Chromium; they are skipped in Firefox and WebKit and listed as such in the release report.
+import { spawn } from 'node:child_process';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 test.use({ serviceWorkers: 'allow' });
@@ -219,33 +220,37 @@ test.describe('storage limits', () => {
   });
 });
 
-/** Simulates a deploy of build A or B for this browser only (scripts/serve-pages.mjs), from one of its pages. */
-async function deploy(page: Page, build: 'a' | 'b') {
-  await page.evaluate(async (b) => {
-    await fetch(`/__test__/deploy?build=${b}`, { cache: 'no-store' });
-  }, build);
+/**
+ * A test server of the update test's own, on its own port (and so its own origin), started for each
+ * browser engine. Its simulated deploy (GET /__test__/deploy?build=a|b, see scripts/serve-pages.mjs)
+ * then reaches only that engine's run, even when engines run at the same time.
+ */
+async function ownServer(port: number): Promise<{ origin: string; stop: () => void }> {
+  const server = spawn(process.execPath, ['scripts/serve-pages.mjs'], { env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] });
+  await new Promise<void>((done, fail) => {
+    server.stdout.on('data', (d: Buffer) => d.toString().includes('Pages simulator') && done());
+    server.on('exit', (code) => fail(new Error(`Test server stopped (${code})`)));
+  });
+  return { origin: `http://localhost:${port}`, stop: () => server.kill() };
 }
 
 test.describe('updates', () => {
-  // The simulated deploy is kept per browser, so within one browser these run one at a time.
-  test.describe.configure({ mode: 'serial' });
-  test.afterEach(async ({ context }) => {
-    const p = await context.newPage();
-    await p.goto('/__test__/blank');
-    await deploy(p, 'a');
+  let server: Awaited<ReturnType<typeof ownServer>>;
+  test.beforeAll(async ({}, info) => {
+    server = await ownServer(4300 + info.parallelIndex);
   });
+  test.afterAll(() => server.stop());
 
   test('a new version waits while the app is open, keeps every entry, and applies on the next open', async ({ page, context }) => {
     test.setTimeout(90_000);
-    await page.goto('/__test__/blank');
-    await deploy(page, 'a');
-    await skipOnboarding(page, UPDATE);
+    const app = `${server.origin}${UPDATE}`;
+    await skipOnboarding(page, app);
     await waitReady(page);
-    await addFromSearch(page, UPDATE, 'rice brown', /Rice, brown/);
+    await addFromSearch(page, app, 'rice brown', /Rice, brown/);
     await expect(offlineStatus(page)).toHaveAttribute('data-build', 'a');
 
     // Deploy build B, and let the open app find it.
-    await deploy(page, 'b');
+    await page.request.get(`${server.origin}/__test__/deploy?build=b`);
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
     await expect.poll(() => page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting)), { timeout: 60_000 }).toBe(true);
 
@@ -262,19 +267,19 @@ test.describe('updates', () => {
     // With no tab of the app open, the browser activates the waiting version. Watch it from a page
     // outside the app (which is not one of its tabs), then open the app again.
     const next = await context.newPage();
-    await next.goto('/__test__/blank');
+    await next.goto(`${server.origin}/__test__/blank`);
     await expect
       .poll(() => next.evaluate(async (scope) => {
         const reg = await navigator.serviceWorker.getRegistration(scope);
         return reg?.active && !reg.waiting && !reg.installing ? reg.active.state : 'waiting';
       }, UPDATE), { timeout: 30_000 })
       .toBe('activated');
-    await next.goto(`${UPDATE}log`);
+    await next.goto(`${app}log`);
     await expect(offlineStatus(next)).toHaveAttribute('data-build', 'b');
     await expect(next.getByRole('button', { name: /Rice, brown|Egg, whole/ })).toHaveCount(2);
     await waitReady(next);
     // Search works on the new version (its own food data, checked against its own versions).
-    await next.goto(`${UPDATE}log-food?meal=lunch`);
+    await next.goto(`${app}log-food?meal=lunch`);
     await next.getByRole('searchbox').fill('chicken breast roasted');
     await expect(next.getByRole('button', { name: /Chicken breast/ }).first()).toBeVisible();
   });
