@@ -13,7 +13,8 @@ different kinds of evidence (approved safeguard 6):
   (Chrome)** and an **iPhone 13 (Safari)**. Both passed installation, offline use, search (including rapid
   typing), logging, data persistence, small, 1-year and 5-year backup and restore, VoiceOver and TalkBack,
   large text, Progress and connectivity recovery. **Not recorded:** exact timings, and the OS and browser
-  versions. No desktop browser was tested by hand.
+  versions. Later the same day: Android browser-to-app data sharing, iPhone Safari-to-installed-app backup
+  transfer, and smoke tests in desktop Chrome and Safari passed.
 
 "Pass" means the named tests passed in that run. "Not run" is never counted as a pass.
 
@@ -31,7 +32,7 @@ different kinds of evidence (approved safeguard 6):
 | 8 | Saved meals with any tags, or none, log into any meal | `screens.spec.ts` "a saved meal logs into a meal its tags do not name" | Pass | Pass | Main flows passed on both phones; not checked as a separate step |
 | 9 | Progress averages count logged days only, labelled "Average logged intake" | `screens.spec.ts` Progress tests; `Progress.test.tsx` | Pass | Pass | Pass (Pixel 9a Chrome, iPhone 13 Safari) (Progress) |
 | 10 | Core logging works with an empty My Menu | `flows.spec.ts` "every flow but saved meals works with an empty My Menu" | Pass | Pass | Main flows passed on both phones; not checked as a separate step |
-| 11 | Screens match the frozen Figma references | M5 and M6 visual approval; `visual.spec.ts` baselines (D4) | Pass | Chromium only | Your review |
+| 11 | Screens match the frozen Figma references | M5 and M6 visual approval; `visual.spec.ts` baselines (D4) | Pass | Chromium only | Approved by the product owner (20 Dec) |
 
 ## Milestone 7 criteria
 
@@ -43,19 +44,19 @@ different kinds of evidence (approved safeguard 6):
 | M7-4 | Private or unsupported modes say offline is not available | `offline.test.ts` (SecurityError, no service worker); `OfflineStatus.test.tsx` | Pass (unit) | Pass (unit) | Not run (Firefox private window on the checklist) |
 | M7-5 | An update applies on the next open, with no prompt, no lost entries and no mixed versions | `offline.spec.ts` "a new version waits…"; `FoodData.test.ts` | Pass | Pass | After merge (needs a later deploy) |
 | M7-6 | Production and preview workers, caches and databases never affect each other | `scope.test.ts`; `offline.spec.ts` preview test; `dbName.test.ts` | Pass | Pass | n/a |
-| M7-7 | Installs from Chrome on Android and Safari on iPhone, full screen, data kept | `pwa.test.ts` manifest; devices | Manifest: pass | Manifest: pass | Install and offline: pass on both. Moving Safari data into the iPhone Home Screen app: not reported as a separate step |
+| M7-7 | Installs from Chrome on Android and Safari on iPhone, full screen, data kept | `pwa.test.ts` manifest; devices | Manifest: pass | Manifest: pass | Pass on both: install, offline, Android app shares Chrome's data, iPhone Safari backup restored into the Home Screen app |
 | M7-8 | Install help matches the browser and hides once installed | `install.test.ts`; review screenshots | Pass | Pass (unit) | Install passed on both (install help used); not checked as a separate step |
 | M7-9 | Persistence only from the Profile button; Profile reports the browser's real answer | `OfflineStatus.test.tsx` (D3); `storage.spec.ts` persistence test | Pass | Pass | Pass (Pixel 9a Chrome, iPhone 13 Safari) |
 | M7-10 | A full disk gives the out-of-space toast; nothing unsaved shown as saved | `offline.spec.ts` "a full disk…" (simulated); `storage.spec.ts` failed transaction | Pass | Pass | Not run (a full disk cannot be set up on a phone safely) |
 | M7-11 | Storage suite passes in Firefox and WebKit; save versus download reported correctly | `storage.spec.ts`; `screens.spec.ts` export test | Pass (Chromium) | Pass (Firefox: prompt answered by a test setting, see below) | Save and download: backup export passed on both |
-| M7-12 | Backup timings for 1 and 5 years on a mid-range Android and an iPhone | `device-checklist.md` section 5 | n/a | n/a | 1 and 5 years: export and restore pass on both. **Timings not recorded** (Android export of the small backup "a few seconds") |
-| M7-13 | Performance budgets (D6) met at 4× CPU slowdown | `performance.spec.ts` (results below) | 9 of 9 met | Chromium only | **Not measured on devices** (timings not recorded); budgets met only in emulation |
+| M7-12 | Backup timings for 1 and 5 years on a mid-range Android and an iPhone | `device-checklist.md` section 5 | n/a | n/a | 1 and 5 years: export and restore pass on both. Timings not recorded; accepted as a V1 testing limitation |
+| M7-13 | Performance budgets (D6) met at 4× CPU slowdown | `performance.spec.ts` (results below) | 9 of 9 met | Chromium only | Not measured on devices; accepted as a V1 testing limitation (20 Dec) |
 | M7-14 | Full E2E suite passes in all three engines | CI | Chromium: pass | Pass: Chromium 81, Firefox 72, WebKit 72, Pixel 7 19, iPhone 15 16 (skips listed below) | n/a |
 | M7-15 | axe finds no WCAG 2.2 AA violations on any screen, sheet or state | `screens.spec.ts` axe tests; `accessibility.spec.ts` | Pass | Pass | n/a |
 | M7-16 | Logging works by keyboard alone with visible focus; sheets trap and return focus | `accessibility.spec.ts` keyboard and sheet tests | Pass (after two fixes) | Pass | Not run (no desktop keyboard pass) |
 | M7-17 | 200% text and 320 px with no lost content; VoiceOver and TalkBack | `screens.spec.ts` overflow test; devices | Pass | Pass | Pass: VoiceOver, TalkBack and large text on both |
 | M7-18 | Spec criteria and M0 to M6 criteria still pass | this file | See above | Pass | n/a |
-| M7-19 | Screens match approved baselines, except the reviewed Profile additions | `visual.spec.ts` | Pass | Chromium only | Your review |
+| M7-19 | Screens match approved baselines, except the reviewed Profile additions | `visual.spec.ts` | Pass | Chromium only | Approved by the product owner (20 Dec) |
 | M7-20 | No request to another site; production passes the live smoke test | `offline.spec.ts` network log; live smoke test after merge | Network log: pass | Pass | Smoke test after merge |
 
 ## Earlier milestones
@@ -130,20 +131,17 @@ performance and visual comparison.
 Automated: CI run on commit 42209eb passed in every engine (808 unit tests; 260 end-to-end passed,
 0 failed, 51 skipped by design). Real devices: the main flows passed on a Pixel 9a and an iPhone 13.
 
-### Before merge: needs the product owner
+### Before merge: resolved
 
-1. **Visual approval** of the M7 screenshots (`docs/review/m7/`, 10 images), as required for UI pull requests.
-2. **Decide on what was not measured on devices**: accept these as documented limitations for V1.0.0, or
-   record them first. None is a known defect.
-   - Device timings for the D6 budgets and the backup and restore timings (M7-12, M7-13). The budgets were
-     met in emulation only (4× CPU slowdown in Chromium).
-   - OS and browser versions of the two test phones.
-   - Desktop browsers (D5 lists the latest Chrome, Edge, Firefox and Safari) were tested only as engines
-     in CI, not by hand.
-   - Steps not reported separately: moving Safari data into the iPhone Home Screen app (2.6), the
-     Android app sharing Chrome's data (2.4), the one-time "Ready offline" notice (1.1).
+1. **Visual approval:** the product owner approved the M7 visuals (20 Dec).
+2. **Accepted as documented testing limitations for V1 (20 Dec):** device performance and backup timings
+   were not measured (budgets met in emulation only); the test phones' OS and browser versions were not
+   recorded; checks listed above as automated only (Chromium-only recovery tests, Firefox and Edge on the
+   desktop, the one-time notice as a separate step) were not repeated by hand.
+3. Desktop Chrome and Safari smoke tests, Android browser-to-app data sharing and the iPhone
+   Safari-to-app backup transfer passed.
 
-No code or test blocker is open.
+No pre-merge blocker is open. The product owner merges PR 8.
 
 ### After merge (separate from acceptance of this pull request)
 

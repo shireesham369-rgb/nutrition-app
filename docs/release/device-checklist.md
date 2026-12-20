@@ -15,8 +15,10 @@ Record each device as: model, OS version, browser and version.
 installation, offline use, search, logging, data persistence, 1-year and 5-year backup and restore,
 screen readers, large text, Progress and connectivity recovery. OS and browser versions and exact timings
 were not recorded, so the timing tables below stay empty. Rows marked "Pass (20 Dec)" were reported
-individually in the first pass; the summary above covers the rest of sections 1, 2, 3, 5 and 7 except
-2.4, 2.6 and 1.1, which were not reported separately. Section 4 (updates) needs a later deploy.
+individually in the first pass; the summary above covers the rest of sections 1, 2, 3, 5 and 7. Later on
+20 Dec, 2.4 (Android app shares Chrome's data), 2.6 (Safari backup restored into the iPhone app) and
+smoke tests in desktop Chrome and Safari passed. 1.1 was not reported separately. Section 4 (updates)
+needs a later deploy. Unrecorded timings and versions are accepted as V1 testing limitations.
 
 ## 1. First visit and offline
 
