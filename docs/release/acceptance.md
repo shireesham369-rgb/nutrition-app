@@ -9,7 +9,9 @@ different kinds of evidence (approved safeguard 6):
   phone emulation (Pixel 7 in Chromium, iPhone 15 in WebKit). These are browser engines driven by
   Playwright on Linux, not the Safari, Chrome or Firefox apps, and not phones.
 - **Devices:** your manual pass on real phones and browsers, with `device-checklist.md`. Nothing in this
-  column is filled in until you run it.
+  column is filled in until you run it. First pass, 20 Dec 2026, by the product owner on Android Chrome and
+  iPhone Safari: PWA install, offline search, rapid typing, logging, persistence, small backup and restore,
+  TalkBack and VoiceOver all passed. Android backup export took a few seconds.
 
 "Pass" means the named tests passed in that run. "Not run" is never counted as a pass.
 
@@ -33,23 +35,23 @@ different kinds of evidence (approved safeguard 6):
 
 | ID | Criterion | Proved by | Chromium (cloud) | Engines (CI) | Devices |
 |---|---|---|---|---|---|
-| M7-1 | After one online visit, everything works offline, after a reload and from a deep link | `offline.spec.ts` "after one online visit…", "repeat a previous meal offline" | Pass | Pass (WebKit: offline simulated by the server, see below) | Not run |
-| M7-2 | Search works offline though never opened online | same test | Pass | Pass | Not run |
+| M7-1 | After one online visit, everything works offline, after a reload and from a deep link | `offline.spec.ts` "after one online visit…", "repeat a previous meal offline" | Pass | Pass (WebKit: offline simulated by the server, see below) | Pass (Android Chrome, iPhone Safari; 20 Dec) |
+| M7-2 | Search works offline though never opened online | same test | Pass | Pass | Pass (Android Chrome, iPhone Safari; 20 Dec) |
 | M7-3 | "Ready offline" only after every file is confirmed cached | `offline.test.ts`; `OfflineStatus.test.tsx`; `offline.spec.ts` recovery tests | Pass | Unit: pass. Recovery E2E: Chromium only | Not run |
 | M7-4 | Private or unsupported modes say offline is not available | `offline.test.ts` (SecurityError, no service worker); `OfflineStatus.test.tsx` | Pass (unit) | Pass (unit) | Not run (Firefox private window on the checklist) |
 | M7-5 | An update applies on the next open, with no prompt, no lost entries and no mixed versions | `offline.spec.ts` "a new version waits…"; `FoodData.test.ts` | Pass | Pass | Not run |
 | M7-6 | Production and preview workers, caches and databases never affect each other | `scope.test.ts`; `offline.spec.ts` preview test; `dbName.test.ts` | Pass | Pass | n/a |
-| M7-7 | Installs from Chrome on Android and Safari on iPhone, full screen, data kept | `pwa.test.ts` manifest; devices | Manifest: pass | Manifest: pass | Not run |
+| M7-7 | Installs from Chrome on Android and Safari on iPhone, full screen, data kept | `pwa.test.ts` manifest; devices | Manifest: pass | Manifest: pass | Install: pass on both (20 Dec). Moving data from Safari into the iPhone app: not yet reported |
 | M7-8 | Install help matches the browser and hides once installed | `install.test.ts`; review screenshots | Pass | Pass (unit) | Not run |
-| M7-9 | Persistence only from the Profile button; Profile reports the browser's real answer | `OfflineStatus.test.tsx` (D3); `storage.spec.ts` persistence test | Pass | Pass | Not run |
+| M7-9 | Persistence only from the Profile button; Profile reports the browser's real answer | `OfflineStatus.test.tsx` (D3); `storage.spec.ts` persistence test | Pass | Pass | Pass (Android Chrome, iPhone Safari; 20 Dec) |
 | M7-10 | A full disk gives the out-of-space toast; nothing unsaved shown as saved | `offline.spec.ts` "a full disk…" (simulated); `storage.spec.ts` failed transaction | Pass | Pass | Not run |
 | M7-11 | Storage suite passes in Firefox and WebKit; save versus download reported correctly | `storage.spec.ts`; `screens.spec.ts` export test | Pass (Chromium) | Pass (Firefox: prompt answered by a test setting, see below) | Not run |
-| M7-12 | Backup timings for 1 and 5 years on a mid-range Android and an iPhone | `device-checklist.md` section 5 | n/a | n/a | Not run |
+| M7-12 | Backup timings for 1 and 5 years on a mid-range Android and an iPhone | `device-checklist.md` section 5 | n/a | n/a | Sample week: pass on both; Android export took a few seconds. 1 and 5 years: not run |
 | M7-13 | Performance budgets (D6) met at 4× CPU slowdown | `performance.spec.ts` (results below) | 9 of 9 met | Chromium only | Not run |
 | M7-14 | Full E2E suite passes in all three engines | CI | Chromium: pass | Pass: Chromium 81, Firefox 72, WebKit 72, Pixel 7 19, iPhone 15 16 (skips listed below) | n/a |
 | M7-15 | axe finds no WCAG 2.2 AA violations on any screen, sheet or state | `screens.spec.ts` axe tests; `accessibility.spec.ts` | Pass | Pass | n/a |
 | M7-16 | Logging works by keyboard alone with visible focus; sheets trap and return focus | `accessibility.spec.ts` keyboard and sheet tests | Pass (after two fixes) | Pass | Not run |
-| M7-17 | 200% text and 320 px with no lost content; VoiceOver and TalkBack | `screens.spec.ts` overflow test; devices | Pass | Pass | Not run |
+| M7-17 | 200% text and 320 px with no lost content; VoiceOver and TalkBack | `screens.spec.ts` overflow test; devices | Pass | Pass | VoiceOver and TalkBack: pass (20 Dec). Largest text size: not yet reported |
 | M7-18 | Spec criteria and M0 to M6 criteria still pass | this file | See above | Pass | n/a |
 | M7-19 | Screens match approved baselines, except the reviewed Profile additions | `visual.spec.ts` | Pass | Chromium only | Your review |
 | M7-20 | No request to another site; production passes the live smoke test | `offline.spec.ts` network log; live smoke test after merge | Network log: pass | Pass | Smoke test after merge |

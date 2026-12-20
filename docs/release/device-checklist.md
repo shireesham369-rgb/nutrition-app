@@ -17,8 +17,8 @@ Record each device as: model, OS version, browser and version.
 |---|---|---|---|---|---|
 | 1.1 | Open the address on Wi-Fi, skip onboarding, wait | "Ready offline. The app now works without a connection." appears once | | | |
 | 1.2 | Profile → Data on this device | Offline note: "Ready offline…" | | | |
-| 1.3 | Turn on airplane mode, close the tab, open the address again | The app opens | | | |
-| 1.4 | Offline: Log food, search "dal", add it; quick add it again; Done | Both entries on Home and Log | | | |
+| 1.3 | Turn on airplane mode, close the tab, open the address again | The app opens | Pass (20 Dec) | Pass (20 Dec) |  |
+| 1.4 | Offline: Log food, search "dal", add it; quick add it again; Done | Both entries on Home and Log | Pass (20 Dec) | Pass (20 Dec) |  |
 | 1.5 | Offline: open Progress, then reload | Works | | | |
 | 1.6 | Offline: Profile → Export backup | A file is saved or downloaded | | | |
 | 1.7 | Turn airplane mode off | Nothing changes; no error | | | |
@@ -28,9 +28,9 @@ Record each device as: model, OS version, browser and version.
 
 | # | Step | Expect | iPhone Safari | Android Chrome |
 |---|---|---|---|---|
-| 2.1 | Profile → Install help | iPhone: Share → Add to Home Screen steps. Android: an "Install app" button | | |
-| 2.2 | Install the app | Icon (olive, white N) on the home screen, named "Nutrition" (preview: "Nutrition PR 8") | | |
-| 2.3 | Open it from the home screen | Opens full screen at Home; status bar readable; tab bar above the home indicator | | |
+| 2.1 | Profile → Install help | iPhone: Share → Add to Home Screen steps. Android: an "Install app" button | Pass (20 Dec) | Pass (20 Dec) |
+| 2.2 | Install the app | Icon (olive, white N) on the home screen, named "Nutrition" (preview: "Nutrition PR 8") | Pass (20 Dec) | Pass (20 Dec) |
+| 2.3 | Open it from the home screen | Opens full screen at Home; status bar readable; tab bar above the home indicator | Pass (20 Dec) | Pass (20 Dec) |
 | 2.4 | Android: are your browser entries there? | Yes, the same data as Chrome | n/a | |
 | 2.5 | iPhone: are your Safari entries there? | No: the Home Screen app starts empty (WebKit keeps its data separate). Install help in the app says so | | n/a |
 | 2.6 | iPhone: in Safari, Export backup; in the installed app, Restore from backup with that file | All entries, My Menu and settings appear in the installed app | | n/a |
@@ -41,7 +41,7 @@ Record each device as: model, OS version, browser and version.
 | # | Step | Expect | iPhone Safari | Android Chrome |
 |---|---|---|---|---|
 | 3.1 | Profile → Storage | Usage and quota, or "The browser does not say…"; Safari shows the Safari note | | |
-| 3.2 | Tap "Ask the browser to keep data" | The browser's answer is shown; it is never asked without a tap | | |
+| 3.2 | Tap "Ask the browser to keep data" | The browser's answer is shown; it is never asked without a tap | Pass (20 Dec) | Pass (20 Dec) |
 
 ## 4. Updates (after a later change is deployed)
 
@@ -53,11 +53,14 @@ Record each device as: model, OS version, browser and version.
 ## 5. Backup and restore timings (approved M3 criterion 2)
 
 Use the preview's Profile → Load sample data, then Export backup and Restore, with a stopwatch. For the
-1-year and 5-year sizes, I can provide generated backup files on request.
+1-year and 5-year sizes, use the generated files `test-backup-1-year.json` (5,475 entries, 6.4 MB) and
+`test-backup-5-years.json` (27,375 entries, 31.8 MB): Profile → Restore from backup, time it, then Export
+backup and time that. Use the preview, not production: restoring replaces all data. In Chromium on the
+cloud machine they restore in 1.2 s and 3.3 s.
 
 | Data | Device | Export (s) | Restore (s) | Notes |
 |---|---|---|---|---|
-| Sample week | | | | |
+| Sample week | iPhone Safari, Android Chrome | Pass (Android: a few seconds) | Pass | 20 Dec, small backup |
 | 1 year (6.2 MB) | | | | |
 | 5 years (31 MB) | | | | |
 
@@ -68,16 +71,16 @@ Use the preview's Profile → Load sample data, then Export backup and Restore, 
 | 6.1 | Reopen the installed app to Home | 2 s | | |
 | 6.2 | Open Log food and type "rice" until results show | 3 s | | |
 | 6.3 | Typing in search feels immediate | 0.1 s a key | | |
-| 6.4 | Reload, open Log food and start typing "egg" at once, before results show (once online, once offline) | Every letter stays in the field and results match it | | |
+| 6.4 | Reload, open Log food and start typing "egg" at once, before results show (once online, once offline) | Every letter stays in the field and results match it | Pass (20 Dec) | Pass (20 Dec) |
 
 ## 7. Screen readers
 
 | # | Step | Expect | VoiceOver (iPhone) | TalkBack (Android) |
 |---|---|---|---|---|
-| 7.1 | Home: swipe through | Headings, Log food and totals read in order; "at least" and "Estimated" are read | | |
-| 7.2 | Log a food from search | Results, Add and "Added … with Undo" are announced | | |
-| 7.3 | Open and close the entry edit sheet | Focus moves into the sheet and back to the entry | | |
-| 7.4 | Profile → Data on this device | Offline, Install and Storage notes are read | | |
+| 7.1 | Home: swipe through | Headings, Log food and totals read in order; "at least" and "Estimated" are read | Pass (20 Dec) | Pass (20 Dec) |
+| 7.2 | Log a food from search | Results, Add and "Added … with Undo" are announced | Pass (20 Dec) | Pass (20 Dec) |
+| 7.3 | Open and close the entry edit sheet | Focus moves into the sheet and back to the entry | Pass (20 Dec) | Pass (20 Dec) |
+| 7.4 | Profile → Data on this device | Offline, Install and Storage notes are read | Pass (20 Dec) | Pass (20 Dec) |
 | 7.5 | Large text (Settings → Display → Text size, largest) | Nothing cut off | | |
 
 ## Not covered here
