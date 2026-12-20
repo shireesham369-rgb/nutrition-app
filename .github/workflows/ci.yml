@@ -33,10 +33,11 @@ jobs:
       - name: Repeat WebKit offline journey
         if: always()
         continue-on-error: true
-        run: npx playwright test tests/e2e/offline.spec.ts -g "after one online visit" --project=webkit --project=iphone-15 --repeat-each=15 --reporter=line
+        run: npx playwright test tests/e2e/zz-race.spec.ts --project=webkit --project=iphone-15 --reporter=line
         env:
           CI: true
           PW_ENGINES: all
+          RACE: 1
       - name: Print repeat failures
         if: always()
         run: find test-results -name error-context.md -exec sh -c 'echo "=== $1"; head -c 20000 "$1"; echo' _ {} \;

@@ -16,6 +16,7 @@ const phoneTests = ['offline.spec.ts', 'flows.spec.ts'];
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  testIgnore: process.env.RACE ? [] : ['**/zz-race.spec.ts'],
   outputDir: 'test-results',
   // Visual baselines: GitHub Actions renders text slightly differently from the Claude cloud, so each keeps its own.
   snapshotPathTemplate: `{testDir}/{testFilePath}-snapshots/{arg}-{projectName}-{platform}${process.env.CI ? '-ci' : ''}{ext}`,
