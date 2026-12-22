@@ -537,7 +537,7 @@ function TryUpdate() {
     }
   };
   return (
-    <>
+    <div className={shared.stackTight} data-testid="try-update">
       <p className={shared.cardMeta}>Try the update from V1. This puts V1 data in this preview, then opens the app as if it had just been updated.</p>
       <div className={shared.stackTight}>
         <Button styleVariant="outline" label="Try with sample V1 data" onClick={() => setSource({ kind: 'sample' })} />
@@ -561,7 +561,7 @@ function TryUpdate() {
       <ConfirmSheet open={source !== null} title="Replace this preview's data?" confirmLabel="Replace with V1 data" onConfirm={() => void run()} busy={busy} onCancel={() => setSource(null)}>
         <p className={shared.cardMeta}>Everything in this preview is replaced. The real app's data is never touched.</p>
       </ConfirmSheet>
-    </>
+    </div>
   );
 }
 
