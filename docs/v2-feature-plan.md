@@ -1,6 +1,31 @@
 # Nutrition app V2 feature plan
 
-> Copy of the product owner's approved V2 feature plan (added 20 Dec 2026, text unchanged below this note). The approved milestone plan is https://claude.ai/artifact/38F6492WtVXV89McEcYkKE. If this copy and the approved source differ, the source wins.
+> Copy of the product owner's approved V2 feature plan (added 20 Dec 2026, text unchanged below the additions). The approved milestone plan is https://claude.ai/artifact/38F6492WtVXV89McEcYkKE. If this copy and the approved source differ, the source wins.
+
+## Requirements added after approval
+
+Approved by the product owner on 22 Dec 2026, after reviewing milestone 1. They add to the plan below and win where the two differ.
+
+### A1 — Damaged V1 data recovery (mandatory before the V2 public release)
+
+- People can recover all their valid data. Damaged entries are kept separately. Nothing is deleted, changed or lost silently.
+- The app says what was recovered and what was set aside, and backups include the entries set aside.
+- Proposed place: milestone 3, with data settings (F13). Milestone 6 cannot finish without it.
+- It needs a place in storage format 2, which can still change until release.
+
+**Acceptance:** every valid entry, saved item, goal and setting is usable after recovery with unchanged values; every damaged record is still stored exactly as it was, is listed, and survives a backup and restore; an interrupted recovery changes nothing.
+
+### A2 — Honest Progress averages (milestone 2)
+
+- An average leaves out days where the nutrient is entirely unknown. This replaces the V1 rule that every logged day counts (spec rule 9 and `src/nutrition/progress.ts`).
+- Partial days are clearly told apart from complete days. An average that includes a partial day stays "at least".
+- Data coverage is always shown, for example "based on 5 of 7 logged days, 2 partly known".
+- No target achievement or insight is shown unless the known data supports it.
+- To settle in the milestone 2 plan: whether the three-day trend minimum (F12) counts only days with known values.
+
+**Acceptance:** V1 days with no value for a nutrient never lower its average; a range where every day is unknown shows "unknown", never 0; complete, partial and unknown days are distinguishable without colour and by screen reader; target counts name the days that could not be checked.
+
+---
 
 # Nutrition App V2 — Product requirements and feature plan
 

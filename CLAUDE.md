@@ -3,7 +3,7 @@
 An offline-first PWA that helps people see how everyday food choices relate to their own nutrition goals. Principle: **track once, reuse effortlessly.**
 
 ## Sources of truth (in priority order)
-1. `docs/v2-feature-plan.md`, the approved V2 requirements, built in the milestones of the approved plan (https://claude.ai/artifact/38F6492WtVXV89McEcYkKE).
+1. `docs/v2-feature-plan.md`, the approved V2 requirements with the later additions at its top, built in the milestones of the approved plan (https://claude.ai/artifact/38F6492WtVXV89McEcYkKE).
 2. `docs/v1-implementation-spec.md`, for everything the V2 plan does not change (source: https://claude.ai/artifact/FZTJGnregxsQTcSyzSRe7y)
 3. **Frozen Figma**, the Version 1 UI page (9 screens): https://www.figma.com/design/zEDSkpAGFwn7aFvlqrjY87/Nutrition-App?node-id=1972-208. Figma wins on layout and style; the spec wins where Figma shows superseded behaviour.
 4. `docs/v1-technical-plan.md` (source: https://claude.ai/artifact/3rq5Z7pSzXwNWJoXUFkQ3L)
@@ -16,10 +16,12 @@ Each applies from the milestone that builds it; until then the screens keep V1 b
 - **Four tabs** (Home, My Menu, Log, Progress) become Today, My Menu and Progress (milestone 2).
 - **Fixed meal slots** become categories the person can add, rename, reorder, hide, archive and restore. Storage supports this from milestone 1.
 - **"The app never generates a target":** the app may suggest targets only from a method the product owner has approved, and saves one only after the person reviews and accepts it (milestone 3). Until then targets are entered by the person.
+- **Averages over every logged day** leave out days where the nutrient is entirely unknown, and show coverage (milestone 2, addition A2).
 - V2 screens without a Figma frame are built from the existing components and tokens. No wireframes or new Figma work.
 
 ## Hard rules
 - **V1 stays live and untouched until V2 is approved for release.** V2 pull requests go into the `v2` branch, never `main` (every merge to `main` deploys to production). Previews use their own database, never the live one.
+- **No V2 public release without damaged V1 data recovery** (addition A1): valid data recovered, damaged entries kept separately, nothing lost silently.
 - **V1 data must survive.** An upgrade never drops or changes a logged value, a failed upgrade leaves the V1 data as it was, and an upgrade is offered a backup first.
 - **Figma is frozen and read-only.** Never modify Figma or generate new design explorations, frames or HTML design previews. Rendering, previewing and screenshotting the implemented React app for testing and review is allowed.
 - No backend, accounts, paid APIs or AI. All user data stays on the device.
