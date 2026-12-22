@@ -55,3 +55,23 @@ jobs:
             playwright-report/
             tests/e2e/visual.spec.ts-snapshots/
           retention-days: 14
+
+  # Temporary: measures the rare WebKit contrast failure with and without the fade. Removed before review.
+  webkit-contrast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: npm run test:e2e -- accessibility --project webkit -g "toasts and the Profile" --repeat-each 40
+        env: { CI: true, PW_ENGINES: all }
+      - run: npm run test:e2e -- accessibility --project webkit -g "toasts and the Profile" --repeat-each 40
+        if: always()
+        continue-on-error: true
+        env: { CI: true, PW_ENGINES: all, AXE_WITH_MOTION: '1' }
