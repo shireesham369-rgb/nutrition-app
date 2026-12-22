@@ -4,12 +4,12 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { ActionBar, Button, Card, DataNote, EmptyState, NutritionValueRow, ScreenHeader, TextField } from '../../components/index.ts';
-import { displayValue, markNutritionEstimated, NUTRIENT_KEYS, scaleNutrition } from '../../nutrition/index.ts';
+import { displayValue, markNutritionEstimated, scaleNutrition } from '../../nutrition/index.ts';
 import { createMenuItem, updateMenuItem, type Catalog, type MenuItemRecord, type RecipeData } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import type { FoodData } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
-import { NUTRIENT_META, visiblePriorities } from '../../app/nutrients.ts';
+import { NUTRIENT_META, SHOWN_NUTRIENTS, visiblePriorities } from '../../app/nutrients.ts';
 import { useQueryParam, useBack } from '../../app/params.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { FoodPickerSheet } from '../sheets/FoodPickerSheet.tsx';
@@ -89,7 +89,7 @@ function Builder({ existing, title, header, food, catalog, menu }: { existing?: 
   const valid = !errors.name && !errors.servings && !errors.cooked && !errors.lines;
   const perServing = total && !errors.servings ? markNutritionEstimated(scaleNutrition(total, 1 / s!)) : null;
   const priorities = visiblePriorities(goals.nutrients, showCalories);
-  const shown = priorities.length ? priorities : NUTRIENT_KEYS.filter((k) => showCalories || k !== 'energy');
+  const shown = priorities.length ? priorities : SHOWN_NUTRIENTS.filter((k) => showCalories || k !== 'energy');
 
   const save = async () => {
     if (!valid) return setShowErrors(true);

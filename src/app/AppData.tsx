@@ -3,6 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { localDateKey } from '../nutrition/index.ts';
 import {
+  checkUpgrade,
+  markBackupSaved,
+  olderDataStamp,
   openDatabase,
   pruneActions,
   StorageError,
@@ -10,9 +13,11 @@ import {
   type NutritionDb,
   type SettingsRecord,
   type StateMeta,
+  type UpgradeReady,
   type WriteContext,
 } from '../storage/index.ts';
 import { useLiveQuery } from './useLiveQuery.ts';
+import { APP_VERSION } from './version.ts';
 
 export interface AppData {
   db: NutritionDb;
@@ -38,24 +43,56 @@ export function useAppData(): AppData {
   return v;
 }
 
-export type OpenState = { status: 'opening' } | { status: 'open'; db: NutritionDb } | { status: 'failed'; error: StorageError } | { status: 'reload' };
+/** Data from V1 is waiting to be upgraded. Nothing has been changed yet; `update` starts it. */
+export interface WaitingUpgrade {
+  check: UpgradeReady;
+  /** True when the data changed (in another tab) after an earlier check, so a backup made before is out of date. */
+  changed: boolean;
+  /** Upgrades and opens the data. `savedAt`: when the browser confirmed that the backup was saved. */
+  update: (savedAt: Date | null) => Promise<void>;
+}
 
-/** Opens the database once. A newer version opened in another tab asks for a reload. */
+export type OpenState = { status: 'opening' } | { status: 'backup-first'; upgrade: WaitingUpgrade } | { status: 'open'; db: NutritionDb } | { status: 'failed'; error: StorageError } | { status: 'reload' };
+
+/**
+ * Opens the database once. Data saved by V1 is checked first and upgraded only after the person was offered
+ * a backup. A newer version opened in another tab asks for a reload.
+ */
 export function useOpenDatabase(name: string, now: () => Date): OpenState {
   const [state, setState] = useState<OpenState>({ status: 'opening' });
   useEffect(() => {
     let cancelled = false;
     let opened: NutritionDb | undefined;
-    openDatabase({ name, now: now(), onVersionChange: () => !cancelled && setState({ status: 'reload' }) })
-      .then(async (db) => {
-        opened = db;
-        if (cancelled) return db.close();
-        await pruneActions(db, now()).catch(() => 0);
-        setState({ status: 'open', db });
-      })
-      .catch((e: unknown) => {
-        if (!cancelled) setState({ status: 'failed', error: e instanceof StorageError ? e : new StorageError('Unavailable', 'On-device storage is not available.') });
-      });
+    const open = async (savedAt: Date | null) => {
+      const db = await openDatabase({ name, now: now(), onVersionChange: () => !cancelled && setState({ status: 'reload' }) });
+      opened = db;
+      if (cancelled) return db.close();
+      if (savedAt) await markBackupSaved(db, savedAt).catch(() => undefined);
+      await pruneActions(db, now()).catch(() => 0);
+      setState({ status: 'open', db });
+    };
+    const failed = (e: unknown) => {
+      if (!cancelled) setState({ status: 'failed', error: e instanceof StorageError ? e : new StorageError('Unavailable', 'On-device storage is not available.') });
+    };
+    const check = async (changed: boolean) => {
+      const result = await checkUpgrade({ name, now: now(), appVersion: APP_VERSION });
+      if (cancelled) return;
+      if (result.status === 'not-needed') return open(null);
+      if (result.status === 'unsafe') throw new StorageError('UpgradeFailed', 'The data could not be upgraded. Nothing was changed.', result.problems);
+      const { stamp } = result;
+      const update = async (savedAt: Date | null) => {
+        try {
+          // Another tab may still run V1. If it changed anything since the check, check and offer a backup again.
+          const current = await olderDataStamp({ name });
+          if (current && (current.epoch !== stamp.epoch || current.changeCounter !== stamp.changeCounter)) return await check(true);
+          await open(savedAt);
+        } catch (e) {
+          failed(e);
+        }
+      };
+      setState({ status: 'backup-first', upgrade: { check: result, changed, update } });
+    };
+    check(false).catch(failed);
     return () => {
       cancelled = true;
       opened?.close();

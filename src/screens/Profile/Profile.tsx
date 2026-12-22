@@ -20,7 +20,6 @@ import {
   updateGoals,
   updateSettings,
   validateBackup,
-  type BackupPreview,
   type DataStamp,
   type Goal,
   type SettingsRecord,
@@ -34,6 +33,7 @@ import { longDate, longDateWithYear } from '../../app/dates.ts';
 import { useFoodData, catalogOf } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { loadSampleData } from '../../app/sampleData.ts';
+import { countsText, megabytes } from '../../app/backupText.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { useOfflineStatus } from '../../app/OfflineStatus.tsx';
 import type { OfflineStatus } from '../../app/offline.ts';
@@ -45,17 +45,6 @@ import { draftOf, GoalChooser, NutrientChooser, TargetEditor, targetOf, type Tar
 import styles from './GoalParts.module.css';
 
 const BASE = import.meta.env.BASE_URL;
-
-function megabytes(bytes: number): string {
-  const mb = bytes / (1024 * 1024);
-  return mb < 1 ? 'less than 1 MB' : `${new Intl.NumberFormat('en-GB', { maximumFractionDigits: mb < 10 ? 1 : 0 }).format(mb)} MB`;
-}
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-function countsText(c: BackupPreview['counts']): string {
-  return [plural(c.entries, 'entry', 'entries'), plural(c.meals, 'saved meal'), plural(c.recipes, 'recipe'), plural(c.customFoods, 'custom food')].join(', ');
-}
 
 export function Profile() {
   const back = useBack('/');
@@ -193,7 +182,7 @@ function CalorieSection() {
   );
 }
 
-type SlotDraft = SettingsRecord['mealSlots'];
+type SlotDraft = SettingsRecord['categories'];
 
 function MealSlotSection() {
   const { db, settings, writeContext } = useAppData();
@@ -201,7 +190,7 @@ function MealSlotSection() {
   const [draft, setDraft] = useState<SlotDraft | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [busy, setBusy] = useState(false);
-  const slots = draft ?? settings.mealSlots;
+  const slots = draft ?? settings.categories;
   const set = (i: number, change: Partial<SlotDraft[number]>) => setDraft(slots.map((s, j) => (j === i ? { ...s, ...change } : s)));
   const nameError = (n: string) => (n.trim() ? undefined : 'Enter a name.');
 
@@ -209,7 +198,7 @@ function MealSlotSection() {
     if (slots.some((s) => nameError(s.name))) return setShowErrors(true);
     setBusy(true);
     try {
-      await updateSettings(db, writeContext(), settings.rev, { mealSlots: slots.map((s) => ({ ...s, name: s.name.trim(), time: s.time || null })) });
+      await updateSettings(db, writeContext(), settings.rev, { categories: slots.map((s) => ({ ...s, name: s.name.trim(), time: s.time || null })) });
       setDraft(null);
       setShowErrors(false);
       toasts.show({ message: 'Meals saved' });

@@ -4,14 +4,14 @@
 import { useNavigate } from 'react-router';
 import { Card, DataNote, DayCell, DayLegend, EmptyState, MonthCalendar, NutritionValueRow, RangeNavigation, SegmentedControl, TabHeader, TrendChart, type TrendDay } from '../../components/index.ts';
 import { valueText } from '../../components/shared/nutrientText.ts';
-import { addDays, averageLoggedIntake, displayValue, evaluateTarget, NUTRIENT_KEYS, type DayTotal, type NutrientAmount, type Target } from '../../nutrition/index.ts';
+import { addDays, averageLoggedIntake, displayValue, evaluateTarget, type DayTotal, type NutrientAmount, type Target } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
 import { entriesInRange } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { addMonths, datesBetween, dayOfMonth, monthBounds, monthLabel, rangeLabel, spokenDate, weekday, weekdayIndex } from '../../app/dates.ts';
 import { asEntryNutrition } from '../../app/entries.ts';
 import { TabScreen } from '../../app/Layout.tsx';
-import { formatTargetNumber, goalFor, NUTRIENT_META, visiblePriorities } from '../../app/nutrients.ts';
+import { formatTargetNumber, goalFor, NUTRIENT_META, SHOWN_NUTRIENTS, visiblePriorities } from '../../app/nutrients.ts';
 import { safeDate, useQueryParam } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { dayTotals } from '../../nutrition/index.ts';
@@ -107,7 +107,7 @@ export function Progress() {
   const avg = averageLoggedIntake(totals);
   const priorities = visiblePriorities(goals.nutrients, showCalories);
   const focus = priorities[0];
-  const others = priorities.length ? priorities.slice(1) : NUTRIENT_KEYS.filter((k) => showCalories || k !== 'energy');
+  const others = priorities.length ? priorities.slice(1) : SHOWN_NUTRIENTS.filter((k) => showCalories || k !== 'energy');
   const pastDays = dates.filter((d) => d <= today).length;
 
   const loggingCard = (

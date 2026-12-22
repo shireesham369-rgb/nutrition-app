@@ -1,9 +1,9 @@
-// How the eight V1 nutrients are named on screen (Figma wording), with their units and bar tones.
+// How each nutrient is named on screen (Figma wording), with their units and bar tones.
 // Calorie visibility is applied here once, so every screen hides calories the same way.
 import type { NutrientRowProps } from '../components/index.ts';
 import type { NutrientPart } from '../components/shared/nutrientText.ts';
-import { displayValue, NUTRIENT_KEYS, type NutrientAmount, type Nutrition, type Target } from '../nutrition/index.ts';
-import type { NutrientKey } from '../nutrition/foodRecord.ts';
+import { displayValue, NUTRIENT_KEYS, type NutrientAmount, type Nutrition, type RecipeResult, type Target } from '../nutrition/index.ts';
+import { V1_NUTRIENT_COUNT, type NutrientKey } from '../nutrition/foodRecord.ts';
 
 export interface NutrientMeta {
   key: NutrientKey;
@@ -24,7 +24,40 @@ export const NUTRIENT_META: Readonly<Record<NutrientKey, NutrientMeta>> = {
   sugar: { key: 'sugar', name: 'Total sugars', short: 'total sugars', unit: 'g', tone: 'default' },
   addedSugar: { key: 'addedSugar', name: 'Added sugars', short: 'added sugars', unit: 'g', tone: 'default' },
   sodium: { key: 'sodium', name: 'Sodium', short: 'sodium', unit: 'mg', tone: 'default' },
+  saturatedFat: { key: 'saturatedFat', name: 'Saturated fat', short: 'saturated fat', unit: 'g', tone: 'default' },
+  omega3: { key: 'omega3', name: 'Omega-3 (EPA + DHA)', short: 'omega-3 (EPA + DHA)', unit: 'g', tone: 'default' },
+  vitaminA: { key: 'vitaminA', name: 'Vitamin A', short: 'vitamin A', unit: 'µg', tone: 'default' },
+  vitaminC: { key: 'vitaminC', name: 'Vitamin C', short: 'vitamin C', unit: 'mg', tone: 'default' },
+  vitaminD: { key: 'vitaminD', name: 'Vitamin D', short: 'vitamin D', unit: 'µg', tone: 'default' },
+  vitaminE: { key: 'vitaminE', name: 'Vitamin E', short: 'vitamin E', unit: 'mg', tone: 'default' },
+  vitaminK: { key: 'vitaminK', name: 'Vitamin K', short: 'vitamin K', unit: 'µg', tone: 'default' },
+  thiamin: { key: 'thiamin', name: 'Thiamin (B1)', short: 'thiamin', unit: 'mg', tone: 'default' },
+  riboflavin: { key: 'riboflavin', name: 'Riboflavin (B2)', short: 'riboflavin', unit: 'mg', tone: 'default' },
+  niacin: { key: 'niacin', name: 'Niacin (B3)', short: 'niacin', unit: 'mg', tone: 'default' },
+  vitaminB6: { key: 'vitaminB6', name: 'Vitamin B6', short: 'vitamin B6', unit: 'mg', tone: 'default' },
+  folate: { key: 'folate', name: 'Folate', short: 'folate', unit: 'µg', tone: 'default' },
+  vitaminB12: { key: 'vitaminB12', name: 'Vitamin B12', short: 'vitamin B12', unit: 'µg', tone: 'default' },
+  calcium: { key: 'calcium', name: 'Calcium', short: 'calcium', unit: 'mg', tone: 'default' },
+  iron: { key: 'iron', name: 'Iron', short: 'iron', unit: 'mg', tone: 'default' },
+  magnesium: { key: 'magnesium', name: 'Magnesium', short: 'magnesium', unit: 'mg', tone: 'default' },
+  phosphorus: { key: 'phosphorus', name: 'Phosphorus', short: 'phosphorus', unit: 'mg', tone: 'default' },
+  potassium: { key: 'potassium', name: 'Potassium', short: 'potassium', unit: 'mg', tone: 'default' },
+  zinc: { key: 'zinc', name: 'Zinc', short: 'zinc', unit: 'mg', tone: 'default' },
+  copper: { key: 'copper', name: 'Copper', short: 'copper', unit: 'mg', tone: 'default' },
+  selenium: { key: 'selenium', name: 'Selenium', short: 'selenium', unit: 'µg', tone: 'default' },
 };
+
+/**
+ * The nutrients the screens list: the eight V1 ones until the all-nutrients page (V2 milestone 2). The others
+ * are already in the food data and saved with every entry, so nothing logged before then is lost.
+ */
+export const SHOWN_NUTRIENTS: readonly NutrientKey[] = NUTRIENT_KEYS.slice(0, V1_NUTRIENT_COUNT);
+
+/** The ingredients of a recipe that lack data for a nutrient the screens list, by name. */
+export function ingredientsMissingData(recipe: Pick<RecipeResult, 'missingData'>): string[] {
+  return recipe.missingData.filter((m) => m.nutrients.some((k) => SHOWN_NUTRIENTS.includes(k))).map((m) => m.name);
+}
+
 
 /** Explains why added sugar is often unknown (spec: limited-data explanation). */
 export const ADDED_SUGAR_NOTE =
@@ -35,9 +68,9 @@ export function visiblePriorities(nutrients: readonly NutrientKey[], showCalorie
   return nutrients.filter((k) => showCalories || k !== 'energy');
 }
 
-/** Every V1 nutrient not among the priorities (shown under More nutrients), calories hidden when off. */
+/** Every listed nutrient not among the priorities (shown under More nutrients), calories hidden when off. */
 export function otherNutrients(priorities: readonly NutrientKey[], showCalories: boolean): NutrientKey[] {
-  return NUTRIENT_KEYS.filter((k) => !priorities.includes(k) && (showCalories || k !== 'energy'));
+  return SHOWN_NUTRIENTS.filter((k) => !priorities.includes(k) && (showCalories || k !== 'energy'));
 }
 
 /** A compact value part for rows and cards, e.g. "25 g protein". */

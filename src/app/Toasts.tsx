@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAppData } from './AppData.tsx';
 import { ToastRegion, type ToastMessage } from '../components/index.ts';
-import { StorageError, undo, type ActionMeta, type NutritionDb, type UndoToken } from '../storage/index.ts';
+import { StorageError, undo, validateEntry, type ActionMeta, type NutritionDb, type UndoToken } from '../storage/index.ts';
 
 interface Toasts {
   show: (toast: Omit<ToastMessage, 'id'>) => string;
@@ -75,6 +75,8 @@ export async function undoStillValid(db: NutritionDb, epoch: string | undefined,
     if (!meta || meta.status === 'undone') return false;
     return (await db.entries.where('actionId').equals(u.token.actionId).count()) > 0;
   }
+  // An entry deleted just before an app update is in the older format and cannot be put back.
+  if (u.token.entries.some((e) => !validateEntry(e).ok)) return false;
   const back = await db.entries.bulkGet(u.token.entries.map((e) => e.id));
   return back.every((e) => e === undefined);
 }

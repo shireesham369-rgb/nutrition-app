@@ -4,13 +4,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { ActionBar, Button, Card, Chip, EmptyState, NutritionValueRow, ScreenHeader, TextField } from '../../components/index.ts';
-import { displayValue, NUTRIENT_KEYS } from '../../nutrition/index.ts';
-import { createMenuItem, entriesForMeal, MEAL_SLOTS, updateMenuItem, type Catalog, type MealSlot, type MenuItemRecord } from '../../storage/index.ts';
+import { displayValue } from '../../nutrition/index.ts';
+import { createMenuItem, entriesForMeal, updateMenuItem, type Catalog, type MealSlot, type MenuItemRecord } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import type { FoodData } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
-import { mealName } from '../../app/meals.ts';
-import { NUTRIENT_META, visiblePriorities } from '../../app/nutrients.ts';
+import { mealIds, mealName } from '../../app/meals.ts';
+import { NUTRIENT_META, SHOWN_NUTRIENTS, visiblePriorities } from '../../app/nutrients.ts';
 import { mealParam, useQueryParam, useBack } from '../../app/params.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { FoodPickerSheet } from '../sheets/FoodPickerSheet.tsx';
@@ -61,7 +61,7 @@ function Editor({ existing, title, header, food, catalog, menu }: { existing?: M
   const archive = useArchive();
   const [fromDate] = useQueryParam('fromDate');
   const [fromMealRaw] = useQueryParam('fromMeal');
-  const fromMeal = mealParam(fromMealRaw);
+  const fromMeal = mealParam(fromMealRaw, settings);
   const data = existing?.kind === 'meal' ? existing.data : null;
   const [name, setName] = useState(existing?.name ?? '');
   const [lines, setLines] = useState<Line[]>(data ? data.items.map((i) => lineFromInput(i.ref, i.amount)) : []);
@@ -88,7 +88,7 @@ function Editor({ existing, title, header, food, catalog, menu }: { existing?: M
   const resolved = resolveLines(lines, catalog);
   const total = totalOfLines(resolved);
   const priorities = visiblePriorities(goals.nutrients, showCalories);
-  const shown = (priorities.length ? priorities : NUTRIENT_KEYS.filter((k) => showCalories || k !== 'energy')).slice(0, 4);
+  const shown = (priorities.length ? priorities : SHOWN_NUTRIENTS.filter((k) => showCalories || k !== 'energy')).slice(0, 4);
   const nameError = showErrors && !name.trim() ? 'Give the meal a name.' : undefined;
   const foodsError = showErrors && resolved.filter((r) => r.input).length === 0;
 
@@ -97,7 +97,7 @@ function Editor({ existing, title, header, food, catalog, menu }: { existing?: M
     if (!name.trim() || items.length === 0) return setShowErrors(true);
     setBusy(true);
     try {
-      const draft = { tags: MEAL_SLOTS.filter((t) => tags.includes(t)), items };
+      const draft = { tags: settings.categories.map((c) => c.id).filter((t) => tags.includes(t)), items };
       if (existing) await updateMenuItem(db, writeContext(), existing.id, existing.version, { name: name.trim(), data: draft });
       else await createMenuItem(db, writeContext(), newId, { kind: 'meal', name: name.trim(), data: draft });
       toasts.show({ message: `Saved ${name.trim()} to My Menu` });
@@ -141,7 +141,7 @@ function Editor({ existing, title, header, food, catalog, menu }: { existing?: M
         </div>
         <p className={shared.cardMeta}>Tags help you find meals. You can log any meal at any time.</p>
         <div className={styles.chips} role="group" aria-label="Meal type tags">
-          {MEAL_SLOTS.map((t) => (
+          {mealIds(settings).map((t) => (
             <Chip key={t} label={mealName(settings, t)} selected={tags.includes(t)} onClick={() => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])} />
           ))}
         </div>

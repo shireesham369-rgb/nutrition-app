@@ -2,7 +2,7 @@
 // from a preview path, so it writes only to that preview's own database (see dbName.ts) and can never
 // touch the production database. It matches the Figma sample: a partly logged week with protein,
 // calories, a carbs range and a fat limit, one estimated portion and one custom food with a blank value.
-import { addDays, type Target } from '../nutrition/index.ts';
+import { addDays, storedValues, type Target } from '../nutrition/index.ts';
 import { resolveAmount, type AmountInput } from '../nutrition/amount.ts';
 import type { NutrientKey } from '../nutrition/foodRecord.ts';
 import {
@@ -87,7 +87,7 @@ export async function loadSampleData(db: NutritionDb, catalog: Catalog, now: () 
     kind: 'custom-food',
     name: 'Homemade granola bar',
     // Fiber, sugars and sodium were not on the label: unknown, never zero.
-    data: { serving: { label: '1 bar', grams: 45 }, nutrients: [190, 5, 24, 8, null, null, null, null], estimated: [], labelMeasures: [], personalUnits: [] },
+    data: { serving: { label: '1 bar', grams: 45 }, nutrients: storedValues({ energy: 190, protein: 5, carbs: 24, fat: 8 }), estimated: [], labelMeasures: [], personalUnits: [] },
   });
   await createMenuItem(db, ctx(), `menu:${crypto.randomUUID()}`, {
     kind: 'meal',

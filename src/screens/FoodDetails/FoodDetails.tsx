@@ -6,7 +6,7 @@ import { useLocation, useParams } from 'react-router';
 import { ActionBar, Button, Card, DataNote, EmptyState, NutritionValueRow, PortionStepper, ScreenHeader, SegmentedControl, SelectPill } from '../../components/index.ts';
 import { joinParts, valueText } from '../../components/shared/nutrientText.ts';
 import { isLargeAmount, resolveAmount, type ResolvedAmount } from '../../nutrition/amount.ts';
-import { displayValue, NUTRIENT_KEYS, sumNutrition, type Nutrition } from '../../nutrition/index.ts';
+import { displayValue, sumNutrition, type Nutrition } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
 import { entriesForDate, listMenuItems, resolveFoodKey, type Catalog } from '../../storage/index.ts';
 import { useBack } from '../../app/params.ts';
@@ -17,7 +17,7 @@ import { catalogOf, useFoodData } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { entryItem, portionNutrition, type ResolvedOk } from '../../app/logging.ts';
 import { mealName } from '../../app/meals.ts';
-import { ADDED_SUGAR_NOTE, formatTargetNumber, NUTRIENT_META, nutrientPart, visiblePriorities } from '../../app/nutrients.ts';
+import { ADDED_SUGAR_NOTE, formatTargetNumber, NUTRIENT_META, nutrientPart, SHOWN_NUTRIENTS, visiblePriorities, ingredientsMissingData } from '../../app/nutrients.ts';
 import { useLoggingSession } from '../../app/useSession.ts';
 import { useLogAction } from '../../app/useLogAction.ts';
 import { choiceFor, defaultUnitKey, unitOptions, unitPillLabel } from '../../app/units.ts';
@@ -95,8 +95,9 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
   }
   const nutrition = amount ? portionNutrition(item, amount) : null;
   const priorities = visiblePriorities(goals.nutrients, showCalories);
-  const shown: NutrientKey[] = priorities.length ? priorities : NUTRIENT_KEYS.filter((k) => showCalories || k !== 'energy');
-  const more = priorities.length ? NUTRIENT_KEYS.filter((k) => !shown.includes(k) && (showCalories || k !== 'energy')) : [];
+  const shown: NutrientKey[] = priorities.length ? priorities : SHOWN_NUTRIENTS.filter((k) => showCalories || k !== 'energy');
+  const more = priorities.length ? SHOWN_NUTRIENTS.filter((k) => !shown.includes(k) && (showCalories || k !== 'energy')) : [];
+  const missing = resolved.recipe ? ingredientsMissingData(resolved.recipe) : [];
   const mealLabel = mealName(settings, session.meal);
   const large = amount ? isLargeAmount(item, amount, 'consumption') : false;
   const addedSugarShown = (shown.includes('addedSugar') || (moreOpen && more.includes('addedSugar'))) && item.addedSugarProvenance === 'unavailable';
@@ -208,11 +209,11 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
         )}
       </Card>
       {addedSugarShown && <DataNote tone="info">{ADDED_SUGAR_NOTE}</DataNote>}
-      {recipe && (recipe.substitutions.length > 0 || recipe.missingData.length > 0) && (
+      {recipe && (recipe.substitutions.length > 0 || missing.length > 0) && (
         <DataNote>
           {[
             ...recipe.substitutions.map((s) => `${s.name}: ${s.note}`),
-            ...(recipe.missingData.length ? [`No data for ${recipe.missingData.map((m) => m.name).join(', ')}, so some totals are incomplete.`] : []),
+            ...(missing.length ? [`No data for ${missing.join(', ')}, so some totals are incomplete.`] : []),
           ].join(' ')}
         </DataNote>
       )}

@@ -2,8 +2,7 @@
 import { useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { isValidDateKey } from '../nutrition/index.ts';
-import type { MealSlot } from '../storage/index.ts';
-import { isMealSlot } from './meals.ts';
+import type { MealSlot, SettingsRecord } from '../storage/index.ts';
 
 /** A date from the URL. A missing, invalid or future date falls back to today: nothing is logged ahead. */
 export function safeDate(value: string | null, today: string): string {
@@ -34,8 +33,9 @@ export function useDateParam(today: string): [string, (date: string) => void] {
   return [date, (d: string) => set(d === today ? null : d)];
 }
 
-export function mealParam(value: string | null): MealSlot | null {
-  return isMealSlot(value) ? value : null;
+/** A meal category from a link, or null when there is no such category. */
+export function mealParam(value: string | null, settings: Pick<SettingsRecord, 'categories'>): MealSlot | null {
+  return settings.categories.find((c) => c.id === value)?.id ?? null;
 }
 
 /** "?meal=lunch&date=2026-12-16" for links into search and details. */

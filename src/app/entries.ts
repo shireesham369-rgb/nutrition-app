@@ -2,7 +2,7 @@
 // grouping by meal. Totals always come from the nutrition engine.
 import { entryNutrition, mealTotal, dayTotal, type Nutrition } from '../nutrition/index.ts';
 import type { ResolvedAmount } from '../nutrition/amount.ts';
-import { MEAL_SLOTS, type EntryRecord, type MealSlot } from '../storage/index.ts';
+import type { EntryRecord, MealSlot } from '../storage/index.ts';
 
 export function nutritionOf(entry: EntryRecord): Nutrition {
   return entryNutrition(entry.snapshot, entry.amount);
@@ -37,10 +37,11 @@ export function isEstimated(entry: EntryRecord): boolean {
   return entry.amount.estimated;
 }
 
-export function byMeal(entries: readonly EntryRecord[]): Record<MealSlot, EntryRecord[]> {
-  const out = Object.fromEntries(MEAL_SLOTS.map((m) => [m, [] as EntryRecord[]])) as Record<MealSlot, EntryRecord[]>;
-  for (const e of entries) out[e.meal].push(e);
-  return out;
+/** Looks up the entries of a meal category; empty when it has none. */
+export function byMeal(entries: readonly EntryRecord[]): (meal: MealSlot) => EntryRecord[] {
+  const groups = new Map<MealSlot, EntryRecord[]>();
+  for (const e of entries) groups.set(e.meal, [...(groups.get(e.meal) ?? []), e]);
+  return (meal) => groups.get(meal) ?? [];
 }
 
 export function mealNutrition(entries: readonly EntryRecord[], date: string, meal: MealSlot) {

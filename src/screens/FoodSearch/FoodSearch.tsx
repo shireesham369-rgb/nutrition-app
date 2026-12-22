@@ -52,7 +52,7 @@ export function useSessionParams(session: LoggingSession | null) {
   const [dateRaw, setDate] = useQueryParam('date');
   const [from] = useQueryParam('from');
   const [sid] = useQueryParam('s');
-  const meal: MealSlot = mealParam(mealRaw) ?? mealForTime(settings, now());
+  const meal: MealSlot = mealParam(mealRaw, settings) ?? mealForTime(settings, now());
   const pinned = session && session.pinnedDate <= today ? session.pinnedDate : today;
   const date = dateRaw ? safeDate(dateRaw, today) : pinned;
   return {

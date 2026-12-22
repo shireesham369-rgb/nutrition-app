@@ -2,10 +2,10 @@
 // applies the choice at once: no confirmation step.
 import { useId, useState } from 'react';
 import { BottomSheet, MonthCalendar, OptionRow, RangeNavigation, type CalendarDay } from '../../components/index.ts';
-import { entriesInRange, MEAL_SLOTS, type MealSlot } from '../../storage/index.ts';
+import { entriesInRange, type MealSlot } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { addMonths, datesBetween, monthBounds, monthLabel, spokenDate, weekdayIndex } from '../../app/dates.ts';
-import { mealName } from '../../app/meals.ts';
+import { mealIds, mealName } from '../../app/meals.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import type { UnitOption } from '../../app/units.ts';
 
@@ -15,7 +15,7 @@ export function MealPickerSheet({ open, value, onChoose, onClose }: { open: bool
   return (
     <BottomSheet open={open} onClose={onClose} title="Meal">
       <div role="radiogroup" aria-label="Meal">
-        {MEAL_SLOTS.map((m) => (
+        {mealIds(settings).map((m) => (
           <OptionRow
             key={m}
             name={name}

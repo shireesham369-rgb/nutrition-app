@@ -9,6 +9,7 @@ import { MessageScreen } from './app/Layout.tsx';
 import { browserOfflineDeps, OfflineProvider } from './app/OfflineStatus.tsx';
 import { ToastProvider } from './app/Toasts.tsx';
 import { AppRoutes } from './AppRoutes.tsx';
+import { UpgradeScreen } from './screens/Upgrade/UpgradeScreen.tsx';
 import shared from './screens/screens.module.css';
 
 const now = () => new Date();
@@ -23,6 +24,7 @@ export function App() {
   const state = useOpenDatabase(databaseNameFor(BASE), now);
   const load = useCallback(() => loadFoodData(BASE), []);
   if (state.status === 'opening') return null;
+  if (state.status === 'backup-first') return <UpgradeScreen upgrade={state.upgrade} />;
   if (state.status === 'reload') {
     return (
       <MessageScreen title="A newer version is open">
@@ -40,7 +42,7 @@ export function App() {
           ? 'Your data could not be upgraded to this version. It was kept exactly as it was. Reload to try again.'
           : `${message} The app keeps your data only on this device, so it needs on-device storage. Private browsing can turn it off.`;
     return (
-      <MessageScreen title="Storage is not available">
+      <MessageScreen title={code === 'UpgradeFailed' ? 'Your data was not updated' : 'Storage is not available'}>
         <p className={shared.cardMeta}>{text}</p>
         <Reload />
       </MessageScreen>

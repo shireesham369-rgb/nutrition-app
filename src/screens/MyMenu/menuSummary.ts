@@ -27,7 +27,7 @@ export function mealTotalOf(meal: MenuItemRecord, catalog: Catalog): { total: Nu
   return { total: parts.length ? sumNutrition(parts) : null, names };
 }
 
-export function mealSummary(meal: MenuItemRecord, catalog: Catalog, priorities: readonly NutrientKey[], settings: Pick<SettingsRecord, 'mealSlots'>) {
+export function mealSummary(meal: MenuItemRecord, catalog: Catalog, priorities: readonly NutrientKey[], settings: Pick<SettingsRecord, 'categories'>) {
   const { total, names } = mealTotalOf(meal, catalog);
   const calories: NutrientPart | undefined = total ? nutrientPart('energy', total.energy) : undefined;
   const nutrients = priorities.filter((k) => k !== 'energy').slice(0, 2).map((k) => nutrientPart(k, total ? total[k] : null));

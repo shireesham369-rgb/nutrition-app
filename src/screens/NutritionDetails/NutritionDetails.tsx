@@ -16,15 +16,15 @@ import {
   type NutrientRowProps,
 } from '../../components/index.ts';
 import { valueText } from '../../components/shared/nutrientText.ts';
-import { displayValue, NUTRIENT_KEYS, type NutrientAmount } from '../../nutrition/index.ts';
+import { displayValue, type NutrientAmount } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
-import { entriesForDate, MEAL_SLOTS, type EntryRecord } from '../../storage/index.ts';
+import { entriesForDate, type EntryRecord, type MealSlot } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { dayWords } from '../../app/dates.ts';
 import { amountText, byMeal, dayNutrition, mealNutrition, nutritionOf } from '../../app/entries.ts';
 import { TabScreen } from '../../app/Layout.tsx';
-import { mealName } from '../../app/meals.ts';
-import { NUTRIENT_META, nutrientRow, otherNutrients, visiblePriorities } from '../../app/nutrients.ts';
+import { dayMealIds, mealName } from '../../app/meals.ts';
+import { NUTRIENT_META, nutrientRow, otherNutrients, SHOWN_NUTRIENTS, visiblePriorities } from '../../app/nutrients.ts';
 import { useDateParam, useQueryParam, useBack } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import shared from '../screens.module.css';
@@ -72,7 +72,7 @@ export function NutritionDetails() {
   const section = useRef<HTMLDivElement>(null);
 
   const priorities = visiblePriorities(goals.nutrients, showCalories);
-  const choices = priorities.length ? priorities : NUTRIENT_KEYS.filter((k) => showCalories || k !== 'energy');
+  const choices = priorities.length ? priorities : SHOWN_NUTRIENTS.filter((k) => showCalories || k !== 'energy');
   const selected = (choices as string[]).includes(nutrientParam ?? '') ? (nutrientParam as NutrientKey) : choices[0];
 
   // "See protein by food" lands on that nutrient's section.
@@ -95,8 +95,8 @@ export function NutritionDetails() {
   const all = entries.value;
   const day = dayNutrition(all, date).nutrition;
   const meals = byMeal(all);
-  const mealValue = (m: (typeof MEAL_SLOTS)[number]) => (meals[m].length && selected ? (mealNutrition(all, date, m).nutrition?.[selected].value ?? 0) : -1);
-  const mealOrder = [...MEAL_SLOTS].sort((a, b) => mealValue(b) - mealValue(a));
+  const mealValue = (m: MealSlot) => (meals(m).length && selected ? (mealNutrition(all, date, m).nutrition?.[selected].value ?? 0) : -1);
+  const mealOrder = dayMealIds(settings, all).sort((a, b) => mealValue(b) - mealValue(a));
   const rows: NutrientRowProps[] = priorities.filter((k) => k !== 'energy').map((k) => nutrientRow(k, day, goals.targets[k]));
   const calories = priorities.includes('energy') ? nutrientRow('energy', day, goals.targets.energy) : undefined;
   const allMacros = rows.length > 0 && priorities.filter((k) => k !== 'energy').every((k) => MACROS.has(k));
@@ -143,12 +143,12 @@ export function NutritionDetails() {
             <MealShares
               tone={meta.tone}
               shares={mealOrder.map((m) => {
-                const t = meals[m].length ? mealNutrition(all, date, m).nutrition![selected] : null;
+                const t = meals(m).length ? mealNutrition(all, date, m).nutrition![selected] : null;
                 return t ? share(t, total!) : undefined;
               })}
             />
             {mealOrder.map((m) => {
-              const count = meals[m].length;
+              const count = meals(m).length;
               const t = count ? mealNutrition(all, date, m).nutrition![selected] : null;
               const s = t ? share(t, total!) : undefined;
               return (

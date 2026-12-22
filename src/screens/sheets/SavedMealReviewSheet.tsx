@@ -60,7 +60,7 @@ function Review({ meal, catalog, session, onClose }: { meal: MenuItemRecord; cat
 
   const add = async () => {
     if (valid.length === 0) return;
-    const items = valid.map((v) => entryItem(v.line.resolved, v.amount));
+    const items = valid.map((v) => entryItem(v.line.resolved, v.amount, { kind: 'saved-meal', id: meal.id, name: meal.name }));
     // Each item becomes its own entry, in the saved meal's order (M6-1).
     const result = await log({
       key,
