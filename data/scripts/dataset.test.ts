@@ -1,5 +1,6 @@
 // @vitest-environment node
 // Checks the committed food data (public/data) without the raw USDA files, so it runs in every CI job.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
@@ -20,6 +21,12 @@ describe('bundled foods', () => {
     expect(all.filter((f) => f.dataset === 'sr')).toHaveLength(7448);
     expect(all.filter((f) => f.dataset === 'fndds')).toHaveLength(5280);
     expect(new Set(all.map((f) => f.id)).size).toBe(all.length);
+  });
+
+  it('keeps every value V1 released: all eight nutrients of all 12,728 foods, unknowns included', () => {
+    const v1 = JSON.stringify(foodsFile.foods.map((f) => [f.id, f.nutrients.slice(0, 8)]));
+    // The same calculation on public/data/foods.json of V1.0.0 (main at 33ceb9d).
+    expect(createHash('sha256').update(v1).digest('hex')).toBe('f9150bc1f7c865e62cdcba1fb37adb2d9349624fee2abdcfddd7fca6c2729a88');
   });
 
   it('records the 29 nutrients per 100 g, the V1 ones first and in their V1 order, with their units, and each dataset release', () => {

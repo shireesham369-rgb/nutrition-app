@@ -135,7 +135,7 @@ all the lactose stays in: 22.46 g carbohydrate and 23.33 g sugar per 100 g. Real
 whey. Energy depends on that carbohydrate, and protein, fat and sodium come from the same whole-milk model with
 no independent public-domain source, so all six are withheld. Fiber (0) and FPED added sugar (0) are kept: neither
 ingredient contains any. The 21 V2 nutrients come from the same whole-milk model, so they are withheld for the
-same reason (second row of `withheld-values.csv`, to be confirmed by the product owner).
+same reason (second row of `withheld-values.csv`, approved by the product owner, 22 Dec 2026).
 
 The 0.5 g tolerance absorbs FPED's rounding to the nearest 0.5 teaspoon. Fiber above carbohydrate and
 protein + carbohydrate + fat above 100 g are reported if they occur, without changing values (none occur
