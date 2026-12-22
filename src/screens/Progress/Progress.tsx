@@ -12,7 +12,7 @@ import { addMonths, datesBetween, dayOfMonth, monthBounds, monthLabel, rangeLabe
 import { asEntryNutrition } from '../../app/entries.ts';
 import { TabScreen } from '../../app/Layout.tsx';
 import { formatTargetNumber, goalFor, NUTRIENT_META, SHOWN_NUTRIENTS, visiblePriorities } from '../../app/nutrients.ts';
-import { safeDate, useQueryParam } from '../../app/params.ts';
+import { safeDate, useQueryParam, useSetQueryParams } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { dayTotals } from '../../nutrition/index.ts';
 import shared from '../screens.module.css';
@@ -59,7 +59,8 @@ export function trendDays(totals: readonly DayTotal[], k: NutrientKey, view: 'we
 export function Progress() {
   const { db, goals, showCalories, today } = useAppData();
   const navigate = useNavigate();
-  const [viewRaw, setView] = useQueryParam('view');
+  const [viewRaw] = useQueryParam('view');
+  const setParams = useSetQueryParams();
   const [endRaw, setEnd] = useQueryParam('end');
   const view: 'week' | 'month' = viewRaw === 'month' ? 'month' : 'week';
   const end = safeDate(endRaw, today);
@@ -84,10 +85,7 @@ export function Progress() {
           { value: 'month', label: 'Month' },
         ]}
         value={view}
-        onChange={(v) => {
-          setView(v === 'week' ? null : v);
-          setEnd(null);
-        }}
+        onChange={(v) => setParams({ view: v === 'week' ? null : v, end: null })}
       />
       <RangeNavigation unit={view} label={label} onPrevious={() => shift(-1)} onNext={() => shift(1)} nextDisabled={nextDisabled} />
     </>

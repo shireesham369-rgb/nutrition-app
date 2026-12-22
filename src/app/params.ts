@@ -9,6 +9,30 @@ export function safeDate(value: string | null, today: string): string {
   return value && isValidDateKey(value) && value <= today ? value : today;
 }
 
+/**
+ * Changes several values in one navigation. Two setters called one after the other would not add up: each
+ * starts from the address of the last render, so the second undoes the first (the Progress Month tab, V1).
+ */
+export function useSetQueryParams(): (values: Record<string, string | null>) => void {
+  const [, setParams] = useSearchParams();
+  return useCallback(
+    (values) =>
+      setParams(
+        (p) => {
+          const next = new URLSearchParams(p);
+          for (const [name, value] of Object.entries(values)) {
+            if (value === null) next.delete(name);
+            else next.set(name, value);
+          }
+          return next;
+        },
+        { replace: true },
+      ),
+    [setParams],
+  );
+}
+
+/** One value. To change several at once, use `useSetQueryParams`. */
 export function useQueryParam(name: string): [string | null, (value: string | null, replace?: boolean) => void] {
   const [params, setParams] = useSearchParams();
   const set = useCallback(
