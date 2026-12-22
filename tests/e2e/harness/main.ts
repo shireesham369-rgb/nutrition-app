@@ -92,8 +92,13 @@ function dayTotals(entries: storage.EntryRecord[]) {
   return Object.fromEntries([...new Set(entries.map((e) => e.date))].map((d) => [d, dayTotal(all, d).nutrition!]));
 }
 
+/** V1 data with `times` more copies of its entries (new ids), so an upgrade takes a moment. */
+function manyEntries(data: V1Data, times: number): V1Data {
+  return { ...data, entries: [...data.entries, ...Array.from({ length: times }, (_, n) => data.entries.map((e) => ({ ...e, id: `${(e as { id: string }).id}-${n}` }))).flat()] };
+}
+
 const today = () => localDateKey(new Date());
-const harness = { storage, item, NEXT, BROKEN_NEXT, code, open, createV1, dump, dayTotals, today, versionChanges: 0 };
+const harness = { storage, item, NEXT, BROKEN_NEXT, code, open, createV1, manyEntries, dump, dayTotals, today, versionChanges: 0 };
 declare global {
   interface Window {
     harness: typeof harness;

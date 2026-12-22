@@ -28,6 +28,7 @@ import {
 } from '../../storage/index.ts';
 import { useBack } from '../../app/params.ts';
 import { useAppData } from '../../app/AppData.tsx';
+import type { V1Source } from '../../app/tryUpdate.ts';
 import { databaseNameFor, isPreviewBuild } from '../../app/dbName.ts';
 import { longDate, longDateWithYear } from '../../app/dates.ts';
 import { useFoodData, catalogOf } from '../../app/FoodData.tsx';
@@ -511,6 +512,59 @@ function DataSection() {
   );
 }
 
+declare const __PREVIEW_BUILD__: boolean;
+
+/** Preview builds only: put V1 data in this preview's own database, to try the update from V1 on a real device. */
+function TryUpdate() {
+  const { db, now } = useAppData();
+  const toasts = useToasts();
+  const file = useRef<HTMLInputElement>(null);
+  const [source, setSource] = useState<V1Source | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    if (!__PREVIEW_BUILD__ || !source) return;
+    setBusy(true);
+    try {
+      const { putV1Data, v1Data } = await import('../../app/tryUpdate.ts');
+      const data = v1Data(source);
+      db.close();
+      await putV1Data(databaseNameFor(BASE), data, now());
+      window.location.assign(BASE);
+    } catch (e) {
+      setSource(null);
+      setBusy(false);
+      toasts.showError(null, e instanceof Error ? e.message : 'The V1 data could not be loaded.');
+    }
+  };
+  return (
+    <>
+      <p className={shared.cardMeta}>Try the update from V1. This puts V1 data in this preview, then opens the app as if it had just been updated.</p>
+      <div className={shared.stackTight}>
+        <Button styleVariant="outline" label="Try with sample V1 data" onClick={() => setSource({ kind: 'sample' })} />
+        <Button styleVariant="outline" label="Try with my V1 backup" onClick={() => file.current?.click()} />
+        <Button styleVariant="outline" label="Try with damaged V1 data" onClick={() => setSource({ kind: 'damaged' })} />
+      </div>
+      <input
+        ref={file}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        aria-hidden="true"
+        tabIndex={-1}
+        data-testid="v1-file"
+        onChange={(e) => {
+          const chosen = e.target.files?.[0];
+          e.target.value = '';
+          void chosen?.text().then((text) => setSource({ kind: 'file', text }));
+        }}
+      />
+      <ConfirmSheet open={source !== null} title="Replace this preview's data?" confirmLabel="Replace with V1 data" onConfirm={() => void run()} busy={busy} onCancel={() => setSource(null)}>
+        <p className={shared.cardMeta}>Everything in this preview is replaced. The real app's data is never touched.</p>
+      </ConfirmSheet>
+    </>
+  );
+}
+
 /** Preview builds only: load the sample week into this preview's own database. */
 function SampleSection() {
   const { db, now, today } = useAppData();
@@ -550,6 +604,7 @@ function SampleSection() {
         <div>
           <Button styleVariant="outline" label="Load sample data" onClick={() => void run(false)} busy={busy || food.status === 'loading' || food.status === 'idle'} disabled={food.status === 'failed'} />
         </div>
+        {__PREVIEW_BUILD__ && <TryUpdate />}
       </Card>
       <ConfirmSheet open={confirm} title="Replace this preview's data?" confirmLabel="Replace with sample" onConfirm={() => void run(true)} busy={busy} onCancel={() => setConfirm(false)}>
         <p className={shared.cardMeta}>This preview already has entries or My Menu items. They are replaced by the sample week. The real app's data is never touched.</p>

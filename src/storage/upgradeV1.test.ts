@@ -151,7 +151,11 @@ describe('a failed or interrupted upgrade', () => {
   it.each(cases)('stops at %s and leaves the V1 database exactly as it was', async (_, data) => {
     const factory = await v1Database(data);
     const before = await rawDump(factory);
-    expect((await check(factory)).status).toBe('unsafe'); // refused before it starts
+    const refused = await check(factory);
+    if (refused.status !== 'unsafe') throw new Error('expected a refusal'); // refused before it starts
+    // The copy the person can keep holds everything, damage included.
+    expect((JSON.parse(refused.copy.text) as { data: V1Data }).data).toEqual(JSON.parse(JSON.stringify(data)));
+    expect(refused.counts).toEqual({ entries: 15, menuItems: 3 });
     expect(await code(open(factory))).toBe('UpgradeFailed'); // and rolled back if it starts anyway
     const after = await rawDump(factory);
     expect(after).toEqual(before);

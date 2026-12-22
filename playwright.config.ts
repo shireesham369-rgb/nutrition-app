@@ -5,14 +5,14 @@ import { defineConfig, devices } from '@playwright/test';
 //
 // Engines (Milestone 7): the Claude cloud has only Chromium, so locally the suite runs in Chromium.
 // GitHub Actions sets PW_ENGINES=all and runs it in Chromium, Firefox and WebKit (Safari's engine),
-// plus phone emulation (Pixel 7 in Chromium, iPhone 15 in WebKit) for the offline and flow tests.
+// plus phone emulation (Pixel 7 in Chromium, iPhone 15 in WebKit) for the offline, flow and upgrade tests.
 // These are browser engines driven by Playwright, not the real Safari, Chrome or Firefox apps on phones;
 // the real-device pass is in docs/release/device-checklist.md.
 const all = process.env.PW_ENGINES === 'all';
 
 // Baseline for visual comparison with the 393 pt Figma frames.
 const baseline = { viewport: { width: 393, height: 852 }, deviceScaleFactor: 2 };
-const phoneTests = ['offline.spec.ts', 'flows.spec.ts'];
+const phoneTests = ['offline.spec.ts', 'flows.spec.ts', 'upgrade.spec.ts'];
 
 export default defineConfig({
   testDir: 'tests/e2e',

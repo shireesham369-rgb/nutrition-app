@@ -14,6 +14,7 @@ import {
   type SettingsRecord,
   type StateMeta,
   type UpgradeReady,
+  type UpgradeUnsafe,
   type WriteContext,
 } from '../storage/index.ts';
 import { useLiveQuery } from './useLiveQuery.ts';
@@ -52,7 +53,14 @@ export interface WaitingUpgrade {
   update: (savedAt: Date | null) => Promise<void>;
 }
 
-export type OpenState = { status: 'opening' } | { status: 'backup-first'; upgrade: WaitingUpgrade } | { status: 'open'; db: NutritionDb } | { status: 'failed'; error: StorageError } | { status: 'reload' };
+export type OpenState =
+  | { status: 'opening' }
+  | { status: 'backup-first'; upgrade: WaitingUpgrade }
+  /** V1 data that cannot be upgraded without changing it. It stays as it is; the person can save a copy. */
+  | { status: 'damaged'; check: UpgradeUnsafe }
+  | { status: 'open'; db: NutritionDb }
+  | { status: 'failed'; error: StorageError }
+  | { status: 'reload' };
 
 /**
  * Opens the database once. Data saved by V1 is checked first and upgraded only after the person was offered
@@ -78,7 +86,7 @@ export function useOpenDatabase(name: string, now: () => Date): OpenState {
       const result = await checkUpgrade({ name, now: now(), appVersion: APP_VERSION });
       if (cancelled) return;
       if (result.status === 'not-needed') return open(null);
-      if (result.status === 'unsafe') throw new StorageError('UpgradeFailed', 'The data could not be upgraded. Nothing was changed.', result.problems);
+      if (result.status === 'unsafe') return setState({ status: 'damaged', check: result });
       const { stamp } = result;
       const update = async (savedAt: Date | null) => {
         try {

@@ -25,7 +25,15 @@ export type UpgradeCheck =
   | { status: 'not-needed' }
   | UpgradeReady
   /** The upgrade would fail or change something: it must not run. */
-  | { status: 'unsafe'; problems: string[] };
+  | UpgradeUnsafe;
+
+export interface UpgradeUnsafe {
+  status: 'unsafe';
+  problems: string[];
+  counts: { entries: number; menuItems: number };
+  /** Everything as V1 saved it, damage included. Not a backup that restores until the damage is repaired. */
+  copy: { text: string; bytes: number; fileName: string };
+}
 
 type Options = Pick<OpenOptions, 'name' | 'indexedDB' | 'IDBKeyRange'>;
 
@@ -75,6 +83,13 @@ export async function checkUpgrade(options: Options & { now: Date; appVersion: s
   const file = { app: BACKUP_APP, format: state.format, exportedAt: options.now.toISOString(), appVersion: options.appVersion, data };
   const text = JSON.stringify(file);
   const bytes = new TextEncoder().encode(text).length;
+  const day = options.now.toISOString().slice(0, 10);
+  const unsafe = (problems: string[]): UpgradeUnsafe => ({
+    status: 'unsafe',
+    problems,
+    counts: { entries: data.entries.length, menuItems: data.menuItems.length },
+    copy: { text, bytes, fileName: `nutrition-data-copy-${day}.json` },
+  });
   const fits = bytes <= (options.limitBytes ?? BACKUP_SIZE_LIMIT_BYTES);
   // Check the very text that would be saved, as a restore would read it.
   let checked = fits ? validateBackup(text, options.now) : validateBackupData(file, options.now);
@@ -88,14 +103,14 @@ export async function checkUpgrade(options: Options & { now: Date; appVersion: s
       unavailable ??= 'future-dates';
     }
   }
-  if (!checked.ok) return { status: 'unsafe', problems: checked.errors };
+  if (!checked.ok) return unsafe(checked.errors);
   const problems = upgradeDifferences(data as PersonalRecords, checked.backup.data);
-  if (problems.length) return { status: 'unsafe', problems };
+  if (problems.length) return unsafe(problems);
   return {
     status: 'ready',
     counts: countsOf(data as unknown as BackupFile['data']),
     dateRange: checked.preview.dateRange,
-    backup: unavailable ? { unavailable } : { text, bytes, fileName: `nutrition-backup-before-update-${options.now.toISOString().slice(0, 10)}.json` },
+    backup: unavailable ? { unavailable } : { text, bytes, fileName: `nutrition-backup-before-update-${day}.json` },
     stamp: { epoch: state.epoch, changeCounter: state.changeCounter },
   };
 }

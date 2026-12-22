@@ -90,7 +90,9 @@ states survive storage, reloads, backups and restores. The full form would make 
 only. The 21 V2 nutrients are left out of V1 entries, and are `null` in custom foods. Meal slots become
 categories with the same ids, names and times, and each entry gets its meal's current name. Target history
 starts on the day the targets were last changed, because V1 did not record earlier ones. Damaged data (such as
-an unknown stored as 0) stops the upgrade; the whole transaction rolls back and V1's data stays.
+an unknown stored as 0) stops the upgrade; the whole transaction rolls back and V1's data stays. The person can
+save a copy of everything, damage included, which does not restore until the damage is repaired. An upgrade cut
+off in the middle (the app closed, the browser killed, no space left) leaves V1's data and starts over next time.
 
 Before any upgrade, `checkUpgrade` (`prepareUpgrade.ts`) opens the V1 data at its own version, so nothing
 changes. It makes a format 1 backup, restores that text in memory, and compares the result with the original
