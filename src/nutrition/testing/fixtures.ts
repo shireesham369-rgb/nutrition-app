@@ -1,8 +1,8 @@
 // Test helpers for the nutrition engine (imported by tests only).
 import { readFileSync } from 'node:fs';
 import { expect } from 'vitest';
-import type { FoodRecord, FoodsFile, RecipesFile } from '../foodRecord.ts';
-import type { NutrientAmount } from '../nutrientValue.ts';
+import { NUTRIENTS, V1_NUTRIENT_COUNT, type FoodRecord, type FoodsFile, type RecipesFile } from '../foodRecord.ts';
+import { storedValues, type NutrientAmount } from '../nutrientValue.ts';
 
 const read = (p: string) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 
@@ -39,9 +39,13 @@ export function expectAmount(
   if (expected.estimated !== undefined) expect(a.estimated).toBe(expected.estimated);
 }
 
-/** A per-100 g nutrient array in NUTRIENTS order: energy, protein, carbs, fat, fiber, sugar, addedSugar, sodium. */
-export function values(v: Partial<Record<'energy' | 'protein' | 'carbs' | 'fat' | 'fiber' | 'sugar' | 'addedSugar' | 'sodium', number | null>>) {
-  return [v.energy, v.protein, v.carbs, v.fat, v.fiber, v.sugar, v.addedSugar, v.sodium].map((x) => (x === undefined ? null : x));
+/** A nutrient array in NUTRIENTS order; every nutrient left out is null (unknown). */
+export const values = storedValues;
+
+/** The eight V1 values, in V1 order, with the V2 nutrients unknown. */
+export function v1Values(...eight: (number | null)[]): (number | null)[] {
+  if (eight.length !== V1_NUTRIENT_COUNT) throw new Error('v1Values needs the eight V1 values');
+  return NUTRIENTS.map((_, i) => eight[i] ?? null);
 }
 
 /**

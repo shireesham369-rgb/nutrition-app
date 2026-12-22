@@ -82,12 +82,12 @@ describe('scaling and stored values', () => {
     expectAmount(fromStored(0), { value: 0, status: 'complete' });
   });
 
-  it('builds all eight nutrients from a stored array, with estimated keys', () => {
+  it('builds every nutrient from a stored array, with estimated keys', () => {
     const n = nutritionFromValues(values({ energy: 51, addedSugar: 6.3 }), ['addedSugar']);
     expectAmount(n.energy, { value: 51, status: 'complete', estimated: false });
     expectAmount(n.addedSugar, { value: 6.3, status: 'complete', estimated: true });
     expect(n.sodium.status).toBe('unknown');
-    expect(() => nutritionFromValues([1, 2, 3])).toThrow(/8 values/);
+    expect(() => nutritionFromValues([1, 2, 3])).toThrow(/29 values/);
   });
 
   it('sums every nutrient independently', () => {

@@ -6,14 +6,27 @@ import type { NutrientAmount } from './nutrientValue.ts';
 import { NutritionInputError } from './validate.ts';
 
 /** Nutrients shown with one decimal under 10 and whole from 10. The rest are always whole numbers. */
-const ONE_DECIMAL_UNDER_TEN: ReadonlySet<NutrientKey> = new Set(['fiber', 'sugar', 'addedSugar']);
+const ONE_DECIMAL_UNDER_TEN: ReadonlySet<NutrientKey> = new Set([
+  'fiber', 'sugar', 'addedSugar',
+  'saturatedFat', 'vitaminD', 'vitaminE', 'niacin', 'vitaminB12', 'iron', 'zinc',
+]);
+/** Nutrients measured in very small amounts: two decimals under 1, one under 10 (V2, provisional until its screens). */
+const TWO_DECIMALS_UNDER_ONE: ReadonlySet<NutrientKey> = new Set(['omega3', 'thiamin', 'riboflavin', 'vitaminB6', 'copper']);
+
+type Decimals = 0 | 1 | 2;
+
+/** Decimals for a value, chosen again after rounding (0.996 becomes 1.0, and 9.96 becomes 10). */
+function decimalsFor(key: NutrientKey, value: number): Decimals {
+  if (TWO_DECIMALS_UNDER_ONE.has(key) && value < 1) return 2;
+  return (ONE_DECIMAL_UNDER_TEN.has(key) || TWO_DECIMALS_UNDER_ONE.has(key)) && value < 10 ? 1 : 0;
+}
 
 export interface DisplayValue {
   readonly kind: 'value' | 'at-least' | 'unknown';
   /** The rounded number to show, or null when unknown. */
   readonly value: number | null;
-  /** Decimal places to show: 0 or 1. */
-  readonly decimals: 0 | 1;
+  /** Decimal places to show. */
+  readonly decimals: Decimals;
   /** Items missing data, shown with "at least". */
   readonly missing: number;
   readonly estimated: boolean;
@@ -23,14 +36,14 @@ export interface DisplayValue {
 // as in 0.15 × 10 = 1.4999999999999998).
 const NOISE = 1e-9;
 
-function roundHalfUp(value: number, decimals: 0 | 1): number {
-  const f = decimals === 1 ? 10 : 1;
+function roundHalfUp(value: number, decimals: Decimals): number {
+  const f = 10 ** decimals;
   const r = Math.floor(value * f + 0.5 + NOISE) / f;
   return r;
 }
 
-function roundDown(value: number, decimals: 0 | 1): number {
-  const f = decimals === 1 ? 10 : 1;
+function roundDown(value: number, decimals: Decimals): number {
+  const f = 10 ** decimals;
   return Math.floor(value * f + NOISE) / f;
 }
 
@@ -41,12 +54,13 @@ export function displayValue(key: NutrientKey, amount: NutrientAmount): DisplayV
   if (!Number.isFinite(amount.value) || amount.value < 0) throw new NutritionInputError(key, 'cannot display this value');
   const partial = amount.status === 'partial';
   const round = partial ? roundDown : roundHalfUp;
-  let decimals: 0 | 1 = ONE_DECIMAL_UNDER_TEN.has(key) && amount.value < 10 ? 1 : 0;
+  let decimals = decimalsFor(key, amount.value);
   let value = round(amount.value, decimals);
-  if (decimals === 1 && value >= 10) {
-    // 9.96 rounds up to 10.0, which is shown as a whole number.
-    decimals = 0;
-    value = round(amount.value, 0);
+  // 9.96 rounds up to 10.0, which is shown as a whole number (and 0.996 to 1.0).
+  const after = decimalsFor(key, value);
+  if (after !== decimals) {
+    decimals = after;
+    value = round(amount.value, decimals);
   }
   return Object.freeze({ ...base, kind: partial ? 'at-least' : 'value', value, decimals });
 }

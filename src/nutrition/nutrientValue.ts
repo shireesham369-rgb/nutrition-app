@@ -21,7 +21,7 @@ export interface NutrientAmount {
   readonly estimated: boolean;
 }
 
-/** All eight V1 nutrients. */
+/** Every supported nutrient. */
 export type Nutrition = Readonly<Record<NutrientKey, NutrientAmount>>;
 
 export const NUTRIENT_KEYS: readonly NutrientKey[] = NUTRIENTS.map((n) => n.key);
@@ -88,6 +88,11 @@ export function nutritionFrom(fn: (key: NutrientKey, index: number) => NutrientA
   const out = {} as Record<NutrientKey, NutrientAmount>;
   NUTRIENT_KEYS.forEach((key, i) => (out[key] = fn(key, i)));
   return Object.freeze(out);
+}
+
+/** A positional array in NUTRIENTS order from named values; every nutrient left out is null (unknown). */
+export function storedValues(known: Partial<Record<NutrientKey, number | null>>): (number | null)[] {
+  return NUTRIENT_KEYS.map((k) => known[k] ?? null);
 }
 
 /** Nutrition from stored values in NUTRIENTS order, with the keys that are estimated. */

@@ -15,6 +15,8 @@ storage (later milestones) call it; it never calls them. Import from `src/nutrit
 | 4. Unknowns: "at least" with a missing count, "unknown" when all are unknown | `nutrientValue.ts` `sumAmounts` | `nutrientValue.test.ts`, `realData.test.ts` |
 | 4. Targets: a minimum can be met by a lower bound; maximum and range not judged while data is missing (with clarification 5) | `targets.ts` `evaluateTarget` | `targets.test.ts` |
 | 5. Snapshots per gram or per serving; rescale with the amount; never change with the source | `snapshot.ts` | `snapshot.test.ts` |
+| V2: every supported nutrient follows the same rules (unknown, zero, scaling, recipes, day totals) | all of the above | `nutrients29.test.ts` |
+| V2: compact stored nutrients: number, `null`, `[value, missing, estimated]`, or left out when not recorded | `compactNutrition.ts` | `compactNutrition.test.ts` |
 | 6. Full precision; round only for display | `rounding.ts` `displayValue` | `rounding.test.ts` |
 | 7. Local date; no future dates | `dates.ts` | `dates.test.ts` |
 | Meal and day totals | `totals.ts` | `totals.test.ts` |
