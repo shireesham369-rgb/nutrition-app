@@ -63,6 +63,12 @@ export function ingredientsMissingData(recipe: Pick<RecipeResult, 'missingData'>
 export const ADDED_SUGAR_NOTE =
   'USDA gives added sugar for prepared foods, not for most basic ingredients, so it is often unknown. Total sugar is never used in its place.';
 
+/** Foods whose USDA values were reviewed and withheld (data/curated/withheld-values.csv): why, in plain words. */
+export const WITHHELD_NOTES: Readonly<Record<string, string>> = {
+  'fndds:14110050':
+    'USDA has no measured values for paneer. Its figures are calculated from whole milk and count milk sugar that drains away when paneer is made, so they show as unknown. If your pack has a label, you can add it as a custom food.',
+};
+
 /** The nutrients a person sees, in their order, without calories when calorie visibility is off. */
 export function visiblePriorities(nutrients: readonly NutrientKey[], showCalories: boolean): NutrientKey[] {
   return nutrients.filter((k) => showCalories || k !== 'energy');

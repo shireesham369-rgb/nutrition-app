@@ -114,7 +114,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const showError = useCallback(
     (error: unknown, fallback?: string, action?: ToastMessage['action']) => {
       const id = `toast-${++counter}`;
-      setToasts((t) => [...t, { id, tone: 'error', message: errorMessage(error, fallback), ...(action ? { action } : {}) }]);
+      const message = errorMessage(error, fallback);
+      // The same error again replaces the one showing (and is announced again). An error with Try again
+      // stays: each one retries its own action.
+      setToasts((t) => [...t.filter((x) => x.tone !== 'error' || x.message !== message || x.action), { id, tone: 'error', message, ...(action ? { action } : {}) }]);
     },
     [],
   );

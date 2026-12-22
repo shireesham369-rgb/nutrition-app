@@ -30,7 +30,7 @@ import { useBack } from '../../app/params.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import type { V1Source } from '../../app/tryUpdate.ts';
 import { databaseNameFor, isPreviewBuild } from '../../app/dbName.ts';
-import { longDate, longDateWithYear } from '../../app/dates.ts';
+import { longDate, longDateWithYear, dateSpan } from '../../app/dates.ts';
 import { useFoodData, catalogOf } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { loadSampleData } from '../../app/sampleData.ts';
@@ -486,7 +486,7 @@ function DataSection() {
           <div className={shared.stackTight}>
             <p className={shared.cardMeta}>
               Backup from {longDateWithYear(localDateKey(new Date(preview.exportedAt)))}: {countsText(preview.counts)}
-              {preview.dateRange ? `, logged ${longDateWithYear(preview.dateRange.from)} to ${longDateWithYear(preview.dateRange.to)}` : ''}.
+              {preview.dateRange ? `, logged ${dateSpan(preview.dateRange.from, preview.dateRange.to)}` : ''}.
             </p>
             {preview.warnings.map((w) => (
               <DataNote key={w} tone="warning">
@@ -521,14 +521,25 @@ function TryUpdate() {
   const file = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<V1Source | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Asks to replace the data, once the chosen file is known to be a V1 backup. */
+  const choose = async (next: V1Source) => {
+    if (!__PREVIEW_BUILD__) return;
+    try {
+      (await import('../../app/tryUpdate.ts')).v1Data(next);
+      setSource(next);
+    } catch (e) {
+      toasts.showError(null, e instanceof Error ? e.message : 'The V1 data could not be loaded.');
+    }
+  };
   const run = async () => {
     if (!__PREVIEW_BUILD__ || !source) return;
     setBusy(true);
     try {
-      const { putV1Data, v1Data } = await import('../../app/tryUpdate.ts');
+      const { holdNextUpdate, putV1Data, v1Data } = await import('../../app/tryUpdate.ts');
       const data = v1Data(source);
       db.close();
       await putV1Data(databaseNameFor(BASE), data, now());
+      if (source.kind === 'interrupted') holdNextUpdate();
       window.location.assign(BASE);
     } catch (e) {
       setSource(null);
@@ -543,6 +554,7 @@ function TryUpdate() {
         <Button styleVariant="outline" label="Try with sample V1 data" onClick={() => setSource({ kind: 'sample' })} />
         <Button styleVariant="outline" label="Try with my V1 backup" onClick={() => file.current?.click()} />
         <Button styleVariant="outline" label="Try with damaged V1 data" onClick={() => setSource({ kind: 'damaged' })} />
+        <Button styleVariant="outline" label="Try an interrupted update" onClick={() => setSource({ kind: 'interrupted' })} />
       </div>
       <input
         ref={file}
@@ -555,11 +567,12 @@ function TryUpdate() {
         onChange={(e) => {
           const chosen = e.target.files?.[0];
           e.target.value = '';
-          void chosen?.text().then((text) => setSource({ kind: 'file', text }));
+          void chosen?.text().then((text) => choose({ kind: 'file', text }));
         }}
       />
       <ConfirmSheet open={source !== null} title="Replace this preview's data?" confirmLabel="Replace with V1 data" onConfirm={() => void run()} busy={busy} onCancel={() => setSource(null)}>
         <p className={shared.cardMeta}>Everything in this preview is replaced. The real app's data is never touched.</p>
+        {source?.kind === 'interrupted' && <p className={shared.cardMeta}>Start the update on the next screen. It stops halfway and waits, so you can close the app in the middle and open it again.</p>}
       </ConfirmSheet>
     </div>
   );

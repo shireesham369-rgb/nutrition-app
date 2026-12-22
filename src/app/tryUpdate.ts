@@ -5,7 +5,7 @@ import Dexie from 'dexie';
 import sample from '../storage/testing/v1-backup.json';
 import { DATABASE_NAME, newState, SCHEMA } from '../storage/index.ts';
 
-export type V1Source = { kind: 'sample' } | { kind: 'damaged' } | { kind: 'file'; text: string };
+export type V1Source = { kind: 'sample' } | { kind: 'damaged' } | { kind: 'interrupted' } | { kind: 'file'; text: string };
 interface V1File {
   app: string;
   format: number;
@@ -53,4 +53,34 @@ export async function putV1Data(name: string, data: V1File['data'], now: Date): 
   } finally {
     db.close();
   }
+}
+
+const HOLD_KEY = 'nutrition-app:preview-hold-update';
+export const HELD_EVENT = 'nutrition-app:preview-update-held';
+
+/** The next start of this preview stops its update halfway (see holdUpdateIfAsked). */
+export function holdNextUpdate(): void {
+  window.sessionStorage.setItem(HOLD_KEY, '1');
+}
+
+/**
+ * Once, when asked: after half the sample's entries are written the update waits forever, with its transaction
+ * open. Nothing can be committed, so closing the app is a genuine interruption in the middle.
+ */
+export function holdUpdateIfAsked(): void {
+  if (!window.sessionStorage.getItem(HOLD_KEY)) return;
+  window.sessionStorage.removeItem(HOLD_KEY);
+  const put = IDBObjectStore.prototype.put;
+  let writes = 0;
+  IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<typeof put>) {
+    const request = put.apply(this, args);
+    if (this.name === 'entries' && ++writes === Math.ceil(sample.data.entries.length / 2)) {
+      const wait = () => {
+        this.count().onsuccess = wait;
+      };
+      wait();
+      window.dispatchEvent(new Event(HELD_EVENT));
+    }
+    return request;
+  } as typeof put;
 }

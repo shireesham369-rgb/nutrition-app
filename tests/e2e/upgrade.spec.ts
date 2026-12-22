@@ -242,6 +242,51 @@ test.describe('V1 data on this device', () => {
     expect(await dump(page)).toEqual(live);
   });
 
+  test('a preview can be closed in the middle of the update: the V1 data is still there', async ({ page, context }) => {
+    await page.goto(PREVIEW);
+    await page.getByRole('button', { name: 'Skip for now' }).first().click();
+    await expect(heading(page, 'Today')).toBeVisible();
+    await page.goto(`${PREVIEW}profile`);
+    await page.getByRole('button', { name: 'Try an interrupted update' }).click();
+    await page.getByRole('button', { name: 'Replace with V1 data' }).click();
+    await expect(heading(page, 'Update your saved data')).toBeVisible();
+    await page.getByRole('button', { name: 'Update without a backup' }).click();
+    await expect(page.getByText(/^Preview only: the update is stopped halfway/)).toBeVisible();
+    await page.close();
+
+    const again = await context.newPage();
+    await again.goto(PREVIEW);
+    await expect(heading(again, 'Update your saved data')).toBeVisible(); // still V1 data
+    await expect(again.getByText('15 entries, 1 saved meal, 1 recipe, 1 custom food')).toBeVisible();
+    await again.getByRole('button', { name: 'Update without a backup' }).click();
+    await expect(heading(again, 'Today')).toBeVisible();
+    await expectUpgraded(again, PREVIEW_DB);
+  });
+
+  test('a file that is not a V1 backup gives one message, however often it is chosen', async ({ page }) => {
+    await page.goto(PREVIEW);
+    await page.getByRole('button', { name: 'Skip for now' }).first().click();
+    await expect(heading(page, 'Today')).toBeVisible();
+    await page.goto(`${PREVIEW}profile`);
+    const message = page.getByText('Choose a backup exported from the live app (V1).');
+    for (let i = 0; i < 3; i++) {
+      await page.getByTestId('v1-file').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+      await expect(message).toHaveCount(1);
+      await page.waitForTimeout(200);
+    }
+    await expect(message).toHaveCount(1);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('entries of a single day show its date once', async ({ page }) => {
+    const data = structuredClone(V1.data);
+    data.entries = data.entries.filter((e: { date: string }) => e.date === '2026-11-28');
+    await withV1Data(page, data);
+    await page.goto(BASE);
+    await expect(page.getByText('Sat, 28 November 2026', { exact: true })).toBeVisible();
+    await shot(page, '20-update-offer-single-day');
+  });
+
   test('the backup saved before the update restores after it, over newer data', async ({ page }) => {
     await downloadsOnly(page);
     await withV1Data(page);

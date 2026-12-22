@@ -17,7 +17,7 @@ import { catalogOf, useFoodData } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { entryItem, portionNutrition, type ResolvedOk } from '../../app/logging.ts';
 import { mealName } from '../../app/meals.ts';
-import { ADDED_SUGAR_NOTE, formatTargetNumber, NUTRIENT_META, nutrientPart, SHOWN_NUTRIENTS, visiblePriorities, ingredientsMissingData } from '../../app/nutrients.ts';
+import { ADDED_SUGAR_NOTE, formatTargetNumber, NUTRIENT_META, nutrientPart, SHOWN_NUTRIENTS, visiblePriorities, ingredientsMissingData, WITHHELD_NOTES } from '../../app/nutrients.ts';
 import { useLoggingSession } from '../../app/useSession.ts';
 import { useLogAction } from '../../app/useLogAction.ts';
 import { choiceFor, defaultUnitKey, unitOptions, unitPillLabel } from '../../app/units.ts';
@@ -184,11 +184,11 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
       </Card>
       <Card padding="panel" gap={12}>
         <div className={shared.row}>
-        <div className={shared.half}>
+        <div className={shared.pillField}>
           <p className={shared.fieldLabel}>Meal</p>
           <SelectPill name="Meal" label={mealLabel} open={picker === 'meal'} onClick={() => setPicker('meal')} />
         </div>
-        <div className={shared.half}>
+        <div className={shared.pillField}>
           <p className={shared.fieldLabel}>Date</p>
           <SelectPill name="Date" icon="calendar" label={pillDate(session.date, today)} open={picker === 'date'} onClick={() => setPicker('date')} />
         </div>
@@ -208,6 +208,7 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
           </div>
         )}
       </Card>
+      {WITHHELD_NOTES[item.id] && <DataNote tone="info">{WITHHELD_NOTES[item.id]}</DataNote>}
       {addedSugarShown && <DataNote tone="info">{ADDED_SUGAR_NOTE}</DataNote>}
       {recipe && (recipe.substitutions.length > 0 || missing.length > 0) && (
         <DataNote>

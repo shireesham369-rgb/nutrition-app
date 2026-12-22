@@ -1,11 +1,11 @@
 // Shown once, before data saved by V1 is upgraded (no Figma frame; built from the message screen). The
 // data is still exactly as V1 saved it. The backup is offered, not forced: the person may update without it.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Card, DataNote } from '../../components/index.ts';
 import type { WaitingUpgrade } from '../../app/AppData.tsx';
 import { countsText, megabytes, plural } from '../../app/backupText.ts';
 import { databaseNameFor } from '../../app/dbName.ts';
-import { longDateWithYear } from '../../app/dates.ts';
+import { dateSpan } from '../../app/dates.ts';
 import { MessageScreen } from '../../app/Layout.tsx';
 import { saveBackupFile, type UpgradeUnsafe } from '../../storage/index.ts';
 import shared from '../screens.module.css';
@@ -33,6 +33,15 @@ export function UpgradeScreen({ upgrade, save = saveBackupFile, now = () => new 
   const [busy, setBusy] = useState(false);
   const [updating, setUpdating] = useState(false);
   const canSave = 'text' in backup;
+  // Previews only: the update stops halfway when that was chosen in Profile (tryUpdate.ts).
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (!__PREVIEW_BUILD__) return;
+    const onHeld = () => setHeld(true);
+    window.addEventListener('nutrition-app:preview-update-held', onHeld);
+    void import('../../app/tryUpdate.ts').then((m) => m.holdUpdateIfAsked());
+    return () => window.removeEventListener('nutrition-app:preview-update-held', onHeld);
+  }, []);
 
   const saveBackup = async () => {
     if (!canSave) return;
@@ -60,12 +69,10 @@ export function UpgradeScreen({ upgrade, save = saveBackupFile, now = () => new 
       <Card padding="panel" gap={4} aria-label="Data on this device">
         <p className={shared.cardTitle}>{countsText(check.counts)}</p>
         {dateRange && (
-          <p className={shared.cardMeta}>
-            {longDateWithYear(dateRange.from)} to {longDateWithYear(dateRange.to)}
-          </p>
+          <p className={shared.cardMeta}>{dateSpan(dateRange.from, dateRange.to)}</p>
         )}
       </Card>
-      <DataNote tone="info">We checked a copy first: every entry updates without changes.{canSave && ' Save a backup as well, in case you ever need it.'}</DataNote>
+      <DataNote tone="info">We checked a copy of your data. All your existing entries can be safely updated.{canSave && ' Save a backup as well, in case you ever need it.'}</DataNote>
       {/* One live region, so each result is announced. */}
       <div role="status" className={shared.stackTight}>
         {changed && <DataNote tone="warning">Your data changed in another tab. Close the app’s other tabs, then save a new backup.</DataNote>}
@@ -73,6 +80,7 @@ export function UpgradeScreen({ upgrade, save = saveBackupFile, now = () => new 
         {saved.kind === 'saved' && <DataNote tone="success">Backup saved: {canSave ? backup.fileName : ''}</DataNote>}
         {saved.kind === 'download-started' && <DataNote tone="info">Download started: {canSave ? backup.fileName : ''}. Check that it finished before you update.</DataNote>}
         {saved.kind === 'failed' && <DataNote tone="warning">The backup was not saved: {saved.message} Your data is unchanged.</DataNote>}
+        {__PREVIEW_BUILD__ && held && <DataNote tone="warning">Preview only: the update is stopped halfway. Close the app now, then open it again.</DataNote>}
         {updating && <DataNote tone="info">Updating your data. If the app closes before it finishes, nothing is lost: open it again to start over.</DataNote>}
       </div>
       {updating ? (
