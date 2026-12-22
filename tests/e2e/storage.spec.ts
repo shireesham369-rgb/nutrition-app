@@ -62,9 +62,9 @@ test.describe('storage in a real browser', () => {
     const after = await readAll(page);
     expect(after).toEqual([...saved].sort((a, b) => (a.id < b.id ? -1 : 1)));
     const dal = after.find((e) => e.foodKey === 'fndds:200002')!;
-    expect(dal.snapshot.nutrients.fiber.value).toBeNull();
+    expect(dal.snapshot.nutrients.fiber).toBeNull();
     expect(dal.amount.estimated).toBe(true);
-    expect(after.find((e) => e.foodKey === 'sr:100001')!.snapshot.nutrients.addedSugar.value).toBe(0);
+    expect(after.find((e) => e.foodKey === 'sr:100001')!.snapshot.nutrients.addedSugar).toBe(0);
   });
 
   test('entries persist after the browser is closed and opened again', async ({ baseURL, playwright, browserName }) => {
@@ -139,13 +139,13 @@ test.describe('storage in a real browser', () => {
     });
     const upgraded = await newTab.evaluate(async () => {
       const h = window.harness;
-      const { db } = await h.open({ definition: h.V2 });
+      const { db } = await h.open({ definition: h.NEXT });
       const entries = await db.entries.toArray();
       const state = await h.storage.readState(db);
       db.close();
-      return { count: entries.length, all: entries.every((e) => (e as unknown as { upgradedTo2?: boolean }).upgradedTo2), format: state.format };
+      return { count: entries.length, all: entries.every((e) => (e as unknown as { upgradedTo3?: boolean }).upgradedTo3), format: state.format };
     });
-    expect(upgraded).toEqual({ count: 2, all: true, format: 2 });
+    expect(upgraded).toEqual({ count: 2, all: true, format: 3 });
     expect(await oldTab.evaluate(() => window.harness.versionChanges)).toBe(1);
     expect(await oldTab.evaluate(() => window.harness.code(window.harness.open()))).toBe('VersionTooNew');
   });
@@ -155,13 +155,13 @@ test.describe('storage in a real browser', () => {
     await addLunch(page, 'action-0001', ['rice', 'dal']);
     const result = await page.evaluate(async () => {
       const h = window.harness;
-      const failure = await h.code(h.open({ definition: h.BROKEN_V2 }));
+      const failure = await h.code(h.open({ definition: h.BROKEN_NEXT }));
       const { db } = await h.open();
       const out = { failure, version: db.backendDB().version, count: await db.entries.count() };
       db.close();
       return out;
     });
-    expect(result).toEqual({ failure: 'UpgradeFailed', version: 10, count: 2 });
+    expect(result).toEqual({ failure: 'UpgradeFailed', version: 20, count: 2 });
   });
 
   test('backup, restore and delete all in a real browser', async ({ page }) => {
