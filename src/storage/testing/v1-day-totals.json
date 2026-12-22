@@ -1,0 +1,202 @@
+{
+ "2026-11-28": {
+  "energy": {
+   "value": 1200.4683122222223,
+   "status": "partial",
+   "missing": 1,
+   "estimated": true
+  },
+  "protein": {
+   "value": 62.60956238888888,
+   "status": "partial",
+   "missing": 1,
+   "estimated": true
+  },
+  "carbs": {
+   "value": 141.42521274444445,
+   "status": "partial",
+   "missing": 1,
+   "estimated": true
+  },
+  "fat": {
+   "value": 46.448367555555556,
+   "status": "partial",
+   "missing": 1,
+   "estimated": true
+  },
+  "fiber": {
+   "value": 40.776527,
+   "status": "partial",
+   "missing": 1,
+   "estimated": true
+  },
+  "sugar": {
+   "value": 22.48258296666667,
+   "status": "partial",
+   "missing": 1,
+   "estimated": true
+  },
+  "addedSugar": {
+   "value": 4.385,
+   "status": "partial",
+   "missing": 2,
+   "estimated": true
+  },
+  "sodium": {
+   "value": 2260.45818,
+   "status": "partial",
+   "missing": 1,
+   "estimated": true
+  }
+ },
+ "2026-11-29": {
+  "energy": {
+   "value": 713.2679768518518,
+   "status": "partial",
+   "missing": 3,
+   "estimated": true
+  },
+  "protein": {
+   "value": 21.917718657407406,
+   "status": "partial",
+   "missing": 3,
+   "estimated": true
+  },
+  "carbs": {
+   "value": 119.74911578703703,
+   "status": "partial",
+   "missing": 3,
+   "estimated": true
+  },
+  "fat": {
+   "value": 18.001692129629628,
+   "status": "partial",
+   "missing": 3,
+   "estimated": true
+  },
+  "fiber": {
+   "value": 14.537708333333333,
+   "status": "partial",
+   "missing": 3,
+   "estimated": true
+  },
+  "sugar": {
+   "value": 23.241790972222223,
+   "status": "partial",
+   "missing": 5,
+   "estimated": true
+  },
+  "addedSugar": {
+   "value": 9.314666666666666,
+   "status": "partial",
+   "missing": 3,
+   "estimated": true
+  },
+  "sodium": {
+   "value": 867.6081666666666,
+   "status": "partial",
+   "missing": 4,
+   "estimated": true
+  }
+ },
+ "2026-11-30": {
+  "energy": {
+   "value": 718.84,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "protein": {
+   "value": 19.686,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "carbs": {
+   "value": 98.712,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "fat": {
+   "value": 28.93,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "fiber": {
+   "value": 0,
+   "status": "partial",
+   "missing": 1,
+   "estimated": false
+  },
+  "sugar": {
+   "value": 48.322,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "addedSugar": {
+   "value": 0,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "sodium": {
+   "value": 492.5,
+   "status": "partial",
+   "missing": 1,
+   "estimated": false
+  }
+ },
+ "2026-12-01": {
+  "energy": {
+   "value": 200,
+   "status": "complete",
+   "missing": 0,
+   "estimated": true
+  },
+  "protein": {
+   "value": 0,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "carbs": {
+   "value": 50,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "fat": {
+   "value": 0,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "fiber": {
+   "value": 0,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  },
+  "sugar": {
+   "value": null,
+   "status": "unknown",
+   "missing": 1,
+   "estimated": false
+  },
+  "addedSugar": {
+   "value": null,
+   "status": "unknown",
+   "missing": 1,
+   "estimated": false
+  },
+  "sodium": {
+   "value": 10,
+   "status": "complete",
+   "missing": 0,
+   "estimated": false
+  }
+ }
+}

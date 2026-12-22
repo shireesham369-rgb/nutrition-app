@@ -1,6 +1,7 @@
 // @vitest-environment node
 // Backup, restore and delete all: round trips, validation, the restore date exception, stamps, epochs,
 // confirmation and rollback (approved Milestone 3 decisions 3 and 4 and safeguards).
+import { v1Values } from '../nutrition/testing/fixtures.ts';
 import { describe, expect, it } from 'vitest';
 import {
   BACKUP_SIZE_LIMIT_BYTES,
@@ -13,7 +14,7 @@ import {
   validateBackup,
   type BackupFile,
 } from './backup.ts';
-import { readState, SCHEMA, type NutritionDb, type SchemaDefinition } from './db.ts';
+import { readState, SCHEMA, UPGRADES, type NutritionDb, type SchemaDefinition } from './db.ts';
 import { addEntries, deleteEntries, undo } from './entries.ts';
 import { StorageError } from './errors.ts';
 import { createMenuItem } from './menu.ts';
@@ -43,7 +44,7 @@ async function populate(db: NutritionDb, ctx: { epoch: string; now: Date }) {
   await createMenuItem(db, ctx, 'menu:bar-0001', {
     kind: 'custom-food',
     name: 'Granola bar',
-    data: { serving: { label: '1 bar', grams: null }, nutrients: [190, 4, 29, 7, null, 12, 9, null], estimated: ['addedSugar'], labelMeasures: [], personalUnits: [] },
+    data: { serving: { label: '1 bar', grams: null }, nutrients: v1Values(190, 4, 29, 7, null, 12, 9, null), estimated: ['addedSugar'], labelMeasures: [], personalUnits: [] },
   });
   // A recipe that still points to an ingredient the person deleted before the backup.
   await createMenuItem(db, ctx, 'menu:rec-0001', {
@@ -90,10 +91,10 @@ describe('backup round trip', () => {
 
     const restored = await everything(target.db);
     const dal = restored.entries.find((e) => e.foodKey === 'fndds:200002')!;
-    expect(dal.snapshot.nutrients.fiber).toEqual({ value: null, status: 'unknown', missing: 1, estimated: false });
+    expect(dal.snapshot.nutrients.fiber).toBeNull();
     expect(dal.amount.estimated).toBe(true);
     const rice = restored.entries.find((e) => e.foodKey === 'sr:100001')!;
-    expect(rice.snapshot.nutrients.addedSugar.value).toBe(0);
+    expect(rice.snapshot.nutrients.addedSugar).toBe(0);
     expect(restored.entries.find((e) => e.foodKey === 'menu:gone-0001')).toBeDefined();
     expect(restored.settings.calorieVisibility).toBe(false);
 
@@ -189,7 +190,7 @@ describe('backup validation', () => {
     expect(errors('not json')).toEqual(['The file is not a valid backup (it is not JSON).']);
     expect(errors([])).toEqual(['The file is not a backup from this app.']);
     expect(errors({ ...f, app: 'other' })).toEqual(['The file is not a backup from this app.']);
-    expect(errors({ ...f, format: 2 })).toEqual(['This backup was made by a newer version of the app. Update the app first.']);
+    expect(errors({ ...f, format: 3 })).toEqual(['This backup was made by a newer version of the app. Update the app first.']);
     expect(errors({ ...f, format: 0 })).toEqual(['The backup format is not recognised.']);
   });
 
@@ -202,8 +203,8 @@ describe('backup validation', () => {
     expect(errors({ ...f, data: { ...f.data, entries: [{ ...e0, meal: 'brunch' }] } }).some((m) => m.includes('meal'))).toBe(true);
     expect(errors({ ...f, data: { ...f.data, entries: [{ ...e0, secret: 'x' }] } }).some((m) => m.includes('unknown field "secret"'))).toBe(true);
     const negative = structuredClone(e0);
-    (negative.snapshot.nutrients.protein as { value: number | null }).value = -1;
-    expect(errors({ ...f, data: { ...f.data, entries: [negative] } }).some((m) => m.includes('protein.value'))).toBe(true);
+    (negative.snapshot.nutrients as Record<string, unknown>).protein = -1;
+    expect(errors({ ...f, data: { ...f.data, entries: [negative] } }).some((m) => m.includes('nutrients.protein'))).toBe(true);
     const badAmount = structuredClone(e0);
     (badAmount.amount as { grams: number | null }).grams = 9;
     expect(errors({ ...f, data: { ...f.data, entries: [badAmount] } }).some((m) => m.includes('quantity × grams per unit'))).toBe(true);
@@ -211,17 +212,24 @@ describe('backup validation', () => {
     expect(errors({ ...f, data: { ...f.data, goals: { ...f.data.goals, targets: { energy: { type: 'maximum', max: -5 } } } } }).length).toBeGreaterThan(0);
   });
 
-  it('keeps null and 0 apart: a valid 0 is accepted, an unknown stored as 0 or a known stored as null is refused', async () => {
+  it('keeps null and 0 apart: both are accepted as they are, and contradictory or missing values are refused', async () => {
     const f = await file();
     const zero = f.data.entries.find((e) => e.foodKey === 'sr:100001')!;
-    expect(zero.snapshot.nutrients.addedSugar.value).toBe(0);
+    expect(zero.snapshot.nutrients.addedSugar).toBe(0);
     expect(errors(f)).toEqual([]);
-    const unknownAsZero = structuredClone(f.data.entries.find((e) => e.foodKey === 'fndds:200002')!);
-    (unknownAsZero.snapshot.nutrients.fiber as { value: number | null }).value = 0;
-    expect(errors({ ...f, data: { ...f.data, entries: [unknownAsZero] } })).toContain('entries[0].snapshot.nutrients.fiber: an unknown value must be null, never a number');
-    const knownAsNull = structuredClone(zero);
-    (knownAsNull.snapshot.nutrients.energy as { value: number | null }).value = null;
-    expect(errors({ ...f, data: { ...f.data, entries: [knownAsNull] } })).toContain('entries[0].snapshot.nutrients.energy: a null value must be unknown');
+    const withFiber = (fiber: unknown) => {
+      const e = structuredClone(f.data.entries.find((x) => x.foodKey === 'fndds:200002')!);
+      (e.snapshot.nutrients as Record<string, unknown>).fiber = fiber;
+      return errors({ ...f, data: { ...f.data, entries: [e] } });
+    };
+    expect(withFiber(null)).toEqual([]);
+    expect(withFiber(0)).toEqual([]);
+    expect(withFiber([null, 0, 0]).some((m) => m.includes('nutrients.fiber'))).toBe(true); // unknown with nothing missing
+    expect(withFiber([0, 0, 0]).some((m) => m.includes('nutrients.fiber'))).toBe(true); // which of the two forms?
+    expect(withFiber('').some((m) => m.includes('nutrients.fiber'))).toBe(true);
+    const noEnergy = structuredClone(zero);
+    delete (noEnergy.snapshot.nutrients as Record<string, unknown>).energy;
+    expect(errors({ ...f, data: { ...f.data, entries: [noEnergy] } })).toContain('entries[0].snapshot.nutrients: missing field "energy"');
   });
 
   it('accepts entries with or without a position (backups made before M6), and refuses a bad position', async () => {
@@ -251,17 +259,17 @@ describe('backup validation', () => {
 
   it('upgrades an older format in memory with the same functions as the database', async () => {
     const f = await file();
-    const V2: SchemaDefinition = {
-      version: 2,
-      schema: { ...SCHEMA, 2: SCHEMA[1] },
-      upgrades: { 2: { settings: (s) => ({ ...s, mealSlots: (s.mealSlots as { name: string }[]).map((m) => ({ ...m, name: m.name.toUpperCase() })) }) } },
+    const NEXT: SchemaDefinition = {
+      version: 3,
+      schema: { ...SCHEMA, 3: SCHEMA[2] },
+      upgrades: { ...UPGRADES, 3: { settings: (r) => ({ ...r, categories: (r.categories as { name: string }[]).map((c) => ({ ...c, name: c.name.toUpperCase() })) }) } },
     };
-    const r = validateBackup(JSON.stringify(f), NOW, V2);
+    const r = validateBackup(JSON.stringify(f), NOW, NEXT);
     if (!r.ok) throw new Error(r.errors.join('\n'));
-    expect(r.backup.format).toBe(2);
-    expect(r.preview.format).toBe(1);
-    expect(r.backup.data.settings.mealSlots[0].name).toBe('BREAKFAST');
-    expect(f.data.settings.mealSlots[0].name).toBe('Breakfast'); // the parsed file is not changed
+    expect(r.backup.format).toBe(3);
+    expect(r.preview.format).toBe(2);
+    expect(r.backup.data.settings.categories[0].name).toBe('BREAKFAST');
+    expect(f.data.settings.categories[0].name).toBe('Breakfast'); // the parsed file is not changed
   });
 });
 

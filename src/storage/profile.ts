@@ -1,7 +1,8 @@
 // Goals, nutrient choices, targets and settings. Targets are only ever what the person entered.
+import { localDateKey } from '../nutrition/dates.ts';
 import { writeTransaction, type NutritionDb, type WriteContext } from './db.ts';
 import { StorageError } from './errors.ts';
-import { validateGoals, validateSettings, type GoalsRecord, type SettingsRecord } from './records.ts';
+import { sameTargets, validateGoals, validateSettings, type GoalsRecord, type SettingsRecord } from './records.ts';
 
 export async function getGoals(db: NutritionDb): Promise<GoalsRecord> {
   const g = await db.goals.get('current');
@@ -15,15 +16,30 @@ export async function getSettings(db: NutritionDb): Promise<SettingsRecord> {
   return s;
 }
 
-type GoalsChanges = Partial<Pick<GoalsRecord, 'goal' | 'nutrients' | 'targets'>>;
-type SettingsChanges = Partial<Pick<SettingsRecord, 'calorieVisibility' | 'mealSlots' | 'onboardingComplete'>>;
+type GoalsChanges = Partial<Pick<GoalsRecord, 'goal' | 'additionalGoal' | 'customText' | 'nutrients' | 'targets'>>;
+type SettingsChanges = Partial<Pick<SettingsRecord, 'calorieVisibility' | 'categories' | 'units' | 'personal' | 'onboardingComplete'>>;
 
-/** Saves goal, nutrients or targets. Refused if another tab saved a newer version (`expectedRev`). */
+/** The history after saving `targets` on `today`: a change on the same day replaces that day's targets. */
+function historyWith(current: GoalsRecord, targets: GoalsRecord['targets'], today: string): GoalsRecord['targetHistory'] {
+  if (sameTargets(current.targets, targets)) return current.targetHistory;
+  // If the device clock was set back, a later date cannot stay after today's change.
+  const earlier = current.targetHistory.filter((h) => h.from < today);
+  if (sameTargets(earlier.at(-1)?.targets ?? {}, targets)) return earlier; // changed back the same day
+  return [...earlier, { from: today, targets }];
+}
+
+/** The targets that applied on a date, or null when none were recorded for it (never today's in their place). */
+export function targetsOn(goals: Pick<GoalsRecord, 'targetHistory'>, date: string): GoalsRecord['targets'] | null {
+  return goals.targetHistory.findLast((h) => h.from <= date)?.targets ?? null;
+}
+
+/** Saves goals, nutrients or targets, and records when targets change. Refused if another tab saved a newer version (`expectedRev`). */
 export async function updateGoals(db: NutritionDb, ctx: WriteContext, expectedRev: number, changes: GoalsChanges): Promise<GoalsRecord> {
   return writeTransaction(db, ctx, 'Saving your goals', [db.goals], async () => {
     const current = await getGoals(db);
     if (current.rev !== expectedRev) throw new StorageError('StaleEdit', 'Your goals were changed in another tab. Reload to see the latest.');
-    const next: GoalsRecord = { ...current, ...changes, id: 'current', updatedAt: ctx.now.toISOString(), rev: current.rev + 1 };
+    const targetHistory = changes.targets ? historyWith(current, changes.targets, localDateKey(ctx.now)) : current.targetHistory;
+    const next: GoalsRecord = { ...current, ...changes, targetHistory, id: 'current', updatedAt: ctx.now.toISOString(), rev: current.rev + 1 };
     const problems = validateGoals(next).list;
     if (problems.length) throw new StorageError('InvalidRecord', 'Your goals could not be saved', problems);
     await db.goals.put(next);

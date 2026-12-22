@@ -4,16 +4,17 @@ All personal data lives in the browser's IndexedDB, through Dexie. Nothing leave
 milestones) call these functions; storage calls the nutrition engine (`src/nutrition/`) for snapshots, amounts,
 dates and validation, and never the other way round. Import from `src/storage/index.ts`.
 
-## Database schema (format 1)
+## Database schema (format 2, app V2)
 
-Database `nutrition-app`, Dexie version 1 (IndexedDB version 10). Five tables, as approved:
+Database `nutrition-app`, Dexie version 2 (IndexedDB version 20). Format 2 may still change until V2 is
+released; preview data is throwaway. Five tables, as approved:
 
 | Table | Key | Indexes | Holds |
 |---|---|---|---|
-| `entries` | `id` | `actionId`, `date`, `[date+meal]`, `[meal+date]`, `[foodKey+createdAt]`, `createdAt` | One logged food: date, meal, amount, nutrition snapshot, `actionId`, `rev` |
+| `entries` | `id` | `actionId`, `date`, `[date+meal]`, `[meal+date]`, `[foodKey+createdAt]`, `createdAt` | One logged food: date, meal category id and its name when logged (`mealLabel`), amount, nutrition snapshot, the saved meal it came from (`origin`, optional), `actionId`, `rev` |
 | `menuItems` | `id` (`menu:<uuid>`) | `kind`, `[kind+status]`, `updatedAt` | Custom foods, recipes and saved meals, with `status` (active or archived) and `version` |
-| `goals` | `id` (`current`) | | Goal, chosen nutrients, targets the person entered, `rev` |
-| `settings` | `id` (`current`) | | Calorie visibility (on by default), meal slot names and times, onboarding done, `rev` |
+| `goals` | `id` (`current`) | | Goal, additional goal, custom goal text, chosen nutrients, targets and their dated history, `rev` |
+| `settings` | `id` (`current`) | | Calorie visibility (on by default), meal categories, units, optional personal details, onboarding done, `rev` |
 | `meta` | `key` | | `state` (format, epoch, change counter, last confirmed backup) and `action:<id>` records |
 
 The record types and their strict validators are in `records.ts`. Every write and every restore validates
@@ -26,10 +27,18 @@ whose number and status disagree are refused.
 
 ### Nutrient states
 
-Entries store the engine's snapshot unchanged: `value` is `null` for unknown and never 0; `status` is
-`complete`, `partial` or `unknown`; `missing` counts the items without data; `estimated` stays separate.
-A genuine 0 is valid data. Validation refuses an unknown stored as a number and a known value stored as `null`,
-and the round-trip tests prove the states survive storage, reloads, backups and restores.
+Entries store the engine's snapshot in a compact form (`src/nutrition/compactNutrition.ts`), read back with
+`snapshotNutrition` or `entryNutrition`:
+
+| Stored | Meaning |
+|---|---|
+| `12.5` or `0` | A known value; 0 is a genuine zero |
+| `null` | Unknown |
+| `[12.5, 2, 1]` | Known part (or `null`), items missing data, estimated (0 or 1) |
+| key left out | Not recorded: logged by V1, before the app stored this nutrient. Reads as unknown, never 0 |
+
+Each state has exactly one accepted form, so a contradictory value is refused. The round-trip tests prove the
+states survive storage, reloads, backups and restores. The full form would make five heavy years about 76 MB.
 
 ## Writes, duplicates and Undo
 
@@ -74,6 +83,31 @@ and the round-trip tests prove the states survive storage, reloads, backups and 
 - **A failed upgrade keeps the old data.** IndexedDB aborts the whole version change, so the data and version
   stay as they were (`UpgradeFailed`); tested in Node and in Chromium.
 - When another tab opens a newer version, this connection closes and `onVersionChange` tells the screen to reload.
+
+## Upgrading V1 data (format 1 to 2)
+
+`upgradeV1.ts` holds the record upgrades, used both on the device and for V1 backup files. Amounts change form
+only. The 21 V2 nutrients are left out of V1 entries, and are `null` in custom foods. Meal slots become
+categories with the same ids, names and times, and each entry gets its meal's current name. Target history
+starts on the day the targets were last changed, because V1 did not record earlier ones. Damaged data (such as
+an unknown stored as 0) stops the upgrade; the whole transaction rolls back and V1's data stays.
+
+Before any upgrade, `checkUpgrade` (`prepareUpgrade.ts`) opens the V1 data at its own version, so nothing
+changes. It makes a format 1 backup, restores that text in memory, and compares the result with the original
+by reversing the upgrade (`upgradeDifferences`). Only if nothing differs does the app offer the update, with
+**Save backup** first and **Update without a backup** second. If another tab changes the data meanwhile, the
+check and the offer start again. Data over 50 MB, or with entries dated ahead of the device clock, still
+updates, but the screen says that no restorable file can be made. A device with nothing personal saved
+updates without a question.
+
+`testing/v1-backup.json` was made by the released V1 code from made-up data, and `v1-day-totals.json` holds the
+totals V1's own engine calculated for it.
+
+## Meal categories and targets
+
+`categories.ts` adds, renames, moves, hides, archives and restores categories. Ids are permanent, categories are
+never deleted, names cannot be blank or repeated, and one always stays active. Renaming never changes an entry's
+`mealLabel`. `targetsOn(goals, date)` gives the targets recorded for a date, or null when none were.
 
 ## Backup, restore and delete all
 
@@ -158,13 +192,14 @@ or meal is refused (no nested recipes in V1).
 
 ## Measured backup sizes (heavy use: 15 entries a day)
 
-| Data | Entries | Backup size | Chromium: generate / validate / restore | Node (fake IndexedDB) |
-|---|---|---|---|---|
-| 1 year | 5,475 | 6.2 MB | 0.4 s / 0.06 s / 0.5 s | 0.14 s / 0.05 s / 0.12 s |
-| 5 years | 27,375 | 30.8 MB | 2.2 s / 0.3 s / 2.9 s | 0.7 s / 0.3 s / 0.9 s |
+| Data (format 2, 29 nutrients) | Entries | Backup size | Node (fake IndexedDB): generate / validate / restore |
+|---|---|---|---|
+| 1 year | 5,475 | 6.7 MB | 0.3 s / 0.1 s / 0.2 s |
+| 5 years | 27,375 | 33.6 MB | 1.6 s / 0.7 s / 1.5 s |
 
-About 1.2 KB per entry. Chromium's JS heap was 61 MB after the 5-year round trip. At this rate the 50 MB
-limit is reached after about 8 years of heavy use (about 2.6 years at 45 entries a day). Measured by
+About 1.3 KB per entry, one in three a recipe whose values are all in the longest form. At this rate the 50 MB
+limit is reached after about 7 years of heavy use. V1 files of 1 and 5 years (6.4 and 31.8 MB) upgrade to 4.0 and
+20.0 MB. Measured by
 `backupSize.test.ts` and `tests/e2e/storage.spec.ts`; numbers vary by device.
 
 ## Tests
@@ -174,6 +209,8 @@ limit is reached after about 8 years of heavy use (about 2.6 years at 45 entries
 | Opening, defaults, newer data, upgrades, failed migration, version change, failed transactions | `db.test.ts` |
 | Action ids, conflicts, concurrency, partial deletion, Undo, delayed retries, retry period and expiry, stale edits, null states | `entries.test.ts` |
 | My Menu, missing references, past entries unchanged, goals, settings, history | `menu.test.ts` |
+| V1 data upgraded on the device and from a file, failures, the check before it, backups across versions | `upgradeV1.test.ts`, `tests/e2e/upgrade.spec.ts` |
+| Categories and saved names; goals, dated targets, personal details | `categories.test.ts`, `profile.test.ts` |
 | Backup round trip, validation, date exception, stamps, epochs, rollback, delete all, over-limit refusal | `backup.test.ts` |
 | Real Milestone 1 foods and reference recipes give the same totals after storage; dates never move across time zones and daylight saving | `compat.test.ts` |
 | Persistence and generate-versus-save | `persistence.test.ts` |

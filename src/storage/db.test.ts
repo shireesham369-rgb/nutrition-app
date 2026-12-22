@@ -4,7 +4,7 @@
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { CURRENT_SCHEMA, NutritionDb, openDatabase, readState, SCHEMA, type SchemaDefinition } from './db.ts';
+import { CURRENT_SCHEMA, NutritionDb, openDatabase, readState, SCHEMA, UPGRADES, type SchemaDefinition } from './db.ts';
 import { addEntries, entriesForDate } from './entries.ts';
 import { StorageError } from './errors.ts';
 import { getGoals, getSettings, updateSettings } from './profile.ts';
@@ -19,11 +19,11 @@ async function code(p: Promise<unknown>): Promise<string> {
   }
 }
 
-/** A test-only version 2: one new index and a record upgrade that adds a field to every entry. */
-const V2: SchemaDefinition = {
-  version: 2,
-  schema: { ...SCHEMA, 2: { ...SCHEMA[1], entries: `${SCHEMA[1].entries}, updatedAt` } },
-  upgrades: { 2: { entries: (r) => ({ ...r, upgradedTo2: true }) } },
+/** A test-only next version (3): one new index and a record upgrade that adds a field to every entry. */
+const NEXT: SchemaDefinition = {
+  version: 3,
+  schema: { ...SCHEMA, 3: { ...SCHEMA[2], entries: `${SCHEMA[2].entries}, updatedAt` } },
+  upgrades: { ...UPGRADES, 3: { entries: (r) => ({ ...r, upgradedTo3: true }) } },
 };
 
 describe('opening', () => {
@@ -34,7 +34,7 @@ describe('opening', () => {
     const settings = await getSettings(db);
     expect(settings.calorieVisibility).toBe(true); // approved default
     expect(settings.onboardingComplete).toBe(false);
-    expect(await readState(db)).toMatchObject({ format: 1, changeCounter: 0, lastBackupSavedAt: null });
+    expect(await readState(db)).toMatchObject({ format: 2, changeCounter: 0, lastBackupSavedAt: null });
   });
 
   it('has every approved index, and generated entry ids are unique', async () => {
@@ -71,7 +71,7 @@ describe('opening', () => {
 describe('newer data is refused (Dexie does not always refuse it)', () => {
   it('verifies the Dexie behaviour: a lower declared version opens a higher installed one silently', async () => {
     const factory = new IDBFactory();
-    const v2 = new NutritionDb('probe', V2, factory, IDBKeyRange);
+    const v2 = new NutritionDb('probe', NEXT, factory, IDBKeyRange);
     await v2.open();
     v2.close();
     const v1 = new Dexie('probe', { indexedDB: factory, IDBKeyRange });
@@ -82,14 +82,14 @@ describe('newer data is refused (Dexie does not always refuse it)', () => {
 
   it('openDatabase refuses a database upgraded by a newer app version, and leaves it unchanged', async () => {
     const factory = new IDBFactory();
-    const newer = await openDatabase({ name: 'n', definition: V2, indexedDB: factory, IDBKeyRange, now: NOW });
+    const newer = await openDatabase({ name: 'n', definition: NEXT, indexedDB: factory, IDBKeyRange, now: NOW });
     const ctx = { epoch: (await readState(newer)).epoch, now: NOW };
     await addEntries(newer, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
     newer.close();
     expect(await code(openDatabase({ name: 'n', indexedDB: factory, IDBKeyRange, now: NOW }))).toBe('VersionTooNew');
-    const check = await openDatabase({ name: 'n', definition: V2, indexedDB: factory, IDBKeyRange, now: NOW });
+    const check = await openDatabase({ name: 'n', definition: NEXT, indexedDB: factory, IDBKeyRange, now: NOW });
     expect(await check.entries.count()).toBe(1);
-    expect(check.verno).toBe(2);
+    expect(check.verno).toBe(3);
   });
 
   it('refuses data whose stored format is newer even when the IndexedDB version matches', async () => {
@@ -101,17 +101,17 @@ describe('newer data is refused (Dexie does not always refuse it)', () => {
 });
 
 describe('upgrades', () => {
-  it('upgrades version 1 data to a test version 2 in place, keeping every record', async () => {
+  it('upgrades data to a test version 3 in place, keeping every record', async () => {
     const { db, ctx, factory } = await freshDb();
     await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem()] }, ids());
     db.close();
-    const v2 = await openDatabase({ definition: V2, indexedDB: factory, IDBKeyRange, now: NOW });
-    const entries = await v2.entries.toArray();
+    const next = await openDatabase({ definition: NEXT, indexedDB: factory, IDBKeyRange, now: NOW });
+    const entries = await next.entries.toArray();
     expect(entries.length).toBe(2);
-    expect(entries.every((e) => (e as unknown as { upgradedTo2: boolean }).upgradedTo2)).toBe(true);
-    expect((await readState(v2)).format).toBe(2);
-    expect((await readState(v2)).epoch).toBe(ctx.epoch);
-    expect(await v2.entries.where('updatedAt').above('').count()).toBe(2); // the new index works
+    expect(entries.every((e) => (e as unknown as { upgradedTo3: boolean }).upgradedTo3)).toBe(true);
+    expect((await readState(next)).format).toBe(3);
+    expect((await readState(next)).epoch).toBe(ctx.epoch);
+    expect(await next.entries.where('updatedAt').above('').count()).toBe(2); // the new index works
   });
 
   it('a failed migration keeps the existing data and version', async () => {
@@ -119,12 +119,13 @@ describe('upgrades', () => {
     await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem()] }, ids());
     db.close();
     const broken: SchemaDefinition = {
-      ...V2,
+      ...NEXT,
       upgrades: {
-        2: {
+        ...UPGRADES,
+        3: {
           entries: (r) => {
             if (r.id === 'entry-000002') throw new Error('test migration failure');
-            return { ...r, upgradedTo2: true };
+            return { ...r, upgradedTo3: true };
           },
         },
       },
@@ -132,21 +133,21 @@ describe('upgrades', () => {
     const failure = await code(openDatabase({ definition: broken, indexedDB: factory, IDBKeyRange, now: NOW }));
     expect(failure).toBe('UpgradeFailed');
     const after = await freshDb({ factory });
-    expect(after.db.verno).toBe(1);
-    expect(after.db.backendDB().version).toBe(10);
+    expect(after.db.verno).toBe(2);
+    expect(after.db.backendDB().version).toBe(20);
     const entries = await after.db.entries.toArray();
     expect(entries.length).toBe(2);
-    expect(entries.some((e) => 'upgradedTo2' in e)).toBe(false);
+    expect(entries.some((e) => 'upgradedTo3' in e)).toBe(false);
   });
 
   it('another tab opening a newer version closes this connection instead of blocking the upgrade', async () => {
     let told = false;
     const factory = new IDBFactory();
     const old = await openDatabase({ indexedDB: factory, IDBKeyRange, now: NOW, onVersionChange: () => (told = true) });
-    const v2 = await openDatabase({ definition: V2, indexedDB: factory, IDBKeyRange, now: NOW });
+    const next = await openDatabase({ definition: NEXT, indexedDB: factory, IDBKeyRange, now: NOW });
     expect(told).toBe(true);
     expect(old.isOpen()).toBe(false);
-    expect(v2.verno).toBe(2);
+    expect(next.verno).toBe(3);
   });
 });
 
@@ -174,7 +175,7 @@ describe('failed transactions keep existing data', () => {
     expect((await getSettings(db)).calorieVisibility).toBe(true);
   });
 
-  it('the current schema is version 1', () => {
-    expect(CURRENT_SCHEMA.version).toBe(1);
+  it('the current schema is version 2', () => {
+    expect(CURRENT_SCHEMA.version).toBe(2);
   });
 });

@@ -4,7 +4,7 @@ import { assertLoggableDate, isValidDateKey } from '../nutrition/dates.ts';
 import type { NutritionSnapshot } from '../nutrition/snapshot.ts';
 import { writeTransaction, type NutritionDb, type WriteContext } from './db.ts';
 import { StorageError } from './errors.ts';
-import { MEAL_SLOTS, validateEntry, type ActionMeta, type EntryRecord, type MealSlot, type StateMeta } from './records.ts';
+import { validateEntry, type ActionMeta, type EntryOrigin, type EntryRecord, type MealSlot, type StateMeta } from './records.ts';
 
 /**
  * The retry period. An action is accepted only within this many days of the tap that made it
@@ -21,6 +21,8 @@ export interface NewEntryItem {
   snapshot: NutritionSnapshot;
   /** Set when a Repeat copies the snapshot of a permanently deleted source. */
   valuesFrom?: string;
+  /** Set when the item is logged as part of a saved meal. */
+  origin?: EntryOrigin;
 }
 
 export interface AddAction {
@@ -72,7 +74,6 @@ const actionKey = (actionId: string) => `action:${actionId}` as const;
  * - Concurrent submissions run one after another inside IndexedDB, so only one is applied.
  */
 export async function addEntries(db: NutritionDb, ctx: WriteContext, action: AddAction, newId: () => string = () => crypto.randomUUID()): Promise<AddResult> {
-  if (!MEAL_SLOTS.includes(action.meal)) throw new StorageError('InvalidRecord', 'Unknown meal', [String(action.meal)]);
   if (!Array.isArray(action.items) || action.items.length === 0) throw new StorageError('InvalidRecord', 'An action needs at least one item');
   assertDate(action.date, ctx.now);
   const tapped = Date.parse(action.createdAt);
@@ -84,26 +85,26 @@ export async function addEntries(db: NutritionDb, ctx: WriteContext, action: Add
     throw new StorageError('ExpiredAction', `This was not saved because it is more than ${ACTION_RETENTION_DAYS} days old. Log it again if you still want it.`);
   }
   const at = ctx.now.toISOString();
-  const records: EntryRecord[] = action.items.map((item, position) => ({
+  const build = (mealLabel: string): EntryRecord[] => action.items.map((item, position) => ({
     id: newId(),
     actionId: action.actionId,
     date: action.date,
     meal: action.meal,
+    mealLabel,
     foodKey: item.snapshot.source.id,
     amount: item.amount,
     snapshot: item.snapshot,
     ...(item.valuesFrom ? { valuesFrom: item.valuesFrom } : {}),
+    ...(item.origin ? { origin: item.origin } : {}),
     position,
     createdAt: at,
     updatedAt: at,
     rev: 1,
   }));
-  const problems = records.flatMap((r, i) => validateEntry(r, `items[${i}]`).list);
-  if (problems.length) throw new StorageError('InvalidRecord', 'The entry could not be saved', problems);
   const fingerprint = await actionFingerprint(action);
   const undo: UndoToken = { kind: 'add', actionId: action.actionId, epoch: ctx.epoch };
 
-  return writeTransaction(db, ctx, 'Saving the entry', [db.entries], async () => {
+  return writeTransaction(db, ctx, 'Saving the entry', [db.entries, db.settings], async () => {
     const state = (await db.meta.get('state')) as StateMeta;
     if (state.actionsPrunedBefore && new Date(tapped).toISOString() < state.actionsPrunedBefore) {
       throw new StorageError('ExpiredAction', `This was not saved because it is more than ${ACTION_RETENTION_DAYS} days old. Log it again if you still want it.`);
@@ -117,12 +118,23 @@ export async function addEntries(db: NutritionDb, ctx: WriteContext, action: Add
       const status = existing.status === 'undone' ? 'undone' : still.length < existing.entryIds.length ? 'partly-deleted' : 'applied';
       return { entries: still, duplicate: true, status, undo };
     }
+    // The category's name is read in the same transaction, so the entry keeps the name in use right now.
+    const records = build(await categoryLabel(db, action.meal));
+    const problems = records.flatMap((r, i) => validateEntry(r, `items[${i}]`).list);
+    if (problems.length) throw new StorageError('InvalidRecord', 'The entry could not be saved', problems);
     await db.entries.bulkAdd(records);
     // Kept from the tap time, the same clock the expiry check uses.
     const meta: ActionMeta = { key: actionKey(action.actionId), actionId: action.actionId, fingerprint, entryIds: records.map((r) => r.id), status: 'applied', createdAt: new Date(tapped).toISOString() };
     await db.meta.put(meta);
     return { entries: records, duplicate: false, status: 'applied', undo };
   });
+}
+
+/** The current name of a category, inside a transaction that includes `settings`. Unknown ids are refused. */
+async function categoryLabel(db: NutritionDb, meal: MealSlot): Promise<string> {
+  const category = (await db.settings.get('current'))?.categories.find((c) => c.id === meal);
+  if (!category) throw new StorageError('InvalidRecord', 'Unknown meal', [String(meal)]);
+  return category.name;
 }
 
 function assertDate(date: string, now: Date) {
@@ -148,6 +160,9 @@ export async function undo(db: NutritionDb, ctx: WriteContext, token: UndoToken)
     const ids = token.entries.map((e) => e.id);
     const present = (await db.entries.bulkGet(ids)).filter(Boolean);
     if (present.length) throw new StorageError('StaleEdit', 'These entries already exist again. Nothing was changed.');
+    // A deletion made just before an app update holds entries in the older format: refuse, never store them.
+    const problems = token.entries.flatMap((e, i) => validateEntry(e, `entries[${i}]`).list);
+    if (problems.length) throw new StorageError('StaleSession', 'This can no longer be undone: the app was updated since.', problems);
     await db.entries.bulkAdd(token.entries);
     return { changed: token.entries.length };
   });
@@ -180,7 +195,7 @@ export interface EntryChanges {
 export async function updateEntry(db: NutritionDb, ctx: WriteContext, id: string, expectedRev: number, changes: EntryChanges): Promise<EntryRecord> {
   if (changes.quantity !== undefined && changes.amount !== undefined) throw new StorageError('InvalidRecord', 'Give a quantity or an amount, not both');
   if (changes.date !== undefined) assertDate(changes.date, ctx.now);
-  return writeTransaction(db, ctx, 'Saving the change', [db.entries], async () => {
+  return writeTransaction(db, ctx, 'Saving the change', [db.entries, db.settings], async () => {
     const current = await db.entries.get(id);
     if (!current) throw new StorageError('NotFound', 'This entry was deleted, perhaps in another tab.');
     if (current.rev !== expectedRev) throw new StorageError('StaleEdit', 'This entry was changed in another tab. Reload it to see the latest version.');
@@ -194,7 +209,8 @@ export async function updateEntry(db: NutritionDb, ctx: WriteContext, id: string
     const next: EntryRecord = {
       ...current,
       amount,
-      meal: changes.meal ?? current.meal,
+      // Moving to another category takes its current name; any other edit keeps the name as logged.
+      ...(changes.meal !== undefined && changes.meal !== current.meal ? { meal: changes.meal, mealLabel: await categoryLabel(db, changes.meal) } : {}),
       date: changes.date ?? current.date,
       updatedAt: ctx.now.toISOString(),
       rev: current.rev + 1,
