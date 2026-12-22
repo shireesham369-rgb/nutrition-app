@@ -1,8 +1,8 @@
 # V2 milestone 1 review screenshots
 
-393 CSS px viewport, deviceScaleFactor 2, Chromium. Made with `V2_SCREENSHOTS=1 npx playwright test upgrade
---project chromium` from made-up V1 data. Screens 1 to 10 are new and have no Figma frame: they are built from the
-existing message screen, Card, DataNote and Button. Other screens are unchanged from V1.
+393 CSS px viewport, deviceScaleFactor 2, Chromium. Made with `V2_SCREENSHOTS=1 npx playwright test upgrade flows
+--project chromium` from made-up V1 data. Screens 1 to 10 and 20 are new and have no Figma frame: they are built from the
+existing message screen, Card, DataNote and Button. Of the V1 screens, only 17 to 19 changed.
 
 | File | State |
 |---|---|
@@ -22,3 +22,7 @@ existing message screen, Card, DataNote and Button. Other screens are unchanged 
 | `14-log-after-update.png` | Log after the update (Figma "Log") |
 | `15-my-menu-after-update.png` | My Menu after the update (Figma "My Menu") |
 | `16-goals-and-targets-after-update.png` | Profile after the update, full length (no Figma frame) |
+| `17-progress-month.png` | Month, opened by tapping the tab (Figma "Progress") |
+| `18-food-details-yesterday.png` | The whole date in Food details (Figma "Food details") |
+| `19-paneer-explained.png` | Why paneer's values are unknown |
+| `20-update-offer-single-day.png` | The update summary when all entries are on one day |

@@ -137,6 +137,14 @@ no independent public-domain source, so all six are withheld. Fiber (0) and FPED
 ingredient contains any. The 21 V2 nutrients come from the same whole-milk model, so they are withheld for the
 same reason (second row of `withheld-values.csv`, approved by the product owner, 22 Dec 2026).
 
+*Candidate source, not used yet (addition A6).* The UK's Composition of Foods Integrated Dataset (CoFID 2021, McCance
+and Widdowson) lists a paneer averaged from 9 samples. As [republished by Patient.info](https://patient.info/nutrition/foods/cheese-paneer),
+per 100 g: 328 kcal, protein 26 g, fat 25 g, carbohydrate 0.9 g, sodium 19 mg, calcium 537 mg. The low carbohydrate is
+what draining the whey should give. The [dataset's page](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid)
+gives the Open Government Licence v3.0, which needs attribution. Before use: read the values in the dataset itself, check
+its units and methods against USDA's, add the attribution, and get the product owner's approval for a non-USDA source.
+India's [IFCT 2017](https://nin.res.in/ebooks/IFCT2017.pdf) does not allow reuse in an electronic product without written permission.
+
 The 0.5 g tolerance absorbs FPED's rounding to the nearest 0.5 teaspoon. Fiber above carbohydrate and
 protein + carbohydrate + fat above 100 g are reported if they occur, without changing values (none occur
 in this release). Blocking checks stop the build: duplicate ids or nutrient rows, negative or non-numeric

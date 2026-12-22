@@ -25,6 +25,42 @@ Approved by the product owner on 22 Dec 2026, after reviewing milestone 1. They 
 
 **Acceptance:** V1 days with no value for a nutrient never lower its average; a range where every day is unknown shows "unknown", never 0; complete, partial and unknown days are distinguishable without colour and by screen reader; target counts name the days that could not be checked.
 
+Added by the product owner on 22 Dec 2026, after the Android test of milestone 1. A3 to A6 are for design review. **Nothing in A3 to A5 is built until the proposed design has been reviewed and validated with users.** None of it is part of milestone 1.
+
+### A3 — Today and three tabs (preferred direction)
+
+Preferred information architecture:
+
+| Tab | Holds |
+|---|---|
+| **Today** | Home and Log combined: the day's nutrition summary, then the day's meals as expandable cards |
+| **My Menu** | Saved meals, recipes and custom foods |
+| **Progress** | Trends and averages over time |
+
+- Today shows any date, not only today: historical date navigation is preserved.
+- Each meal card expands on its own and gives direct access to logging (including quick logging), editing, deleting, repeating and saving a meal.
+- Custom meal categories are preserved (F05).
+- Before implementation: propose the design, review it with the product owner, then validate the information architecture with users.
+
+**Acceptance (design stage):** the product owner has reviewed the design; users have found logging, a past day, a repeated meal and all nutrients in it; findings and changes are recorded.
+
+### A4 — Core nutrition is always shown
+
+- Core nutrient totals (F03: calories, protein, carbohydrates, fat, fiber) show even when the person has chosen no priority nutrients.
+- Calorie visibility is respected: when it is off, calories are left out here too.
+- Personalization highlights relevant nutrients. It never hides other nutrition information.
+
+### A5 — All vitamins and minerals stay available
+
+- The comprehensive vitamins and minerals view is preserved and can be opened whatever the person's goal or priorities.
+
+### A6 — Reliable data for paneer
+
+- Paneer's 27 withheld values stay unknown until a reliable source is approved. Nothing is invented or substituted.
+- Candidate found: the UK's Composition of Foods Integrated Dataset. Details and open checks are in `data/NUTRIENT_MAPPING.md`.
+
+The same review confirmed A1 (damaged data recovery before launch) and A2 (incomplete coverage in averages and insights).
+
 ---
 
 # Nutrition App V2 — Product requirements and feature plan
