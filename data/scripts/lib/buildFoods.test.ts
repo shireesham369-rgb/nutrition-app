@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { nutrientIndex } from './nutrientMap.ts';
 import { applyAliases, applyWithheld, buildFoods, consistencyChecks, validate, type BuildInput, type Row } from './buildFoods.ts';
-import type { FoodRecord } from '../../../src/nutrition/foodRecord.ts';
+import { NUTRIENTS, type FoodRecord } from '../../../src/nutrition/foodRecord.ts';
 
 const n = (fdc: string, id: string, amount: string): Row => ({ fdc_id: fdc, nutrient_id: id, amount });
 const at = (f: FoodRecord, key: Parameters<typeof nutrientIndex>[0]) => f.nutrients[nutrientIndex(key)];
@@ -24,7 +24,10 @@ function input(): BuildInput {
         n('100', '1008', '61'), n('100', '1003', '3.15'), n('100', '1005', '4.8'), n('100', '1004', '3.25'),
         n('100', '1079', '0'), n('100', '2000', '5.05'), n('100', '1093', '43'),
         n('102', '1008', '250'), n('102', '1003', '12'), n('102', '1093', ''), // empty amount: unknown
-        n('102', '1162', '1'), // unmapped nutrient: ignored
+        n('102', '1170', '1'), // unmapped nutrient (pantothenic acid): ignored
+        n('100', '1278', '0.1'), n('100', '1272', '0.2'), // EPA and DHA: omega-3 is their sum
+        n('102', '1278', '0.1'), // EPA alone: omega-3 stays unknown
+        n('100', '1178', '0.45'), n('102', '1162', '0'),
       ],
       foodPortion: [
         { fdc_id: '100', seq_num: '2', amount: '1.0', modifier: 'fl oz', portion_description: '', gram_weight: '30.5' },
@@ -68,6 +71,16 @@ function input(): BuildInput {
 describe('buildFoods', () => {
   const result = buildFoods(input());
   const byId = new Map(result.foods.map((f) => [f.id, f]));
+
+  it('adds EPA and DHA into omega-3 only when both are known, and keeps zero and unknown apart', () => {
+    const [milk, burger] = [byId.get('sr:100')!, byId.get('sr:102')!];
+    expect(milk.nutrients).toHaveLength(NUTRIENTS.length);
+    expect(at(milk, 'omega3')).toBe(0.3); // not 0.30000000000000004
+    expect(at(burger, 'omega3')).toBeNull();
+    expect(at(milk, 'vitaminB12')).toBe(0.45);
+    expect(at(milk, 'vitaminC')).toBeNull(); // no row
+    expect(at(burger, 'vitaminC')).toBe(0); // measured zero
+  });
 
   it('removes baby foods and keeps fast food', () => {
     expect([...byId.keys()]).toEqual(['fndds:92305010', 'fndds:92305020', 'fndds:92306800', 'sr:100', 'sr:102']);
@@ -189,7 +202,18 @@ describe('applyAliases', () => {
 });
 
 describe('consistency checks and validation', () => {
-  const food = (nutrients: (number | null)[]): FoodRecord => ({ id: 'sr:1', name: 'Test', category: 0, dataset: 'sr', nutrients, portions: [] });
+  /** The eight V1 values, then any V2 ones by key; the rest are unknown. */
+  const food = (v1: (number | null)[], v2: Partial<Record<Parameters<typeof nutrientIndex>[0], number>> = {}): FoodRecord => ({
+    id: 'sr:1', name: 'Test', category: 0, dataset: 'sr', nutrients: NUTRIENTS.map((x, i) => v2[x.key] ?? v1[i] ?? null), portions: [],
+  });
+
+  it('withholds a part of fat materially above total fat and keeps it for audit', () => {
+    const f = food([100, 1, 1, 5, 0, 0, null, 0], { saturatedFat: 5.6, omega3: 5.5 });
+    expect(consistencyChecks([f]).map((x) => x.check)).toEqual(['saturated-fat-above-fat']);
+    expect(at(f, 'saturatedFat')).toBeNull();
+    expect(f.audit?.saturatedFat?.value).toBe(5.6);
+    expect(at(f, 'omega3')).toBe(5.5); // within the 0.5 g tolerance
+  });
 
   it('withholds total sugar materially above carbohydrate and keeps it for audit', () => {
     const f = food([400, 20, 1, 30, 0, 3, null, 100]);
@@ -209,7 +233,8 @@ describe('consistency checks and validation', () => {
     expect(() => validate([food([100, -1, 0, 0, 0, 0, null, 0])])).toThrow(/protein/);
     expect(() => validate([food([903, 0, 0, 100, 0, 0, null, 0])])).toThrow(/impossible/);
     expect(() => validate([{ ...food([1, 0, 0, 0, 0, 0, null, 0]), id: 'x:1' }])).toThrow(/Bad food id/);
-    expect(() => validate([food([1, 0, 0, 0, 0, 0, null])])).toThrow(/number of nutrients/);
+    expect(() => validate([{ ...food([]), nutrients: [1, 0, 0, 0, 0, 0, null, 0] }])).toThrow(/number of nutrients/);
+    expect(() => validate([food([1, 0, 0, 0, 0, 0, null, 0], { iron: -1 })])).toThrow(/iron/);
   });
 });
 

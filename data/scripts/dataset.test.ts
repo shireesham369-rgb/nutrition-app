@@ -22,17 +22,21 @@ describe('bundled foods', () => {
     expect(new Set(all.map((f) => f.id)).size).toBe(all.length);
   });
 
-  it('records the eight nutrients per 100 g with their units, and each dataset release', () => {
+  it('records the 29 nutrients per 100 g, the V1 ones first and in their V1 order, with their units, and each dataset release', () => {
     expect(foodsFile.nutrients.map((n) => `${n.key}:${n.unit}`)).toEqual([
       'energy:kcal', 'protein:g', 'carbs:g', 'fat:g', 'fiber:g', 'sugar:g', 'addedSugar:g', 'sodium:mg',
+      'saturatedFat:g', 'omega3:g', 'vitaminA:µg', 'vitaminC:mg', 'vitaminD:µg', 'vitaminE:mg', 'vitaminK:µg',
+      'thiamin:mg', 'riboflavin:mg', 'niacin:mg', 'vitaminB6:mg', 'folate:µg', 'vitaminB12:µg', 'calcium:mg',
+      'iron:mg', 'magnesium:mg', 'phosphorus:mg', 'potassium:mg', 'zinc:mg', 'copper:mg', 'selenium:µg',
     ]);
+    expect(foodsFile.format).toBe(2);
     expect(foodsFile.datasets.sr.release).toBe('2018-04');
     expect(foodsFile.datasets.fped.name).toMatch(/FPED/);
   });
 
   it('never stores a value as anything but a non-negative number or null', () => {
     for (const f of foodsFile.foods) {
-      expect(f.nutrients).toHaveLength(8);
+      expect(f.nutrients).toHaveLength(29);
       for (const x of f.nutrients) expect(x === null || (typeof x === 'number' && x >= 0)).toBe(true);
     }
   });
@@ -98,6 +102,39 @@ describe('bundled foods', () => {
       if (s !== null && a !== null) expect(a).toBeLessThanOrEqual(s + 0.5);
       if (s !== null && c !== null) expect(s).toBeLessThanOrEqual(c + 0.5);
     }
+  });
+
+  it('withholds every nutrient of paneer that comes from the unreliable whole-milk model', () => {
+    const paneer = foods.get('fndds:14110050')!;
+    expect(NUTRIENTS.filter((_, i) => paneer.nutrients[i] !== null).map((n) => n.key)).toEqual(['fiber', 'addedSugar']);
+    expect(paneer.audit?.calcium?.value).toBe(597);
+  });
+
+  it('holds plausible V2 nutrient values in the right units, keeping known zeros and unknowns apart', () => {
+    const byName = (name: string) => foodsFile.foods.find((f) => f.name === name)!.id;
+    const spinach = byName('Spinach, raw');
+    expect(v(spinach, 'vitaminK')).toBe(482.9);
+    expect(v(spinach, 'iron')).toBe(1.26);
+    expect(v(spinach, 'vitaminB12')).toBe(0); // measured: none in a plant food
+    const milk = 'sr:171265'; // whole milk
+    expect(v(milk, 'calcium')).toBe(113);
+    for (const f of foodsFile.foods) {
+      const [fat, sat, omega3] = [f.nutrients[idx('fat')], f.nutrients[idx('saturatedFat')], f.nutrients[idx('omega3')]];
+      if (fat !== null && sat !== null) expect(sat).toBeLessThanOrEqual(fat + 0.5);
+      if (fat !== null && omega3 !== null) expect(omega3).toBeLessThanOrEqual(fat + 0.5);
+      // Together, the minerals and vitamins in mg cannot weigh more than the food itself (100 g).
+      const mg = foodsFile.nutrients.reduce((t, n, i) => (n.unit === 'mg' ? t + (f.nutrients[i] ?? 0) : t), 0);
+      expect(mg).toBeLessThanOrEqual(100_000);
+    }
+  });
+
+  it('states how complete each V2 nutrient is', () => {
+    const known = Object.fromEntries(NUTRIENTS.map((n) => [n.key, report.completeness.all[n.key].knownPercent]));
+    // Every V2 nutrient covers at least three foods in four; the gaps stay unknown.
+    for (const n of NUTRIENTS.slice(8)) expect(known[n.key], n.key).toBeGreaterThan(75);
+    NUTRIENTS.forEach((n, i) => {
+      expect(report.completeness.all[n.key].unknown).toBe(foodsFile.foods.filter((f) => f.nutrients[i] === null).length);
+    });
   });
 
   it('agrees with the build report', () => {

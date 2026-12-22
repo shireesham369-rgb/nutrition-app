@@ -59,6 +59,132 @@
         "zero": 157,
         "unknown": 83,
         "knownPercent": 98.9
+      },
+      "saturatedFat": {
+        "known": 7129,
+        "zero": 334,
+        "unknown": 319,
+        "knownPercent": 95.7
+      },
+      "omega3": {
+        "known": 5449,
+        "zero": 3541,
+        "unknown": 1999,
+        "knownPercent": 73.2
+      },
+      "vitaminA": {
+        "known": 6578,
+        "zero": 2363,
+        "unknown": 870,
+        "knownPercent": 88.3
+      },
+      "vitaminC": {
+        "known": 6991,
+        "zero": 3786,
+        "unknown": 457,
+        "knownPercent": 93.9
+      },
+      "vitaminD": {
+        "known": 4878,
+        "zero": 3131,
+        "unknown": 2570,
+        "knownPercent": 65.5
+      },
+      "vitaminE": {
+        "known": 5265,
+        "zero": 350,
+        "unknown": 2183,
+        "knownPercent": 70.7
+      },
+      "vitaminK": {
+        "known": 4747,
+        "zero": 1045,
+        "unknown": 2701,
+        "knownPercent": 63.7
+      },
+      "thiamin": {
+        "known": 7058,
+        "zero": 333,
+        "unknown": 390,
+        "knownPercent": 94.8
+      },
+      "riboflavin": {
+        "known": 7077,
+        "zero": 310,
+        "unknown": 371,
+        "knownPercent": 95
+      },
+      "niacin": {
+        "known": 7058,
+        "zero": 273,
+        "unknown": 390,
+        "knownPercent": 94.8
+      },
+      "vitaminB6": {
+        "known": 6917,
+        "zero": 345,
+        "unknown": 531,
+        "knownPercent": 92.9
+      },
+      "folate": {
+        "known": 6139,
+        "zero": 578,
+        "unknown": 1309,
+        "knownPercent": 82.4
+      },
+      "vitaminB12": {
+        "known": 6768,
+        "zero": 2648,
+        "unknown": 680,
+        "knownPercent": 90.9
+      },
+      "calcium": {
+        "known": 7363,
+        "zero": 221,
+        "unknown": 85,
+        "knownPercent": 98.9
+      },
+      "iron": {
+        "known": 7368,
+        "zero": 222,
+        "unknown": 80,
+        "knownPercent": 98.9
+      },
+      "magnesium": {
+        "known": 7076,
+        "zero": 211,
+        "unknown": 372,
+        "knownPercent": 95
+      },
+      "phosphorus": {
+        "known": 7122,
+        "zero": 221,
+        "unknown": 326,
+        "knownPercent": 95.6
+      },
+      "potassium": {
+        "known": 7171,
+        "zero": 139,
+        "unknown": 277,
+        "knownPercent": 96.3
+      },
+      "zinc": {
+        "known": 7061,
+        "zero": 183,
+        "unknown": 387,
+        "knownPercent": 94.8
+      },
+      "copper": {
+        "known": 6940,
+        "zero": 214,
+        "unknown": 508,
+        "knownPercent": 93.2
+      },
+      "selenium": {
+        "known": 6532,
+        "zero": 375,
+        "unknown": 916,
+        "knownPercent": 87.7
       }
     },
     "fndds": {
@@ -107,6 +233,132 @@
       "sodium": {
         "known": 5279,
         "zero": 64,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "saturatedFat": {
+        "known": 5279,
+        "zero": 283,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "omega3": {
+        "known": 5279,
+        "zero": 3324,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "vitaminA": {
+        "known": 5279,
+        "zero": 1183,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "vitaminC": {
+        "known": 5279,
+        "zero": 1943,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "vitaminD": {
+        "known": 5279,
+        "zero": 2944,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "vitaminE": {
+        "known": 5279,
+        "zero": 341,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "vitaminK": {
+        "known": 5279,
+        "zero": 582,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "thiamin": {
+        "known": 5279,
+        "zero": 199,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "riboflavin": {
+        "known": 5279,
+        "zero": 163,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "niacin": {
+        "known": 5279,
+        "zero": 178,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "vitaminB6": {
+        "known": 5279,
+        "zero": 238,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "folate": {
+        "known": 5279,
+        "zero": 362,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "vitaminB12": {
+        "known": 5279,
+        "zero": 1991,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "calcium": {
+        "known": 5279,
+        "zero": 115,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "iron": {
+        "known": 5279,
+        "zero": 152,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "magnesium": {
+        "known": 5279,
+        "zero": 108,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "phosphorus": {
+        "known": 5279,
+        "zero": 118,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "potassium": {
+        "known": 5279,
+        "zero": 41,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "zinc": {
+        "known": 5279,
+        "zero": 79,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "copper": {
+        "known": 5279,
+        "zero": 136,
+        "unknown": 1,
+        "knownPercent": 100
+      },
+      "selenium": {
+        "known": 5279,
+        "zero": 283,
         "unknown": 1,
         "knownPercent": 100
       }
@@ -159,6 +411,132 @@
         "zero": 221,
         "unknown": 84,
         "knownPercent": 99.3
+      },
+      "saturatedFat": {
+        "known": 12408,
+        "zero": 617,
+        "unknown": 320,
+        "knownPercent": 97.5
+      },
+      "omega3": {
+        "known": 10728,
+        "zero": 6865,
+        "unknown": 2000,
+        "knownPercent": 84.3
+      },
+      "vitaminA": {
+        "known": 11857,
+        "zero": 3546,
+        "unknown": 871,
+        "knownPercent": 93.2
+      },
+      "vitaminC": {
+        "known": 12270,
+        "zero": 5729,
+        "unknown": 458,
+        "knownPercent": 96.4
+      },
+      "vitaminD": {
+        "known": 10157,
+        "zero": 6075,
+        "unknown": 2571,
+        "knownPercent": 79.8
+      },
+      "vitaminE": {
+        "known": 10544,
+        "zero": 691,
+        "unknown": 2184,
+        "knownPercent": 82.8
+      },
+      "vitaminK": {
+        "known": 10026,
+        "zero": 1627,
+        "unknown": 2702,
+        "knownPercent": 78.8
+      },
+      "thiamin": {
+        "known": 12337,
+        "zero": 532,
+        "unknown": 391,
+        "knownPercent": 96.9
+      },
+      "riboflavin": {
+        "known": 12356,
+        "zero": 473,
+        "unknown": 372,
+        "knownPercent": 97.1
+      },
+      "niacin": {
+        "known": 12337,
+        "zero": 451,
+        "unknown": 391,
+        "knownPercent": 96.9
+      },
+      "vitaminB6": {
+        "known": 12196,
+        "zero": 583,
+        "unknown": 532,
+        "knownPercent": 95.8
+      },
+      "folate": {
+        "known": 11418,
+        "zero": 940,
+        "unknown": 1310,
+        "knownPercent": 89.7
+      },
+      "vitaminB12": {
+        "known": 12047,
+        "zero": 4639,
+        "unknown": 681,
+        "knownPercent": 94.6
+      },
+      "calcium": {
+        "known": 12642,
+        "zero": 336,
+        "unknown": 86,
+        "knownPercent": 99.3
+      },
+      "iron": {
+        "known": 12647,
+        "zero": 374,
+        "unknown": 81,
+        "knownPercent": 99.4
+      },
+      "magnesium": {
+        "known": 12355,
+        "zero": 319,
+        "unknown": 373,
+        "knownPercent": 97.1
+      },
+      "phosphorus": {
+        "known": 12401,
+        "zero": 339,
+        "unknown": 327,
+        "knownPercent": 97.4
+      },
+      "potassium": {
+        "known": 12450,
+        "zero": 180,
+        "unknown": 278,
+        "knownPercent": 97.8
+      },
+      "zinc": {
+        "known": 12340,
+        "zero": 262,
+        "unknown": 388,
+        "knownPercent": 97
+      },
+      "copper": {
+        "known": 12219,
+        "zero": 350,
+        "unknown": 509,
+        "knownPercent": 96
+      },
+      "selenium": {
+        "known": 11811,
+        "zero": 658,
+        "unknown": 917,
+        "knownPercent": 92.8
       }
     }
   },
@@ -171,8 +549,8 @@
   "foundationPairings": 0,
   "sizes": {
     "public/data/foods.json": {
-      "bytes": 3641492,
-      "gzipBytes": 480606
+      "bytes": 4782077,
+      "gzipBytes": 896089
     },
     "public/data/recipes.json": {
       "bytes": 50018,
@@ -191,7 +569,7 @@
     "summary": {
       "added-sugar-conflict": 22,
       "reviewed-added-sugar": 45,
-      "reviewed-withheld": 1,
+      "reviewed-withheld": 2,
       "sugar-above-carbs": 8
     },
     "items": [
@@ -332,6 +710,12 @@
         "name": "Cheese, paneer",
         "check": "reviewed-withheld",
         "detail": "energy, protein, carbs, fat, sugar, sodium withheld: The FNDDS recipe models paneer as whole milk with only water removed, so all lactose stays in (carbohydrate 22.46 g and sugar 23.33 g per 100 g). In paneer making most lactose drains away in the whey. Energy depends on that carbohydrate, and protein, fat and sodium come from the same whole-milk concentration with no independent source."
+      },
+      {
+        "id": "fndds:14110050",
+        "name": "Cheese, paneer",
+        "check": "reviewed-withheld",
+        "detail": "saturatedFat, omega3, vitaminA, vitaminC, vitaminD, vitaminE, vitaminK, thiamin, riboflavin, niacin, vitaminB6, folate, vitaminB12, calcium, iron, magnesium, phosphorus, potassium, zinc, copper, selenium withheld: Added with the V2 nutrients: these values come from the same whole-milk model as the values already withheld for paneer. It keeps everything that drains away in the whey, such as potassium and most water-soluble vitamins, so none of them is a reliable value for paneer."
       },
       {
         "id": "sr:167747",
