@@ -80,3 +80,19 @@
   flex-direction: column;
   gap: var(--brand-spacing-spacing-scale-8);
 }
+
+.more {
+  display: flex;
+  flex-direction: column;
+}
+
+.moreLabel {
+  composes: labelButton from '../../tokens/typography.module.css';
+  min-height: var(--size-touch-target);
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-4);
+  color: var(--text-brand);
+}
+
+.more > :not(.moreLabel) {
+  margin-top: var(--brand-spacing-spacing-scale-8);
+}

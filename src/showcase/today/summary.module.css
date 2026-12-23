@@ -1,0 +1,252 @@
+/* Options D1 and D2. Mapped tokens and named scales only. */
+.info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  composes: labelButton from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.goal,
+.small {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.note {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-emphasis);
+}
+
+.amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--brand-spacing-spacing-scale-4);
+}
+
+.number {
+  color: var(--text-primary);
+}
+
+.unknown {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.sizeLarge {
+  justify-content: flex-end;
+}
+
+.sizeLarge .number {
+  font: var(--font-display-m);
+}
+
+.sizeRing .number {
+  font: var(--font-heading-section);
+}
+
+.sizeColumn .number {
+  font: var(--font-title-card);
+}
+
+/* The whole block opens its nutrient. */
+.select {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: transparent;
+}
+
+.ringRow {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-16);
+}
+
+/* 128 px, or wider when large text needs it. */
+.ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: max(calc(2 * var(--brand-spacing-spacing-scale-64)), calc(8 * var(--brand-typography-font-size-16)));
+  aspect-ratio: 1;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ringTrack,
+.ringRange,
+.ringFill {
+  fill: none;
+  stroke-width: 8;
+}
+
+.ringTrack {
+  stroke: var(--progress-track);
+}
+
+.ringRange {
+  stroke: var(--progress-range);
+}
+
+.ringFill {
+  stroke: var(--progress-calories);
+}
+
+.ringMark {
+  stroke: var(--progress-goal-mark);
+  stroke-width: 2;
+}
+
+.ringHollow {
+  fill: var(--surface-card);
+  stroke: var(--progress-calories);
+  stroke-width: 3;
+}
+
+.sizeRing {
+  flex-direction: column;
+  align-items: center;
+}
+
+.calorieBar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.calorieLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--brand-spacing-spacing-scale-12);
+  min-height: var(--size-touch-target);
+}
+
+.columns {
+  display: grid;
+  /* Three columns; fewer when large text needs the room. */
+  grid-template-columns: repeat(auto-fit, minmax(calc(4 * var(--brand-typography-font-size-16)), 1fr));
+  gap: var(--brand-spacing-spacing-scale-12);
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: var(--size-touch-target);
+}
+
+.columns .bar {
+  margin: var(--brand-spacing-spacing-scale-4) 0;
+}
+
+.bar {
+  --tone: var(--progress-fill);
+  position: relative;
+  display: block;
+  height: var(--size-nutrient-scale-height);
+}
+
+.calories {
+  --tone: var(--progress-calories);
+}
+
+.bar > span {
+  position: absolute;
+}
+
+.track,
+.fill {
+  left: 0;
+  top: 50%;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  transform: translateY(-50%);
+}
+
+.track {
+  width: 100%;
+  height: var(--size-nutrient-track);
+  background: var(--border-subtle);
+}
+
+.fill {
+  height: var(--size-nutrient-bar);
+  background: var(--tone);
+}
+
+.range,
+.limitZone {
+  top: 0;
+  bottom: 0;
+}
+
+.range {
+  background: var(--progress-range);
+}
+
+.limitZone {
+  right: 0;
+  border-radius: 0 var(--brand-corner-radius-radius-scale-4) var(--brand-corner-radius-radius-scale-4) 0;
+  background: var(--progress-limit-zone);
+}
+
+.mark {
+  top: 0;
+  bottom: 0;
+  width: var(--size-nutrient-goal-mark-width);
+  background: var(--progress-goal-mark);
+}
+
+/* The end of the amount: solid when known, hollow when more is missing. A white ring keeps it clear of the marks. */
+.marker {
+  top: 50%;
+  box-sizing: border-box;
+  width: var(--size-nutrient-marker);
+  height: var(--size-nutrient-marker);
+  border: var(--border-width-marker) solid var(--surface-card);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--tone);
+  transform: translate(-50%, -50%);
+}
+
+.hollow {
+  border-color: var(--tone);
+  background: var(--surface-card);
+}
+
+.mealValues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(3 * var(--brand-typography-font-size-16)), 1fr));
+  align-items: end;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.mealValue {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mealNumber {
+  composes: labelButton from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}

@@ -86,3 +86,10 @@
 .part {
   display: inline-block;
 }
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--brand-spacing-spacing-scale-8);
+}

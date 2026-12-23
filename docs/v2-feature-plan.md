@@ -68,8 +68,11 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
 - Today is built in a preview only. **Layouts are reviewed first**, and the full screen is not built until the product owner has approved one:
   - Option A: core nutrition, Additional Nutrients, meal cards.
   - Option B: core nutrition, meal cards, Additional Nutrients.
-  - Option C (the product owner's preferred direction, 23 Dec 2026; final approval pending): one Today's nutrition card holds core nutrition, the All nutrients link, a subtle divider and a compact Additional Nutrients section. Meal cards, Manage meals and the supportive insight follow.
-- In Option C, Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
+  - Option C (grouping approved as the preferred structure, 23 Dec 2026; the full screen is not approved): one Today's nutrition card holds core nutrition, the All nutrients link, a subtle divider and a compact Additional Nutrients section. Meal cards, Manage meals and the supportive insight follow.
+  - Options D1 and D2 (under review): Option C's structure with a clearer nutrition summary. D1 shows calories as a ring, D2 as a large number over a bar. Both put protein, carbs and fat side by side and show meal card values in columns.
+- Progress marks are never red only because a target has not been reached yet.
+- **Proposed, not approved:** fiber as a prominent or goal-relevant highlight instead of always being shown. Until this is decided, fiber stays a core nutrient (A4).
+- In Options C, D1 and D2, Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
 - Users then try the working preview (A3). Nothing merges without the product owner's approval.
 
 ### A8 — Additional Nutrients

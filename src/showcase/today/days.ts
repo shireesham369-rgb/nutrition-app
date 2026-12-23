@@ -14,7 +14,8 @@ const FOODS = {
   salmon: ['Salmon, baked or broiled', [274, 25.4, 0.01, 18.4, 0, 0.01, 0, 294, 4.279, 1.992, 75, 2.9, 13.7, 4.11, 4.3, 0.185, 0.168, 10.559, 0.733, 23, 3.87, 11, 0.44, 34, 305, 452, 0.46, 0.062, 32.1]],
   banana: ['Banana, raw', [97, 0.74, 22.71, 0.28, 1.7, 15.8, 0, 0, 0.112, 0, 1, 12, 0, 0.1, 0.1, 0.054, 0, 0.653, 0.212, 15, 0, 5, 0, 28, 22, 326, 0.16, 0.101, 0]],
   milk: ['Milk, whole', [61, 3.27, 4.63, 3.2, 0, 4.81, 0, 38, 1.86, 0.001, 32, 0, 1.1, 0.05, 0.3, 0.056, 0.138, 0.105, 0.061, 0, 0.54, 123, 0, 12, 101, 150, 0.42, 0.001, 1.9]],
-  // Made up: a custom food from a label, with no fiber or vitamins and minerals on it.
+  // Made up: two custom foods whose labels leave out some values, and all vitamins and minerals.
+  soup: ['Takeaway soup', storedValues({ protein: 9, sodium: 800 })],
   bar: ['Homemade granola bar', storedValues({ energy: 450, protein: 10, carbs: 60, fat: 18, sugar: 24 })],
 } as const satisfies Record<string, readonly [string, Values]>;
 
@@ -72,6 +73,18 @@ export const DAYS = {
     meals: [
       { id: 'breakfast', name: 'Breakfast', entries: [], repeat: "Repeat yesterday's breakfast" },
       { id: 'lunch', name: 'Lunch', entries: [], repeat: "Repeat yesterday's lunch" },
+      { id: 'dinner', name: 'Dinner', entries: [], repeat: "Repeat yesterday's dinner" },
+      { id: 'snacks', name: 'Snacks', entries: [] },
+    ],
+  },
+  // Only foods with values missing: some totals are partly known, and fiber is entirely unknown.
+  partial: {
+    dateLabel: 'Wed, 23 December',
+    title: 'Today',
+    isToday: true,
+    meals: [
+      { id: 'breakfast', name: 'Breakfast', entries: [entry('bar', 40, '1 bar (40 g)')] },
+      { id: 'lunch', name: 'Lunch', entries: [entry('soup', 100, '1 serving'), entry('bar', 40, '1 bar (40 g)')] },
       { id: 'dinner', name: 'Dinner', entries: [], repeat: "Repeat yesterday's dinner" },
       { id: 'snacks', name: 'Snacks', entries: [] },
     ],

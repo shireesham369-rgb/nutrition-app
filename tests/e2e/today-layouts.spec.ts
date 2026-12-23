@@ -6,8 +6,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const PAGE = '/nutrition-app/pr-preview/pr-1/showcase/today/';
-const LAYOUTS = ['a', 'b', 'c'] as const;
-const STATES = ['populated', 'empty', 'meal', 'past'] as const;
+const LAYOUTS = ['a', 'b', 'c', 'd1', 'd2'] as const;
+const STATES = ['populated', 'empty', 'meal', 'past', 'partial'] as const;
 
 async function open(page: Page, layout: string, state: string, more = '') {
   await page.goto(`${PAGE}?layout=${layout}&state=${state}&controls=off${more}`);
@@ -17,7 +17,7 @@ async function open(page: Page, layout: string, state: string, more = '') {
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 for (const layout of LAYOUTS) {
-  for (const [state, more] of [...STATES.map((s) => [s, ''] as const), ['past', '&nutrients=open'], ['meal', '&nutrients=open&calories=off']] as const) {
+  for (const [state, more] of [...STATES.map((s) => [s, ''] as const), ['past', '&nutrients=open'], ['meal', '&nutrients=open&calories=off'], ['populated', '&targets=none'], ['populated', '&targets=range'], ['partial', '&targets=over&fiber=goal&nutrients=open']] as const) {
     test(`option ${layout}, ${state}${more}: accessible, 44 px targets, fits narrow screens and 200% text`, async ({ page }) => {
       await open(page, layout, state, more);
       expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
@@ -42,7 +42,7 @@ for (const layout of LAYOUTS) {
     const top = async (name: string) => (await page.getByRole('region', { name, exact: true }).boundingBox())!.y;
     expect(await top("Today's nutrition")).toBeLessThan(await top('Breakfast'));
     if (layout === 'a') expect(await top('Additional nutrients')).toBeLessThan(await top('Breakfast'));
-    else if (layout === 'c') await expect(page.getByRole('region', { name: "Today's nutrition" }).getByRole('button', { name: 'Additional nutrients' })).toHaveAttribute('aria-expanded', 'false');
+    else if (layout !== 'b') await expect(page.getByRole('region', { name: "Today's nutrition" }).getByRole('button', { name: 'Additional nutrients' })).toHaveAttribute('aria-expanded', 'false');
     else expect(await top('Additional nutrients')).toBeGreaterThan(await top('Snacks'));
     for (const name of ['Calories', 'Protein', 'Carbs', 'Fat', 'Fiber']) await expect(page.getByRole('button', { name: `${name} details` })).toBeVisible();
     await open(page, layout, 'meal', '&calories=off&nutrients=open');
@@ -80,10 +80,41 @@ test('option c: opening additional nutrients keeps the meal cards as they were',
   await expect(toggle('Breakfast')).toHaveAttribute('aria-expanded', 'true');
 });
 
+for (const layout of ['d1', 'd2'] as const) {
+  test(`option ${layout}: targets, limits, ranges and missing values read correctly`, async ({ page }) => {
+    const card = page.getByRole('region', { name: "Today's nutrition" });
+    await open(page, layout, 'populated');
+    await expect(card).toContainText('about 1,055 kcal, estimated');
+    // Not there yet is not worth a warning, in words or in colour.
+    await expect(card).not.toContainText(/below|not reached|above|over /i);
+    const colours = () => card.evaluate((el) => [...el.querySelectorAll('[class*="fill"], [class*="ringFill"]')].map((x) => [getComputedStyle(x).backgroundColor, getComputedStyle(x).stroke].join()));
+    const normal = await colours();
+    await open(page, layout, 'populated', '&targets=over');
+    await expect(card).toContainText('Above limit');
+    await expect(card).toContainText('Above range');
+    expect(await colours()).toEqual(normal);
+    await open(page, layout, 'populated', '&targets=range');
+    await expect(card).toContainText('In range');
+    await expect(card).toContainText('Target reached');
+    await open(page, layout, 'populated', '&targets=none');
+    await expect(card).not.toContainText(/target|limit|range/i);
+    await expect(card.locator('[class*="ringFill"], [class*="track"]')).toHaveCount(0);
+    await open(page, layout, 'partial');
+    await expect(card).toContainText('at least 360 kcal, unknown for 1 food');
+    await expect(card).toContainText('unknown');
+    // Fiber moves into Additional nutrients, first, when it is shown by goal only.
+    await open(page, layout, 'populated', '&fiber=goal');
+    await expect(page.getByRole('button', { name: 'Fiber details' })).toBeHidden();
+    await page.getByRole('button', { name: 'Additional nutrients', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Fiber details' })).toBeVisible();
+  });
+}
+
 test('review screenshots', async ({ page }) => {
   test.skip(!process.env.V2_LAYOUT_SCREENSHOTS, 'only when asked');
   const out = join(import.meta.dirname, '../../docs/review/v2-m2a-layouts');
   mkdirSync(out, { recursive: true });
+  const [a, b, c, d1, d2] = LAYOUTS;
   const views = [
     ['1-logged-first-view', 'populated', '', 'Logged: what shows before scrolling'],
     ['2-logged', 'populated', '', 'Logged: whole page'],
@@ -92,13 +123,25 @@ test('review screenshots', async ({ page }) => {
     ['5-past-day', 'past', '', 'Past day with a custom meal: whole page'],
     ['6-additional-open', 'populated', '&nutrients=open', 'Additional nutrients open: whole page'],
     ['7-calories-hidden', 'populated', '&calories=off&nutrients=open', 'Calories hidden, additional nutrients open: whole page'],
+    ['d-1-first-view', 'populated', '', 'Logged: what shows before scrolling'],
+    ['d-2-meal-open', 'meal', '', 'Lunch open: whole page'],
+    ['d-3-empty', 'empty', '', 'Empty: whole page'],
+    ['d-4-past-day', 'past', '', 'Past day with a custom meal: whole page'],
+    ['d-5-additional-open', 'populated', '&nutrients=open', 'Additional nutrients open: whole page'],
+    ['d-6-calories-hidden', 'populated', '&calories=off', 'Calories hidden: whole page'],
+    ['d-7-no-targets', 'populated', '&targets=none', 'No targets set: whole page'],
+    ['d-8-partly-known', 'partial', '', 'Partly known and unknown values: whole page'],
+    ['d-9-in-range', 'populated', '&targets=range', 'Targets reached and in range: whole page'],
+    ['d-10-over-limit', 'populated', '&targets=over', 'Above a limit and a range: whole page'],
+    ['d-11-fiber-by-goal', 'populated', '&fiber=goal&nutrients=open', 'D1 and D2: fiber shown by goal only, in Additional nutrients'],
   ] as const;
   for (const [file, state, more, title] of views) {
+    const layouts = file.startsWith('d-') ? [c, d1, d2] : [a, b, c];
     const shots: string[] = [];
-    for (const layout of LAYOUTS) {
+    for (const layout of layouts) {
       await page.setViewportSize({ width: 393, height: 852 });
       await open(page, layout, state, more);
-      if (!file.startsWith('1')) await page.setViewportSize({ width: 393, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+      if (!file.endsWith('first-view')) await page.setViewportSize({ width: 393, height: await page.evaluate(() => document.documentElement.scrollHeight) });
       shots.push((await page.screenshot()).toString('base64'));
     }
     // Side by side, each at its own 393 px width.
@@ -106,7 +149,7 @@ test('review screenshots', async ({ page }) => {
     await sheet.setViewportSize({ width: 1323, height: 900 });
     await sheet.setContent(
       `<style>body{margin:0;padding:24px;background:#fff;color:#222;font:600 18px sans-serif}div{display:flex;gap:40px}p{margin:8px 0}img{display:block;width:393px;border:1px solid #ccc}</style><p>${title}</p><div>${shots
-        .map((s, i) => `<section><p>Option ${LAYOUTS[i].toUpperCase()}</p><img src="data:image/png;base64,${s}"></section>`)
+        .map((s, i) => `<section><p>Option ${layouts[i].toUpperCase()}</p><img src="data:image/png;base64,${s}"></section>`)
         .join('')}</div>`,
     );
     await sheet.locator('img').last().evaluate((img: HTMLImageElement) => img.decode());
