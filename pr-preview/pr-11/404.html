@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Nutrition app</title>
+    <script>
+      // GitHub Pages serves this file for any missing path on the site.
+      // Work out which app owns the path (production at /<repo>/, or a pull
+      // request preview at /<repo>/pr-preview/pr-<n>/) and hand the rest of
+      // the path to that app's index.html, which restores it.
+      (function () {
+        var l = window.location;
+        var m = l.pathname.match(/^\/[^/]+\/(?:pr-preview\/pr-\d+\/)?/);
+        var base = m ? m[0] : '/';
+        var rest = '/' + l.pathname.slice(base.length) + l.search;
+        l.replace(base + '?__p=' + encodeURIComponent(rest) + l.hash);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
