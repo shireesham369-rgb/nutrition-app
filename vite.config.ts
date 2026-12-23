@@ -70,6 +70,8 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __DATA_VERSIONS__: JSON.stringify(dataVersions),
+    // Review tools that production builds leave out entirely.
+    __PREVIEW_BUILD__: JSON.stringify(/\/pr-preview\/pr-\d+\/$/.test(base)),
     __BUILD_VARIANT__: JSON.stringify(buildVariant),
   },
   plugins: [

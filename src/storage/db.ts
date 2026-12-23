@@ -14,32 +14,37 @@ import {
   type SettingsRecord,
   type StateMeta,
 } from './records.ts';
+import { upgradeEntry, upgradeGoals, upgradeMenuItem, upgradeSettings, type UpgradeContext } from './upgradeV1.ts';
 
 export const DATABASE_NAME = 'nutrition-app';
 
 /** Indexes per schema version. A new version is added for every change; old ones are never edited. */
-export const SCHEMA: Record<number, Record<string, string>> = {
-  1: {
-    entries: 'id, actionId, date, [date+meal], [meal+date], [foodKey+createdAt], createdAt',
-    menuItems: 'id, kind, [kind+status], updatedAt',
-    goals: 'id',
-    settings: 'id',
-    meta: 'key',
-  },
+const STORES_1 = {
+  entries: 'id, actionId, date, [date+meal], [meal+date], [foodKey+createdAt], createdAt',
+  menuItems: 'id, kind, [kind+status], updatedAt',
+  goals: 'id',
+  settings: 'id',
+  meta: 'key',
 };
+/** Version 2 (app V2) changes records, not indexes. */
+export const SCHEMA: Record<number, Record<string, string>> = { 1: STORES_1, 2: STORES_1 };
 
 /**
  * Record upgrades from version n-1 to n, as pure functions shared by the database upgrade and by
  * restore of an older backup. Version 1 has none. Each function receives one record and returns it
- * changed; it must never drop data.
+ * changed; it must never drop data, and it throws on damaged data so the whole upgrade is refused. The
+ * context holds the settings as they were before this version's upgrade.
  */
 export interface RecordUpgrades {
-  entries?: (r: Record<string, unknown>) => Record<string, unknown>;
-  menuItems?: (r: Record<string, unknown>) => Record<string, unknown>;
-  goals?: (r: Record<string, unknown>) => Record<string, unknown>;
-  settings?: (r: Record<string, unknown>) => Record<string, unknown>;
+  entries?: RecordUpgrade;
+  menuItems?: RecordUpgrade;
+  goals?: RecordUpgrade;
+  settings?: RecordUpgrade;
 }
-export const UPGRADES: Record<number, RecordUpgrades> = {};
+export type RecordUpgrade = (r: Record<string, unknown>, context: UpgradeContext) => Record<string, unknown>;
+export const UPGRADES: Record<number, RecordUpgrades> = {
+  2: { entries: upgradeEntry, menuItems: upgradeMenuItem, goals: upgradeGoals, settings: upgradeSettings },
+};
 
 export interface SchemaDefinition {
   version: number;
@@ -77,10 +82,11 @@ export class NutritionDb extends Dexie {
 }
 
 async function runUpgrade(tx: Transaction, version: number, upgrade: RecordUpgrades | undefined) {
+  const context: UpgradeContext = { settings: (await tx.table('settings').get('current')) as Record<string, unknown> | undefined };
   for (const table of ['entries', 'menuItems', 'goals', 'settings'] as const) {
     const fn = upgrade?.[table];
     if (fn) await tx.table(table).toCollection().modify((r: Record<string, unknown>, ref: { value: Record<string, unknown> }) => {
-      ref.value = fn(r);
+      ref.value = fn(r, context);
     });
   }
   const state = (await tx.table('meta').get('state')) as StateMeta | undefined;

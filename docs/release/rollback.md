@@ -25,6 +25,9 @@ fix will take longer than a rollback.
   browser.
 - **Open apps keep the version they have** until every window is closed (the same rule as an update), then
   the rolled-back version applies on the next open.
+- **V2 cannot be rolled back to V1.** V2 has storage format 2 and V1 refuses it (without changing it), so after
+  the V2 release a problem is fixed with a new V2 version. The backup offered before the update is in format 1
+  and restores in either.
 - **Storage format:** V1.0.0 has storage format 1. Rolling back to a release with the same format is safe.
   If a future release upgrades the format, an older version refuses the newer data and says so without
   changing it ("Your data was saved by a newer version of the app"), so a rollback across a format change

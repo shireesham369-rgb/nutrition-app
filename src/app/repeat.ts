@@ -67,8 +67,8 @@ export function withLineQuantity(line: RepeatLine, quantity: number): RepeatLine
 /** The new entry for a line, or null for a food that still needs a portion. */
 export function repeatItem(line: RepeatLine): NewEntryItem | null {
   if (line.kind === 'needs-portion') return null;
-  if (line.kind === 'snapshot') return { amount: line.amount, snapshot: line.entry.snapshot, valuesFrom: line.valuesFrom };
-  return entryItem(line.resolved, line.amount);
+  if (line.kind === 'snapshot') return { amount: line.amount, snapshot: line.entry.snapshot, valuesFrom: line.valuesFrom, ...(line.entry.origin ? { origin: line.entry.origin } : {}) };
+  return entryItem(line.resolved, line.amount, line.entry.origin);
 }
 
 /** The loggable item behind a line, for nutrition previews. */

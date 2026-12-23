@@ -16,7 +16,7 @@ Downloads that fail their checksum are retried, bypassing cached copies, and are
 ## Outputs
 
 - `public/data/foods.json`: 12,728 foods (7,448 SR Legacy, 5,280 FNDDS), one per line. Each keeps its source
-  id (`sr:<FDC ID>` or `fndds:<food code>`), USDA name, category, eight nutrients per 100 g, household
+  id (`sr:<FDC ID>` or `fndds:<food code>`), USDA name, category, 29 nutrients per 100 g, household
   portions, and where relevant its source tags, estimated nutrients, withheld values (`audit`) and alias.
 - `public/data/recipes.json`: the 18 reference recipes, as definitions. Their nutrition is calculated by the
   nutrition engine (milestone 2), never stored.

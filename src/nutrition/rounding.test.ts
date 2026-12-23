@@ -36,6 +36,16 @@ describe('display rounding', () => {
     ['addedSugar', 6.3, '6.3'],
     ['addedSugar', 15.12, '15'],
     ['addedSugar', 0, '0.0'],
+    // V2 nutrients
+    ['saturatedFat', 9.96, '10'],
+    ['iron', 2.71, '2.7'],
+    ['vitaminB12', 0.45, '0.5'],
+    ['thiamin', 0.078, '0.08'],
+    ['thiamin', 0.996, '1.0'], // rounds to 1.00, shown with one decimal
+    ['thiamin', 1.24, '1.2'],
+    ['omega3', 0.3, '0.30'],
+    ['copper', 14.6, '15'],
+    ['calcium', 113.4, '113'],
   ] as [NutrientKey, number, string][])('%s %d shows as %s', (key, v, text) => {
     expect(show(key, v)).toBe(text);
   });

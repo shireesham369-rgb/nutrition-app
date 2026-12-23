@@ -4,7 +4,8 @@
 import { createSnapshot } from '../nutrition/snapshot.ts';
 import { itemNutrition, resolveAmount, type AmountInput, type LoggableItem, type ResolvedAmount } from '../nutrition/amount.ts';
 import type { Nutrition } from '../nutrition/index.ts';
-import { addEntries, resolveFoodKey, type AddResult, type Catalog, type EntryRecord, type MealSlot, type NewEntryItem, type NutritionDb, type Resolved, type WriteContext } from '../storage/index.ts';
+import { ingredientsMissingData } from './nutrients.ts';
+import { addEntries, resolveFoodKey, type AddResult, type Catalog, type EntryOrigin, type EntryRecord, type MealSlot, type NewEntryItem, type NutritionDb, type Resolved, type WriteContext } from '../storage/index.ts';
 
 export interface Tap {
   actionId: string;
@@ -18,17 +19,19 @@ export function newTap(now: Date): Tap {
 
 export type ResolvedOk = Extract<Resolved, { ok: true }>;
 
-/** The snapshot an item takes for an amount, with its source details and recipe disclosures. */
-export function entryItem(resolved: ResolvedOk, amount: ResolvedAmount): NewEntryItem {
+/** The snapshot an item takes for an amount, with its source details, recipe disclosures and saved meal. */
+export function entryItem(resolved: ResolvedOk, amount: ResolvedAmount, origin?: EntryOrigin): NewEntryItem {
   const r = resolved.recipe;
+  const missing = r ? ingredientsMissingData(r) : [];
   return {
     amount,
     snapshot: createSnapshot(
       resolved.item,
       amount,
       { ...(resolved.datasetRelease ? { datasetRelease: resolved.datasetRelease } : {}), ...(resolved.version ? { version: resolved.version } : {}) },
-      r ? { ...(r.missingData.length ? { missingIngredients: r.missingData.map((m) => m.name) } : {}), ...(r.substitutions.length ? { substitutions: r.substitutions } : {}) } : {},
+      r ? { ...(missing.length ? { missingIngredients: missing } : {}), ...(r.substitutions.length ? { substitutions: r.substitutions } : {}) } : {},
     ),
+    ...(origin ? { origin } : {}),
   };
 }
 

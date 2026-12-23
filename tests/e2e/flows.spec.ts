@@ -300,3 +300,62 @@ test.describe('Undo after a reload (M6 review, 19 Dec)', () => {
     await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
   });
 });
+
+test.describe('Milestone 1 device review (22 Dec)', () => {
+  const SHOTS = process.env.V2_SCREENSHOTS ? 'docs/review/v2-m1' : null;
+  const shot = async (page: Page, name: string) => {
+    if (!SHOTS || test.info().project.name !== 'chromium') return;
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${SHOTS}/${name}.png`, animations: 'disabled' });
+  };
+
+  test('Progress: tapping Month shows the month, also from an earlier week, and Week goes back', async ({ page }) => {
+    await skipOnboarding(page);
+    await logFood(page, RICE, 'dinner');
+    await page.goto(`${BASE}progress`);
+    const month = page.getByRole('radio', { name: 'Month' });
+    const week = page.getByRole('radio', { name: 'Week' });
+    const monthName = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    await month.click();
+    await expect(month).toBeChecked();
+    await expect(page.getByText(monthName, { exact: true })).toBeVisible();
+    await shot(page, '17-progress-month');
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    await expect(page.getByText(monthName, { exact: true })).toHaveCount(0);
+    await week.click();
+    await expect(week).toBeChecked();
+    await page.getByRole('button', { name: 'Previous week' }).click();
+    await expect(page).toHaveURL(/end=/);
+    await month.click();
+    await expect(month).toBeChecked();
+    await expect(page).toHaveURL(/view=month/);
+  });
+
+  test('Food details shows the whole date, on narrow screens and with large text', async ({ page }) => {
+    await skipOnboarding(page);
+    await page.goto(`${BASE}log-food/food/${encodeURIComponent(RICE)}?meal=breakfast&date=${localDate(-1)}`);
+    const label = page.getByText(/^Yesterday, \d+ \w+$/);
+    const whole = async (what: string) => {
+      await expect(label, what).toBeVisible();
+      expect(await label.evaluate((el) => el.scrollWidth - el.clientWidth), what).toBeLessThanOrEqual(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), what).toBeLessThanOrEqual(0);
+    };
+    for (const width of [320, 360, 393]) {
+      await page.setViewportSize({ width, height: 852 });
+      await whole(`${width}px`);
+    }
+    await label.scrollIntoViewIfNeeded();
+    await shot(page, '18-food-details-yesterday');
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    await whole('393px, 200% text');
+  });
+
+  test('Food details says why the values of paneer are unknown', async ({ page }) => {
+    await skipOnboarding(page);
+    await page.goto(`${BASE}log-food/food/${encodeURIComponent('fndds:14110050')}?meal=lunch&date=${localDate()}`);
+    const note = page.getByText(/^USDA has no measured values for paneer/);
+    await expect(note).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await shot(page, '19-paneer-explained');
+  });
+});

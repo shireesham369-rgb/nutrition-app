@@ -29,6 +29,11 @@ export function longDateWithYear(key: string): string {
   return `${longDate(key)} ${toDate(key).getFullYear()}`;
 }
 
+/** "Sat, 28 November 2026 to Tue, 1 December 2026", or the one date when both are the same day. */
+export function dateSpan(from: string, to: string): string {
+  return from === to ? longDateWithYear(from) : `${longDateWithYear(from)} to ${longDateWithYear(to)}`;
+}
+
 /** "Wednesday 16 December", for screen readers. */
 export function spokenDate(key: string): string {
   return `${WEEKDAY_LONG.format(toDate(key))} ${DAY_MONTH.format(toDate(key))}`;

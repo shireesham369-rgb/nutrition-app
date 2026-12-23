@@ -2,7 +2,7 @@
 // Entries: idempotent adds by action id, conflicting payloads, concurrent submissions, partial deletion,
 // Undo, delayed retries, stale edits and null preservation.
 import { describe, expect, it } from 'vitest';
-import { entryNutrition } from '../nutrition/snapshot.ts';
+import { entryNutrition, snapshotNutrition } from '../nutrition/snapshot.ts';
 import { readState } from './db.ts';
 import {
   ACTION_RETENTION_DAYS,
@@ -264,20 +264,24 @@ describe('nutrient states survive storage', () => {
     const reopened = await entriesForDate(again, TODAY);
     expect(reopened.map((e) => e.snapshot)).toEqual(items.map((i) => i.snapshot));
     const [rice, dal, bar] = reopened;
-    expect(rice.snapshot.nutrients.addedSugar).toEqual({ value: 0, status: 'complete', missing: 0, estimated: false });
-    expect(dal.snapshot.nutrients.fiber.value).toBeNull();
-    expect(dal.snapshot.nutrients.fiber.status).toBe('unknown');
+    expect(rice.snapshot.nutrients.addedSugar).toBe(0);
+    expect(snapshotNutrition(rice.snapshot).addedSugar).toEqual({ value: 0, status: 'complete', missing: 0, estimated: false });
+    expect(dal.snapshot.nutrients.fiber).toBeNull();
+    expect(snapshotNutrition(dal.snapshot).fiber.status).toBe('unknown');
     expect(dal.amount.estimated).toBe(true);
-    expect(bar.snapshot.nutrients.addedSugar.estimated).toBe(true);
-    expect(bar.snapshot.nutrients.sodium.value).toBeNull();
+    expect(snapshotNutrition(bar.snapshot).addedSugar.estimated).toBe(true);
+    expect(bar.snapshot.nutrients.sodium).toBeNull();
     expect(bar.snapshot.addedSugarProvenance).toBe('label');
   });
 
   it('refuses a snapshot that turned an unknown value into a number', async () => {
     const { db, ctx } = await freshDb();
     const bad = dalItem();
-    const snapshot = { ...bad.snapshot, nutrients: { ...bad.snapshot.nutrients, fiber: { value: 0, status: 'unknown', missing: 1, estimated: false } } };
+    const snapshot = { ...bad.snapshot, nutrients: { ...bad.snapshot.nutrients, fiber: { value: 0, status: 'unknown', missing: 1, estimated: false } } }; // the V1 form
     expect(await code(addEntries(db, ctx, lunch('action-0001', [{ ...bad, snapshot: snapshot as never }])))).toBe('InvalidRecord');
+    const contradictory = { ...bad.snapshot, nutrients: { ...bad.snapshot.nutrients, fiber: [0, 0, 0] } };
+    expect(await code(addEntries(db, ctx, lunch('action-0002', [{ ...bad, snapshot: contradictory as never }])))).toBe('InvalidRecord');
+    expect(await db.entries.count()).toBe(0);
   });
 });
 

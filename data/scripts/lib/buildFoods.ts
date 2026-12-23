@@ -9,7 +9,7 @@ import {
 } from '../../../src/nutrition/foodRecord.ts';
 import { SR_BABY_FOOD_CATEGORY, isFnddsBabyFood, keepPortion, srPortionLabel } from './curation.ts';
 import { checkAddedSugar, tspEqToGrams } from './fped.ts';
-import { USDA_NUTRIENTS, nutrientIndex } from './nutrientMap.ts';
+import { OMEGA3_PARTS, USDA_NUTRIENTS, nutrientIndex } from './nutrientMap.ts';
 
 export type Row = Record<string, string>;
 
@@ -93,9 +93,14 @@ export interface BuildResult {
 
 const ADDED = nutrientIndex('addedSugar');
 
+const OMEGA3 = nutrientIndex('omega3');
+
 /** Collects the mapped nutrients per food. A nutrient with no row stays null (unknown). */
 function nutrientsByFood(rows: Row[], idColumn: 'fdcId' | 'nutrientNbr'): Map<string, (number | null)[]> {
-  const byUsdaId = new Map(USDA_NUTRIENTS.map((m) => [m[idColumn], nutrientIndex(m.key)]));
+  // Omega-3's parts are collected after the app's nutrients, then added up and dropped.
+  const slot = (key: (typeof USDA_NUTRIENTS)[number]['key']) =>
+    key === 'epa' || key === 'dha' ? NUTRIENTS.length + OMEGA3_PARTS.indexOf(key) : nutrientIndex(key);
+  const byUsdaId = new Map(USDA_NUTRIENTS.map((m) => [m[idColumn], slot(m.key)]));
   const out = new Map<string, (number | null)[]>();
   for (const r of rows) {
     const idx = byUsdaId.get(r.nutrient_id);
@@ -104,9 +109,13 @@ function nutrientsByFood(rows: Row[], idColumn: 'fdcId' | 'nutrientNbr'): Map<st
     const value = Number(r.amount);
     if (!Number.isFinite(value)) throw new Error(`Food ${r.fdc_id}: nutrient ${r.nutrient_id} is not a number: ${r.amount}`);
     let values = out.get(r.fdc_id);
-    if (!values) out.set(r.fdc_id, (values = NUTRIENTS.map(() => null)));
+    if (!values) out.set(r.fdc_id, (values = Array.from({ length: NUTRIENTS.length + OMEGA3_PARTS.length }, () => null)));
     if (values[idx] !== null) throw new Error(`Food ${r.fdc_id}: nutrient ${r.nutrient_id} listed twice`);
     values[idx] = value;
+  }
+  for (const values of out.values()) {
+    const [epa, dha] = values.splice(NUTRIENTS.length);
+    values[OMEGA3] = epa === null || dha === null ? null : Math.round((epa + dha) * 1e6) / 1e6;
   }
   return out;
 }
@@ -330,7 +339,7 @@ export function applyAddedSugarReviews(foods: FoodRecord[], reviews: AddedSugarR
 /**
  * Consistency checks, listed in the build report for review. A total sugar materially above
  * total carbohydrate is impossible, so that sugar value is withheld (kept in `audit`, shown as
- * unavailable). The other checks are reported only.
+ * unavailable); the same goes for saturated fat or omega-3 above total fat. The other checks are reported only.
  */
 export function consistencyChecks(foods: FoodRecord[]): Flag[] {
   const flags: Flag[] = [];
@@ -348,6 +357,16 @@ export function consistencyChecks(foods: FoodRecord[]): Flag[] {
     }
     if (carbs !== null && fiber !== null && fiber > carbs + 0.5) {
       flags.push({ id: f.id, name: f.name, check: 'fiber-above-carbs', detail: `fiber ${fiber} g > carbohydrate ${carbs} g` });
+    }
+    // Saturated fat and omega-3 are parts of total fat, so a larger value cannot be right and is withheld.
+    const fat = at(f, 'fat');
+    for (const [key, label] of [['saturatedFat', 'saturated fat'], ['omega3', 'omega-3']] as const) {
+      const part = at(f, key);
+      if (fat === null || part === null || part <= fat + 0.5) continue;
+      const reason = `${label} ${part} g exceeds total fat ${fat} g by more than 0.5 g`;
+      f.audit = { ...f.audit, [key]: { value: part, reason } };
+      f.nutrients[nutrientIndex(key)] = null;
+      flags.push({ id: f.id, name: f.name, check: `${key === 'omega3' ? 'omega3' : 'saturated-fat'}-above-fat`, detail: `${reason}; shown as unavailable` });
     }
     if (macro.every((v) => v !== null)) {
       const sum = (macro as number[]).reduce((a, b) => a + b, 0);

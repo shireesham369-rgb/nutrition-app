@@ -1,5 +1,6 @@
 // Repeat a previous meal: current versions, Updated since, the gram fallback, portion selection and
 // Values from for deleted sources (spec "Repeat a previous meal", snapshot rule).
+import { storedValues } from '../nutrition/index.ts';
 import { describe, expect, it } from 'vitest';
 import { resolveAmount } from '../nutrition/amount.ts';
 import { createMenuItem, deleteMenuItem, entriesForMeal, resolveFoodKey, updateMenuItem, type CustomFoodData, type NutritionDb, type WriteContext } from '../storage/index.ts';
@@ -10,7 +11,7 @@ import { NOW, testDb, testFoodData, TODAY } from './testing/renderApp.tsx';
 
 const bar = (grams: number | null, personalUnits: CustomFoodData['personalUnits'] = []): CustomFoodData => ({
   serving: { label: '1 bar', grams },
-  nutrients: [200, 10, null, null, null, null, null, null],
+  nutrients: storedValues({ energy: 200, protein: 10 }),
   estimated: [],
   labelMeasures: [],
   personalUnits,
@@ -50,10 +51,10 @@ describe('Repeat lines', () => {
     await createMenuItem(db, ctx, 'menu:bar', { kind: 'custom-food', name: 'Bar', data: bar(40) });
     await logOne(db, ctx, 'menu:bar', { quantity: 1, unit: { kind: 'serving' } });
     const item = (await db.menuItems.get('menu:bar'))!;
-    await updateMenuItem(db, ctx, 'menu:bar', item.version, { data: { ...bar(40), nutrients: [250, 12, null, null, null, null, null, null] } });
+    await updateMenuItem(db, ctx, 'menu:bar', item.version, { data: { ...bar(40), nutrients: storedValues({ energy: 250, protein: 12 }) } });
     const [line] = repeatLines(await source(db), await catalog(db));
     expect(line.kind === 'current' && line.updated).toBe(true);
-    expect(repeatItem(line)!.snapshot.nutrients.energy.value).toBe(250);
+    expect(repeatItem(line)!.snapshot.nutrients.energy).toBe(250);
   });
 
   it('falls back to the same gram amount when the previous unit was removed', async () => {

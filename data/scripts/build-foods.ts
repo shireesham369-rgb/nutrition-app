@@ -84,7 +84,7 @@ if (counts.sr !== EXPECTED.sr || counts.fndds !== EXPECTED.fndds) {
 
 const info = (id: SourceFile['id']) => ({ name: src(id).dataset, release: src(id).release, url: src(id).url });
 const foodsFile: FoodsFile = {
-  format: 1,
+  format: 2,
   nutrients: NUTRIENTS,
   datasets: { sr: info('sr_legacy'), fndds: info('fndds'), fped: info('fped'), foundation: info('foundation') },
   categories: result.categories,

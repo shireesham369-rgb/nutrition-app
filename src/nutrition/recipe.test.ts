@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { itemNutrition, resolveAmount } from './amount.ts';
 import { customFood, databaseFood } from './food.ts';
+import { V1_NUTRIENT_COUNT } from './foodRecord.ts';
+import { NUTRIENT_KEYS } from './nutrientValue.ts';
 import { calculateRecipe, recipeItem, referenceRecipeInput, type RecipeInput } from './recipe.ts';
 import { expectAmount, expectClose, foods, recipe, testFood, values } from './testing/fixtures.ts';
 
@@ -25,7 +27,7 @@ describe('reference recipes, real data (hand-worked in README.md)', () => {
     expect(r.ingredients.find((i) => i.name === 'Sugar')!.addedSugarRule).toBe('counts-as-added-sugar');
     // Total sugar is partial: cardamom has no sugar value. 2.525 + 7.984 + 0.034 = 10.543, at least.
     expectAmount(r.perServing.sugar, { value: 10.543, status: 'partial', missing: 1 });
-    expect(r.missingData).toEqual([{ name: 'Cardamom', nutrients: ['sugar'] }]);
+    expect(r.missingData.map((m) => ({ ...m, nutrients: m.nutrients.filter((k) => NUTRIENT_KEYS.indexOf(k) < V1_NUTRIENT_COUNT) })).filter((m) => m.nutrients.length)).toEqual([{ name: 'Cardamom', nutrients: ['sugar'] }]);
   });
 
   it('pesarattu: every ingredient has data, so energy is complete (252.9875 kcal per serving)', () => {

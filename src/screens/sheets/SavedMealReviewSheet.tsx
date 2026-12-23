@@ -60,7 +60,7 @@ function Review({ meal, catalog, session, onClose }: { meal: MenuItemRecord; cat
 
   const add = async () => {
     if (valid.length === 0) return;
-    const items = valid.map((v) => entryItem(v.line.resolved, v.amount));
+    const items = valid.map((v) => entryItem(v.line.resolved, v.amount, { kind: 'saved-meal', id: meal.id, name: meal.name }));
     // Each item becomes its own entry, in the saved meal's order (M6-1).
     const result = await log({
       key,
@@ -101,11 +101,11 @@ function Review({ meal, catalog, session, onClose }: { meal: MenuItemRecord; cat
     >
       <div className={shared.stack}>
         <div className={shared.row}>
-          <div className={shared.half}>
+          <div className={shared.pillField}>
             <p className={shared.fieldLabel}>Meal</p>
             <SelectPill name="Meal" label={mealName(settings, slot)} open={picker === 'meal'} onClick={() => setPicker('meal')} />
           </div>
-          <div className={shared.half}>
+          <div className={shared.pillField}>
             <p className={shared.fieldLabel}>Date</p>
             <SelectPill name="Date" icon="calendar" label={pillDate(date, today)} open={picker === 'date'} onClick={() => setPicker('date')} />
           </div>

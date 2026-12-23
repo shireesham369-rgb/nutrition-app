@@ -20,7 +20,6 @@ import {
   updateGoals,
   updateSettings,
   validateBackup,
-  type BackupPreview,
   type DataStamp,
   type Goal,
   type SettingsRecord,
@@ -29,11 +28,13 @@ import {
 } from '../../storage/index.ts';
 import { useBack } from '../../app/params.ts';
 import { useAppData } from '../../app/AppData.tsx';
+import type { FiveYearsReport, V1Source } from '../../app/tryUpdate.ts';
 import { databaseNameFor, isPreviewBuild } from '../../app/dbName.ts';
-import { longDate, longDateWithYear } from '../../app/dates.ts';
+import { longDate, longDateWithYear, dateSpan } from '../../app/dates.ts';
 import { useFoodData, catalogOf } from '../../app/FoodData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { loadSampleData } from '../../app/sampleData.ts';
+import { countsText, megabytes } from '../../app/backupText.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { useOfflineStatus } from '../../app/OfflineStatus.tsx';
 import type { OfflineStatus } from '../../app/offline.ts';
@@ -45,17 +46,6 @@ import { draftOf, GoalChooser, NutrientChooser, TargetEditor, targetOf, type Tar
 import styles from './GoalParts.module.css';
 
 const BASE = import.meta.env.BASE_URL;
-
-function megabytes(bytes: number): string {
-  const mb = bytes / (1024 * 1024);
-  return mb < 1 ? 'less than 1 MB' : `${new Intl.NumberFormat('en-GB', { maximumFractionDigits: mb < 10 ? 1 : 0 }).format(mb)} MB`;
-}
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-function countsText(c: BackupPreview['counts']): string {
-  return [plural(c.entries, 'entry', 'entries'), plural(c.meals, 'saved meal'), plural(c.recipes, 'recipe'), plural(c.customFoods, 'custom food')].join(', ');
-}
 
 export function Profile() {
   const back = useBack('/');
@@ -69,7 +59,7 @@ export function Profile() {
       <CalorieSection />
       <MealSlotSection />
       <DataSection />
-      {isPreviewBuild(BASE) && <SampleSection />}
+      {__PREVIEW_BUILD__ && isPreviewBuild(BASE) && <SampleSection />}
     </TaskScreen>
   );
 }
@@ -193,7 +183,7 @@ function CalorieSection() {
   );
 }
 
-type SlotDraft = SettingsRecord['mealSlots'];
+type SlotDraft = SettingsRecord['categories'];
 
 function MealSlotSection() {
   const { db, settings, writeContext } = useAppData();
@@ -201,7 +191,7 @@ function MealSlotSection() {
   const [draft, setDraft] = useState<SlotDraft | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [busy, setBusy] = useState(false);
-  const slots = draft ?? settings.mealSlots;
+  const slots = draft ?? settings.categories;
   const set = (i: number, change: Partial<SlotDraft[number]>) => setDraft(slots.map((s, j) => (j === i ? { ...s, ...change } : s)));
   const nameError = (n: string) => (n.trim() ? undefined : 'Enter a name.');
 
@@ -209,7 +199,7 @@ function MealSlotSection() {
     if (slots.some((s) => nameError(s.name))) return setShowErrors(true);
     setBusy(true);
     try {
-      await updateSettings(db, writeContext(), settings.rev, { mealSlots: slots.map((s) => ({ ...s, name: s.name.trim(), time: s.time || null })) });
+      await updateSettings(db, writeContext(), settings.rev, { categories: slots.map((s) => ({ ...s, name: s.name.trim(), time: s.time || null })) });
       setDraft(null);
       setShowErrors(false);
       toasts.show({ message: 'Meals saved' });
@@ -496,7 +486,7 @@ function DataSection() {
           <div className={shared.stackTight}>
             <p className={shared.cardMeta}>
               Backup from {longDateWithYear(localDateKey(new Date(preview.exportedAt)))}: {countsText(preview.counts)}
-              {preview.dateRange ? `, logged ${longDateWithYear(preview.dateRange.from)} to ${longDateWithYear(preview.dateRange.to)}` : ''}.
+              {preview.dateRange ? `, logged ${dateSpan(preview.dateRange.from, preview.dateRange.to)}` : ''}.
             </p>
             {preview.warnings.map((w) => (
               <DataNote key={w} tone="warning">
@@ -519,6 +509,95 @@ function DataSection() {
         <p className={shared.cardMeta}>Your food log, My Menu, goals and settings are removed from this device. The food database stays. This can't be undone, so export a backup first if you may want it.</p>
       </ConfirmSheet>
     </section>
+  );
+}
+
+declare const __PREVIEW_BUILD__: boolean;
+
+/** Preview builds only: put V1 data in this preview's own database, to try the update from V1 on a real device. */
+function TryUpdate() {
+  const { db, now } = useAppData();
+  const toasts = useToasts();
+  const file = useRef<HTMLInputElement>(null);
+  const [source, setSource] = useState<V1Source | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [report, setReport] = useState<FiveYearsReport | null>(null);
+  const [checking, setChecking] = useState(false);
+  const sameAsV1 = report !== null && report.differences.length === 0 && report.entries.found === report.entries.expected && report.days.sameTotals === report.days.expected;
+  const check = async () => {
+    if (!__PREVIEW_BUILD__) return;
+    setChecking(true);
+    try {
+      setReport(await (await import('../../app/tryUpdate.ts')).checkFiveYears(db));
+    } catch (e) {
+      toasts.showError(null, e instanceof Error ? e.message : 'The data could not be checked.');
+    }
+    setChecking(false);
+  };
+  /** Asks to replace the data, once the chosen file is known to be a V1 backup. */
+  const choose = async (next: V1Source) => {
+    if (!__PREVIEW_BUILD__) return;
+    try {
+      await (await import('../../app/tryUpdate.ts')).v1Data(next);
+      setSource(next);
+    } catch (e) {
+      toasts.showError(null, e instanceof Error ? e.message : 'The V1 data could not be loaded.');
+    }
+  };
+  const run = async () => {
+    if (!__PREVIEW_BUILD__ || !source) return;
+    setBusy(true);
+    try {
+      const { holdNextUpdate, putV1Data, v1Data } = await import('../../app/tryUpdate.ts');
+      const data = await v1Data(source);
+      db.close();
+      await putV1Data(databaseNameFor(BASE), data, now());
+      if (source.interrupt) holdNextUpdate(data.entries.length);
+      window.location.assign(BASE);
+    } catch (e) {
+      setSource(null);
+      setBusy(false);
+      toasts.showError(null, e instanceof Error ? e.message : 'The V1 data could not be loaded.');
+    }
+  };
+  return (
+    <div className={shared.stackTight} data-testid="try-update">
+      <p className={shared.cardMeta}>Try the update from V1. This puts V1 data in this preview, then opens the app as if it had just been updated.</p>
+      <div className={shared.stackTight}>
+        <Button styleVariant="outline" label="Try with sample V1 data" onClick={() => setSource({ kind: 'sample' })} />
+        <Button styleVariant="outline" label="Try with my V1 backup" onClick={() => file.current?.click()} />
+        <Button styleVariant="outline" label="Try with damaged V1 data" onClick={() => setSource({ kind: 'damaged' })} />
+        <Button styleVariant="outline" label="Try an interrupted update" onClick={() => setSource({ kind: 'sample', interrupt: true })} />
+        <Button styleVariant="outline" label="Try with five years of data" onClick={() => setSource({ kind: 'five-years' })} />
+        <Button styleVariant="outline" label="Interrupt five years of data" onClick={() => setSource({ kind: 'five-years', interrupt: true })} />
+        <Button styleVariant="outline" label="Check the five years of data" onClick={() => void check()} busy={checking} />
+      </div>
+      {report && (
+        <DataNote tone={sameAsV1 ? 'info' : 'warning'}>
+          {sameAsV1 ? 'Everything matches the V1 data. ' : 'Something differs from the V1 data. '}
+          {`${report.entries.found.toLocaleString('en')} of ${report.entries.expected.toLocaleString('en')} entries, ${report.days.sameTotals.toLocaleString('en')} of ${report.days.expected.toLocaleString('en')} days with the same totals, ${report.meals} saved meals, ${report.recipes} recipes, ${report.customFoods} custom foods.`}
+        </DataNote>
+      )}
+      <input
+        ref={file}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        aria-hidden="true"
+        tabIndex={-1}
+        data-testid="v1-file"
+        onChange={(e) => {
+          const chosen = e.target.files?.[0];
+          e.target.value = '';
+          void chosen?.text().then((text) => choose({ kind: 'file', text }));
+        }}
+      />
+      <ConfirmSheet open={source !== null} title="Replace this preview's data?" confirmLabel="Replace with V1 data" onConfirm={() => void run()} busy={busy} onCancel={() => setSource(null)}>
+        <p className={shared.cardMeta}>Everything in this preview is replaced. The real app's data is never touched.</p>
+        {source?.kind === 'five-years' && <p className={shared.cardMeta}>Made-up data: about 29,000 entries from December 2021 to December 2026. It is a 4 MB download, and putting it in place can take a minute.</p>}
+        {source?.interrupt && <p className={shared.cardMeta}>Start the update on the next screen. It stops halfway and waits, so you can close the app in the middle and open it again.</p>}
+      </ConfirmSheet>
+    </div>
   );
 }
 
@@ -561,6 +640,7 @@ function SampleSection() {
         <div>
           <Button styleVariant="outline" label="Load sample data" onClick={() => void run(false)} busy={busy || food.status === 'loading' || food.status === 'idle'} disabled={food.status === 'failed'} />
         </div>
+        <TryUpdate />
       </Card>
       <ConfirmSheet open={confirm} title="Replace this preview's data?" confirmLabel="Replace with sample" onConfirm={() => void run(true)} busy={busy} onCancel={() => setConfirm(false)}>
         <p className={shared.cardMeta}>This preview already has entries or My Menu items. They are replaced by the sample week. The real app's data is never touched.</p>

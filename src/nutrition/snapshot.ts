@@ -2,12 +2,8 @@
 // at logging time, copied and frozen, so editing, archiving or deleting the source never changes it.
 // Changing the entry's amount rescales the snapshot.
 import { itemNutrition, type LoggableItem, type ResolvedAmount } from './amount.ts';
-import {
-  markNutritionEstimated,
-  nutritionFrom,
-  scaleNutrition,
-  type Nutrition,
-} from './nutrientValue.ts';
+import { compactNutrition, expandNutrition, type CompactNutrition } from './compactNutrition.ts';
+import { markNutritionEstimated, scaleNutrition, type Nutrition } from './nutrientValue.ts';
 import { NutritionInputError } from './validate.ts';
 
 /** Where the snapshot's values came from (technical plan, section 5). */
@@ -23,8 +19,8 @@ export interface SnapshotSource {
 
 export interface NutritionSnapshot {
   readonly per: 'gram' | 'serving';
-  /** Nutrients for 1 g or 1 serving, at full precision. */
-  readonly nutrients: Nutrition;
+  /** Nutrients for 1 g or 1 serving, at full precision, in the compact stored form. Read with `snapshotNutrition`. */
+  readonly nutrients: CompactNutrition;
   /** Grams of one serving when known (per-serving snapshots only). */
   readonly servingGrams: number | null;
   readonly source: SnapshotSource;
@@ -35,8 +31,9 @@ export interface NutritionSnapshot {
   readonly substitutions?: readonly { readonly name: string; readonly note: string }[];
 }
 
-function copyNutrition(n: Nutrition): Nutrition {
-  return nutritionFrom((key) => Object.freeze({ ...n[key] }));
+/** A snapshot's nutrients for 1 g or 1 serving. A nutrient that was not recorded is unknown. */
+export function snapshotNutrition(snapshot: Pick<NutritionSnapshot, 'nutrients'>): Nutrition {
+  return expandNutrition(snapshot.nutrients);
 }
 
 /** Takes the snapshot for an entry of `item` logged with `amount`. */
@@ -52,7 +49,7 @@ export function createSnapshot(
   const base = perServing ? item.perServing! : item.perGram!;
   return Object.freeze({
     per: perServing ? 'serving' : 'gram',
-    nutrients: copyNutrition(base),
+    nutrients: compactNutrition(base),
     servingGrams: perServing ? (item.serving?.grams ?? null) : null,
     source: Object.freeze({ ...source, kind: item.kind, id: item.id, name: item.name }),
     addedSugarProvenance: item.addedSugarProvenance,
@@ -76,6 +73,6 @@ export function entryNutrition(snapshot: NutritionSnapshot, amount: ResolvedAmou
   } else {
     throw new NutritionInputError('amount', 'this entry is recorded per serving and needs servings, or grams with a serving weight');
   }
-  const result = scaleNutrition(snapshot.nutrients, factor);
+  const result = scaleNutrition(snapshotNutrition(snapshot), factor);
   return amount.estimated ? markNutritionEstimated(result) : result;
 }

@@ -1,6 +1,7 @@
 // @vitest-environment node
 // My Menu, goals, settings and history: versions, stale edits, archive, delete, references that no
 // longer resolve, and that past entries never change.
+import { v1Values } from '../nutrition/testing/fixtures.ts';
 import { describe, expect, it } from 'vitest';
 import { resolveAmount } from '../nutrition/amount.ts';
 import { createSnapshot } from '../nutrition/snapshot.ts';
@@ -24,7 +25,7 @@ async function code(p: Promise<unknown>): Promise<string> {
 const bar: MenuDraft = {
   kind: 'custom-food',
   name: 'Granola bar',
-  data: { serving: { label: '1 bar', grams: 40 }, nutrients: [190, 4, 29, 7, null, 12, 9, null], estimated: [], labelMeasures: [], personalUnits: [] },
+  data: { serving: { label: '1 bar', grams: 40 }, nutrients: v1Values(190, 4, 29, 7, null, 12, 9, null), estimated: [], labelMeasures: [], personalUnits: [] },
 };
 const recipe = (barId: string): MenuDraft => ({
   kind: 'recipe',
@@ -63,7 +64,7 @@ describe('My Menu', () => {
 
   it('refuses invalid items before writing', async () => {
     const { db, ctx } = await freshDb();
-    const bad = { ...bar, data: { ...bar.data, nutrients: [190, -1, 29, 7, null, 12, 9, null] } };
+    const bad = { ...bar, data: { ...bar.data, nutrients: v1Values(190, -1, 29, 7, null, 12, 9, null) } };
     expect(await code(createMenuItem(db, ctx, 'menu:bar-0001', bad))).toBe('InvalidRecord');
     expect(await code(createMenuItem(db, ctx, 'not-a-menu-id', bar))).toBe('InvalidRecord');
     const selfRef = recipe('menu:rec-0001');
@@ -88,7 +89,7 @@ describe('My Menu', () => {
     const snapshot = createSnapshot(resolved.item, amount, { version: resolved.version });
     const [entry] = (await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'snacks', items: [{ amount, snapshot }] })).entries;
 
-    await updateMenuItem(db, ctx, item.id, 1, { data: { ...bar.data, nutrients: [250, 5, 30, 9, 2, 15, 11, 80] } });
+    await updateMenuItem(db, ctx, item.id, 1, { data: { ...bar.data, nutrients: v1Values(250, 5, 30, 9, 2, 15, 11, 80) } });
     await setMenuItemStatus(db, ctx, item.id, 2, 'archived');
     expect((await listMenuItems(db, 'custom-food')).length).toBe(0);
     expect((await listMenuItems(db, 'custom-food', 'archived')).length).toBe(1);
@@ -96,7 +97,7 @@ describe('My Menu', () => {
     await deleteMenuItem(db, ctx, item.id, 4);
     expect(await db.menuItems.count()).toBe(0);
     expect((await entriesForDate(db, TODAY))[0]).toEqual(entry);
-    expect(entry.snapshot.nutrients.energy.value).toBe(190);
+    expect(entry.snapshot.nutrients.energy).toBe(190);
   });
 
   it('a recipe ingredient that was deleted shows as missing data; nothing is removed or replaced', async () => {
@@ -145,10 +146,10 @@ describe('goals and settings', () => {
     await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-0001', date: TODAY, meal: 'lunch', items: [riceItem()] });
     const s = await updateSettings(db, ctx, 1, { calorieVisibility: false });
     expect(s.calorieVisibility).toBe(false);
-    expect((await entriesForDate(db, TODAY))[0].snapshot.nutrients.energy.value).toBe(1.3);
+    expect((await entriesForDate(db, TODAY))[0].snapshot.nutrients.energy).toBe(1.3);
     expect((await getGoals(db)).targets).toEqual({});
     expect(await code(updateSettings(db, ctx, 1, { onboardingComplete: true }))).toBe('StaleEdit');
-    expect(await code(updateSettings(db, ctx, 2, { mealSlots: [] }))).toBe('InvalidRecord');
+    expect(await code(updateSettings(db, ctx, 2, { categories: [] }))).toBe('InvalidRecord');
   });
 });
 
@@ -185,6 +186,6 @@ describe('history', () => {
 
   it('getSettings and getGoals read the stored records', async () => {
     const { db } = await freshDb();
-    expect((await getSettings(db)).mealSlots.map((s) => s.name)).toEqual(['Breakfast', 'Lunch', 'Dinner', 'Snacks']);
+    expect((await getSettings(db)).categories.map((s) => s.name)).toEqual(['Breakfast', 'Lunch', 'Dinner', 'Snacks']);
   });
 });

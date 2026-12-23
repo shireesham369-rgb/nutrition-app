@@ -40,7 +40,7 @@ const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1, minimu
 /** The number of a display value with its decimals and thousands separator, e.g. "1,420" or "7.9". */
 export function formatNumber(d: DisplayValue): string {
   if (d.value === null) return '';
-  return d.decimals === 1 ? d.value.toFixed(1) : NUMBER.format(d.value);
+  return d.decimals > 0 ? d.value.toFixed(d.decimals) : NUMBER.format(d.value);
 }
 
 export interface ValueWords {

@@ -1,6 +1,6 @@
 // The app root: opens on-device storage for this build (production or one preview), then provides
 // the shared data, toasts and food data to the screens.
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button } from './components/index.ts';
 import { AppDataProvider, useOpenDatabase } from './app/AppData.tsx';
 import { databaseNameFor } from './app/dbName.ts';
@@ -9,6 +9,7 @@ import { MessageScreen } from './app/Layout.tsx';
 import { browserOfflineDeps, OfflineProvider } from './app/OfflineStatus.tsx';
 import { ToastProvider } from './app/Toasts.tsx';
 import { AppRoutes } from './AppRoutes.tsx';
+import { DamagedDataScreen, UpgradeScreen } from './screens/Upgrade/UpgradeScreen.tsx';
 import shared from './screens/screens.module.css';
 
 const now = () => new Date();
@@ -19,10 +20,27 @@ function Reload({ label = 'Reload' }: { label?: string }) {
   return <Button styleVariant="primary" label={label} onClick={() => window.location.reload()} />;
 }
 
+/** Opening is normally instant, so nothing shows. Checking years of V1 data can take a few seconds. */
+function Opening() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 1000);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!slow) return null;
+  return (
+    <MessageScreen title="Opening your data">
+      <p className={shared.cardMeta}>This can take a little longer when you have logged a lot.</p>
+    </MessageScreen>
+  );
+}
+
 export function App() {
   const state = useOpenDatabase(databaseNameFor(BASE), now);
   const load = useCallback(() => loadFoodData(BASE), []);
-  if (state.status === 'opening') return null;
+  if (state.status === 'opening') return <Opening />;
+  if (state.status === 'backup-first') return <UpgradeScreen upgrade={state.upgrade} />;
+  if (state.status === 'damaged') return <DamagedDataScreen check={state.check} />;
   if (state.status === 'reload') {
     return (
       <MessageScreen title="A newer version is open">
@@ -37,12 +55,12 @@ export function App() {
       code === 'VersionTooNew'
         ? 'Your data was saved by a newer version of the app. Reload to get the latest version. Nothing was changed.'
         : code === 'UpgradeFailed'
-          ? 'Your data could not be upgraded to this version. It was kept exactly as it was. Reload to try again.'
+          ? 'The update stopped before it finished, so nothing was changed. Your data was kept exactly as it was. If this device is almost full, free up some space first, then try again.'
           : `${message} The app keeps your data only on this device, so it needs on-device storage. Private browsing can turn it off.`;
     return (
-      <MessageScreen title="Storage is not available">
+      <MessageScreen title={code === 'UpgradeFailed' ? 'Your data was not updated' : code === 'VersionTooNew' ? 'Get the latest version' : 'Storage is not available'}>
         <p className={shared.cardMeta}>{text}</p>
-        <Reload />
+        <Reload label={code === 'UpgradeFailed' ? 'Try again' : undefined} />
       </MessageScreen>
     );
   }

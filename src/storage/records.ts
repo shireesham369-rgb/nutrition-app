@@ -4,16 +4,29 @@
 import type { AmountBasis, AmountInput, ResolvedAmount, UnitChoice } from '../nutrition/amount.ts';
 import { isValidDateKey } from '../nutrition/dates.ts';
 import { NUTRIENTS, type NutrientKey } from '../nutrition/foodRecord.ts';
+import { compactAmountProblem } from '../nutrition/compactNutrition.ts';
 import type { NutrientAmount, Nutrition } from '../nutrition/nutrientValue.ts';
 import { entryNutrition, type NutritionSnapshot } from '../nutrition/snapshot.ts';
 import { validateTarget, type Target } from '../nutrition/targets.ts';
 import { LIMITS, RELATIVE_TOLERANCE } from '../nutrition/validate.ts';
 
 /** Schema version of the database, of `meta.format` and of backup files. Raised by every schema change. */
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
+/** The built-in meal categories, in their first order. Their ids are permanent; the person can rename them. */
 export const MEAL_SLOTS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
-export type MealSlot = (typeof MEAL_SLOTS)[number];
+/** The permanent id of a meal category: a built-in one, or `cat-<uuid>` for one the person added. */
+export type MealSlot = string;
+
+export type CategoryStatus = 'active' | 'hidden' | 'archived';
+/** One meal category. The list order is the person's order. Categories are archived, never deleted. */
+export interface CategoryRecord {
+  id: MealSlot;
+  name: string;
+  /** Start time HH:MM, or null when the person has not set one. */
+  time: string | null;
+  status: CategoryStatus;
+}
 
 export const GOALS = ['lose-weight', 'build-muscle', 'maintain-weight', 'eat-healthier', 'more-energy', 'custom'] as const;
 export type Goal = (typeof GOALS)[number];
@@ -27,7 +40,10 @@ export interface EntryRecord {
   actionId: string;
   /** Local calendar date it was logged for, YYYY-MM-DD, never re-derived from a timestamp. */
   date: string;
+  /** The meal category's permanent id. */
   meal: MealSlot;
+  /** The category's name when it was logged, so a later rename never rewrites history. */
+  mealLabel: string;
   /** `sr:…`, `fndds:…`, `recipe:…` (reference recipe) or `menu:…` (My Menu item). Equals snapshot.source.id. */
   foodKey: string;
   amount: ResolvedAmount;
@@ -39,10 +55,19 @@ export interface EntryRecord {
    * order. Absent on entries written before Milestone 6; they keep their earlier order.
    */
   position?: number;
+  /** The saved meal this entry was logged from, for showing where it came from. Never used in a total. */
+  origin?: EntryOrigin;
   createdAt: string;
   updatedAt: string;
   /** Raised by every edit; an edit based on an older rev is refused (another tab changed it). */
   rev: number;
+}
+
+/** A saved meal as it was named when logged. The meal may since have changed or been deleted. */
+export interface EntryOrigin {
+  kind: 'saved-meal';
+  id: string;
+  name: string;
 }
 
 export interface CustomFoodData {
@@ -52,6 +77,9 @@ export interface CustomFoodData {
   estimated: NutrientKey[];
   labelMeasures: { label: string; grams: number }[];
   personalUnits: { label: string; grams: number }[];
+  brand?: string;
+  /** The food whose values this one was estimated from, when the person did not have a label. */
+  estimatedFrom?: { id: string; name: string };
 }
 
 export interface RecipeIngredientData {
@@ -96,19 +124,45 @@ export type MenuItemRecord =
 export interface GoalsRecord {
   id: 'current';
   goal: Goal | null;
+  /** An optional second goal, different from the first. */
+  additionalGoal: Goal | null;
+  /** The person's own words for a custom goal. */
+  customText: string | null;
   /** Chosen nutrients in the person's order. */
   nutrients: NutrientKey[];
-  /** Only targets the person entered. The app never creates one. */
+  /** The current targets: only ones the person entered or accepted. */
   targets: Partial<Record<NutrientKey, Target>>;
+  /**
+   * Which targets applied from which local date, oldest first, one per date. The last one equals `targets`.
+   * Days before the first date have no recorded targets. Empty until the person sets a target.
+   */
+  targetHistory: { from: string; targets: Partial<Record<NutrientKey, Target>> }[];
   updatedAt: string;
   rev: number;
+}
+
+export const ACTIVITY_LEVELS = ['inactive', 'low-active', 'active', 'very-active'] as const;
+
+/** Optional details for target suggestions (a later milestone). Every field may be left out (null). */
+export interface PersonalDetails {
+  ageYears: number | null;
+  sex: 'female' | 'male' | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  activity: (typeof ACTIVITY_LEVELS)[number] | null;
+  updatedAt: string;
 }
 
 export interface SettingsRecord {
   id: 'current';
   /** On by default (approved 18 Dec). Off hides calories in every view; the data stays stored. */
   calorieVisibility: boolean;
-  mealSlots: { id: MealSlot; name: string; time: string | null }[];
+  /** Meal categories in the person's order, including hidden and archived ones. */
+  categories: CategoryRecord[];
+  /** How the person enters height and weight. Values are always stored in metric. */
+  units: 'metric' | 'imperial';
+  /** Only what the person chose to give; null when nothing was given. */
+  personal: PersonalDetails | null;
   onboardingComplete: boolean;
   updatedAt: string;
   rev: number;
@@ -210,34 +264,27 @@ const close = (a: number, b: number) => Math.abs(a - b) <= RELATIVE_TOLERANCE * 
 
 export const FOOD_KEY = /^(sr:\d+|fndds:\d+|recipe:[a-z0-9-]+|menu:[A-Za-z0-9-]+)$/;
 const MENU_ID = /^menu:[A-Za-z0-9-]+$/;
+export const CATEGORY_ID = /^(breakfast|lunch|dinner|snacks|cat-[A-Za-z0-9-]{8,80})$/;
+export const CATEGORY_NAME_MAX = 40;
+export const CATEGORY_LIMIT = 50;
 const ID = /^[A-Za-z0-9-]{8,80}$/;
 const id = (v: unknown, path: string, p: Problems, pattern = ID) => {
   if (typeof v !== 'string' || !pattern.test(v)) p.add(path, 'is not a valid id');
 };
 
 // ---------------------------------------------------------------------------------------------------
-// Nutrition values and amounts (Milestone 2 shapes)
+// Nutrition values and amounts
 
-function nutrientAmount(v: unknown, path: string, p: Problems) {
-  if (!shape(v, path, p, ['value', 'status', 'missing', 'estimated'])) return;
-  oneOf(v.status, `${path}.status`, p, ['complete', 'partial', 'unknown'] as const);
-  bool(v.estimated, `${path}.estimated`, p);
-  intAtLeast(v.missing, `${path}.missing`, p, 0);
-  if (v.value === null) {
-    if (v.status !== 'unknown') p.add(path, 'a null value must be unknown');
-    if (v.estimated === true) p.add(path, 'an unknown value cannot be estimated');
-    if (Number.isSafeInteger(v.missing) && (v.missing as number) < 1) p.add(path, 'an unknown value is missing data');
-  } else {
-    if (!finite(v.value) || v.value < 0) p.add(`${path}.value`, 'must be null or a finite number of at least 0');
-    if (v.status === 'unknown') p.add(path, 'an unknown value must be null, never a number');
-    if (v.status === 'complete' && v.missing !== 0) p.add(path, 'a complete value has nothing missing');
-    if (v.status === 'partial' && !((v.missing as number) > 0)) p.add(path, 'a partial value needs its missing count');
-  }
-}
-
+/**
+ * Compact stored nutrients. A nutrient may be left out, meaning it was not recorded, but calories were
+ * always recorded, so an entry without them is damaged.
+ */
 function nutrition(v: unknown, path: string, p: Problems) {
-  if (!shape(v, path, p, NUTRIENT_KEYS)) return;
-  for (const k of NUTRIENT_KEYS) nutrientAmount(v[k], `${path}.${k}`, p);
+  if (!shape(v, path, p, ['energy'], NUTRIENT_KEYS)) return;
+  for (const [k, amount] of Object.entries(v)) {
+    const problem = compactAmountProblem(amount);
+    if (problem) p.add(`${path}.${k}`, problem);
+  }
 }
 
 const PROVENANCE = ['usda-fped', 'reviewed-no-added-sugar', 'reviewed-sweetener', 'label', 'recipe', 'unavailable'] as const;
@@ -326,16 +373,22 @@ function resolvedAmount(v: unknown, path: string, p: Problems) {
 // Records
 
 export function validateEntry(v: unknown, path = 'entry', p = new Problems()): Problems {
-  if (!shape(v, path, p, ['id', 'actionId', 'date', 'meal', 'foodKey', 'amount', 'snapshot', 'createdAt', 'updatedAt', 'rev'], ['valuesFrom', 'position'])) return p;
+  if (!shape(v, path, p, ['id', 'actionId', 'date', 'meal', 'mealLabel', 'foodKey', 'amount', 'snapshot', 'createdAt', 'updatedAt', 'rev'], ['valuesFrom', 'position', 'origin'])) return p;
   id(v.id, `${path}.id`, p);
   id(v.actionId, `${path}.actionId`, p);
   dateKey(v.date, `${path}.date`, p);
-  oneOf(v.meal, `${path}.meal`, p, MEAL_SLOTS);
+  id(v.meal, `${path}.meal`, p, CATEGORY_ID);
+  str(v.mealLabel, `${path}.mealLabel`, p, CATEGORY_NAME_MAX);
   id(v.foodKey, `${path}.foodKey`, p, FOOD_KEY);
   resolvedAmount(v.amount, `${path}.amount`, p);
   snapshot(v.snapshot, `${path}.snapshot`, p);
   if (v.valuesFrom !== undefined) dateKey(v.valuesFrom, `${path}.valuesFrom`, p);
   if (v.position !== undefined) intAtLeast(v.position, `${path}.position`, p, 0);
+  if (v.origin !== undefined && shape(v.origin, `${path}.origin`, p, ['kind', 'id', 'name'])) {
+    oneOf(v.origin.kind, `${path}.origin.kind`, p, ['saved-meal'] as const);
+    id(v.origin.id, `${path}.origin.id`, p, MENU_ID);
+    str(v.origin.name, `${path}.origin.name`, p);
+  }
   timestamp(v.createdAt, `${path}.createdAt`, p);
   timestamp(v.updatedAt, `${path}.updatedAt`, p);
   intAtLeast(v.rev, `${path}.rev`, p, 1);
@@ -364,7 +417,12 @@ function units(v: unknown, path: string, p: Problems) {
 }
 
 function customFoodData(v: unknown, path: string, p: Problems) {
-  if (!shape(v, path, p, ['serving', 'nutrients', 'estimated', 'labelMeasures', 'personalUnits'])) return;
+  if (!shape(v, path, p, ['serving', 'nutrients', 'estimated', 'labelMeasures', 'personalUnits'], ['brand', 'estimatedFrom'])) return;
+  optStr(v.brand, `${path}.brand`, p, 200);
+  if (v.estimatedFrom !== undefined && shape(v.estimatedFrom, `${path}.estimatedFrom`, p, ['id', 'name'])) {
+    id(v.estimatedFrom.id, `${path}.estimatedFrom.id`, p, FOOD_KEY);
+    str(v.estimatedFrom.name, `${path}.estimatedFrom.name`, p);
+  }
   if (shape(v.serving, `${path}.serving`, p, ['label', 'grams'])) {
     str(v.serving.label, `${path}.serving.label`, p);
     if (v.serving.grams !== null) positive(v.serving.grams, `${path}.serving.grams`, p, LIMITS.grams);
@@ -413,7 +471,7 @@ function mealData(v: unknown, path: string, p: Problems, selfId: unknown) {
   if (!shape(v, path, p, ['tags', 'items'])) return;
   if (!Array.isArray(v.tags)) p.add(`${path}.tags`, 'must be a list');
   else {
-    v.tags.forEach((t, i) => oneOf(t, `${path}.tags[${i}]`, p, MEAL_SLOTS));
+    v.tags.forEach((t, i) => id(t, `${path}.tags[${i}]`, p, CATEGORY_ID));
     if (new Set(v.tags).size !== v.tags.length) p.add(`${path}.tags`, 'lists a tag twice');
   }
   if (!Array.isArray(v.items) || v.items.length === 0) return p.add(`${path}.items`, 'needs at least one food');
@@ -440,45 +498,103 @@ export function validateMenuItem(v: unknown, path = 'menuItem', p = new Problems
   return p;
 }
 
+function targets(v: unknown, path: string, p: Problems) {
+  if (!isObj(v)) return p.add(path, 'must be an object');
+  for (const [k, t] of Object.entries(v)) {
+    oneOf(k, path, p, NUTRIENT_KEYS);
+    try {
+      if (!isObj(t)) throw new Error('must be an object');
+      const allowed = t.type === 'range' ? ['type', 'min', 'max'] : t.type === 'minimum' ? ['type', 'min'] : t.type === 'maximum' ? ['type', 'max'] : ['type'];
+      if (shape(t, `${path}.${k}`, p, allowed)) validateTarget(t as unknown as Target);
+    } catch (err) {
+      p.add(`${path}.${k}`, (err as Error).message);
+    }
+  }
+}
+
 export function validateGoals(v: unknown, path = 'goals', p = new Problems()): Problems {
-  if (!shape(v, path, p, ['id', 'goal', 'nutrients', 'targets', 'updatedAt', 'rev'])) return p;
+  if (!shape(v, path, p, ['id', 'goal', 'additionalGoal', 'customText', 'nutrients', 'targets', 'targetHistory', 'updatedAt', 'rev'])) return p;
   if (v.id !== 'current') p.add(`${path}.id`, 'must be "current"');
   if (v.goal !== null) oneOf(v.goal, `${path}.goal`, p, GOALS);
+  if (v.additionalGoal !== null) {
+    oneOf(v.additionalGoal, `${path}.additionalGoal`, p, GOALS);
+    if (v.goal === null) p.add(`${path}.additionalGoal`, 'needs a first goal');
+    if (v.additionalGoal === v.goal) p.add(`${path}.additionalGoal`, 'must differ from the first goal');
+  }
+  if (v.customText !== null) str(v.customText, `${path}.customText`, p, 200);
   if (!Array.isArray(v.nutrients)) p.add(`${path}.nutrients`, 'must be a list');
   else {
     v.nutrients.forEach((k, i) => oneOf(k, `${path}.nutrients[${i}]`, p, NUTRIENT_KEYS));
     if (new Set(v.nutrients).size !== v.nutrients.length) p.add(`${path}.nutrients`, 'lists a nutrient twice');
   }
-  if (!isObj(v.targets)) p.add(`${path}.targets`, 'must be an object');
-  else
-    for (const [k, t] of Object.entries(v.targets)) {
-      oneOf(k, `${path}.targets`, p, NUTRIENT_KEYS);
-      try {
-        if (!isObj(t)) throw new Error('must be an object');
-        const allowed = t.type === 'range' ? ['type', 'min', 'max'] : t.type === 'minimum' ? ['type', 'min'] : t.type === 'maximum' ? ['type', 'max'] : ['type'];
-        if (shape(t, `${path}.targets.${k}`, p, allowed)) validateTarget(t as unknown as Target);
-      } catch (err) {
-        p.add(`${path}.targets.${k}`, (err as Error).message);
+  targets(v.targets, `${path}.targets`, p);
+  if (!Array.isArray(v.targetHistory)) p.add(`${path}.targetHistory`, 'must be a list');
+  else {
+    let previous = '';
+    v.targetHistory.forEach((h, i) => {
+      const hp = `${path}.targetHistory[${i}]`;
+      if (!shape(h, hp, p, ['from', 'targets'])) return;
+      dateKey(h.from, `${hp}.from`, p);
+      if (typeof h.from === 'string') {
+        if (h.from <= previous) p.add(`${hp}.from`, 'must be later than the one before');
+        previous = h.from;
       }
-    }
+      targets(h.targets, `${hp}.targets`, p);
+    });
+    const last = v.targetHistory.at(-1) as { targets?: unknown } | undefined;
+    if (isObj(v.targets) && !sameTargets(isObj(last?.targets) ? last.targets : {}, v.targets)) p.add(`${path}.targetHistory`, 'must end with the current targets');
+  }
   timestamp(v.updatedAt, `${path}.updatedAt`, p);
   intAtLeast(v.rev, `${path}.rev`, p, 1);
   return p;
 }
 
+/** Whether two sets of targets are the same, whatever the order of their keys. */
+export function sameTargets(a: object, b: object): boolean {
+  const flat = (o: object) =>
+    JSON.stringify(Object.entries(o).map(([k, t]) => [k, Object.entries((t ?? {}) as object).sort(([x], [y]) => (x < y ? -1 : 1))]).sort(([x], [y]) => ((x as string) < (y as string) ? -1 : 1)));
+  return flat(a) === flat(b);
+}
+
+function categories(v: unknown, path: string, p: Problems) {
+  if (!Array.isArray(v)) return p.add(path, 'must be a list');
+  if (v.length > CATEGORY_LIMIT) p.add(path, `must list at most ${CATEGORY_LIMIT} categories`);
+  const seen = new Set<unknown>();
+  v.forEach((c, i) => {
+    const cp = `${path}[${i}]`;
+    if (!shape(c, cp, p, ['id', 'name', 'time', 'status'])) return;
+    id(c.id, `${cp}.id`, p, CATEGORY_ID);
+    if (seen.has(c.id)) p.add(`${cp}.id`, 'is used twice');
+    seen.add(c.id);
+    str(c.name, `${cp}.name`, p, CATEGORY_NAME_MAX);
+    if (c.time !== null && (typeof c.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time))) p.add(`${cp}.time`, 'must be HH:MM or empty');
+    oneOf(c.status, `${cp}.status`, p, ['active', 'hidden', 'archived'] as const);
+  });
+  for (const m of MEAL_SLOTS) if (!seen.has(m)) p.add(path, `is missing the built-in category ${m}`);
+  if (!v.some((c) => isObj(c) && c.status === 'active')) p.add(path, 'needs at least one active category');
+}
+
+function personal(v: unknown, path: string, p: Problems) {
+  if (!shape(v, path, p, ['ageYears', 'sex', 'heightCm', 'weightKg', 'activity', 'updatedAt'])) return;
+  if (v.ageYears !== null) {
+    intAtLeast(v.ageYears, `${path}.ageYears`, p, 1);
+    positive(v.ageYears, `${path}.ageYears`, p, 120);
+  }
+  if (v.sex !== null) oneOf(v.sex, `${path}.sex`, p, ['female', 'male'] as const);
+  if (v.heightCm !== null) positive(v.heightCm, `${path}.heightCm`, p, 300);
+  if (v.weightKg !== null) positive(v.weightKg, `${path}.weightKg`, p, 700);
+  if (v.activity !== null) oneOf(v.activity, `${path}.activity`, p, ACTIVITY_LEVELS);
+  timestamp(v.updatedAt, `${path}.updatedAt`, p);
+}
+
 export function validateSettings(v: unknown, path = 'settings', p = new Problems()): Problems {
-  if (!shape(v, path, p, ['id', 'calorieVisibility', 'mealSlots', 'onboardingComplete', 'updatedAt', 'rev'])) return p;
+  if (!shape(v, path, p, ['id', 'calorieVisibility', 'categories', 'units', 'personal', 'onboardingComplete', 'updatedAt', 'rev'])) return p;
   if (v.id !== 'current') p.add(`${path}.id`, 'must be "current"');
   bool(v.calorieVisibility, `${path}.calorieVisibility`, p);
   bool(v.onboardingComplete, `${path}.onboardingComplete`, p);
-  if (!Array.isArray(v.mealSlots) || v.mealSlots.length !== MEAL_SLOTS.length) p.add(`${path}.mealSlots`, 'must list the four meal slots');
-  else
-    v.mealSlots.forEach((s, i) => {
-      if (!shape(s, `${path}.mealSlots[${i}]`, p, ['id', 'name', 'time'])) return;
-      if (s.id !== MEAL_SLOTS[i]) p.add(`${path}.mealSlots[${i}].id`, `must be ${MEAL_SLOTS[i]}`);
-      str(s.name, `${path}.mealSlots[${i}].name`, p, 40);
-      if (s.time !== null && (typeof s.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.time))) p.add(`${path}.mealSlots[${i}].time`, 'must be HH:MM or empty');
-    });
+  categories(v.categories, `${path}.categories`, p);
+  oneOf(v.units, `${path}.units`, p, ['metric', 'imperial'] as const);
+  if (v.personal !== null) personal(v.personal, `${path}.personal`, p);
   timestamp(v.updatedAt, `${path}.updatedAt`, p);
   intAtLeast(v.rev, `${path}.rev`, p, 1);
   return p;
@@ -492,19 +608,21 @@ export function problemsOf(check: (p: Problems) => void): string[] {
 }
 
 export function defaultGoals(now: Date): GoalsRecord {
-  return { id: 'current', goal: null, nutrients: [], targets: {}, updatedAt: now.toISOString(), rev: 1 };
+  return { id: 'current', goal: null, additionalGoal: null, customText: null, nutrients: [], targets: {}, targetHistory: [], updatedAt: now.toISOString(), rev: 1 };
 }
 
 export function defaultSettings(now: Date): SettingsRecord {
   return {
     id: 'current',
     calorieVisibility: true,
-    mealSlots: [
-      { id: 'breakfast', name: 'Breakfast', time: null },
-      { id: 'lunch', name: 'Lunch', time: null },
-      { id: 'dinner', name: 'Dinner', time: null },
-      { id: 'snacks', name: 'Snacks', time: null },
+    categories: [
+      { id: 'breakfast', name: 'Breakfast', time: null, status: 'active' },
+      { id: 'lunch', name: 'Lunch', time: null, status: 'active' },
+      { id: 'dinner', name: 'Dinner', time: null, status: 'active' },
+      { id: 'snacks', name: 'Snacks', time: null, status: 'active' },
     ],
+    units: 'metric',
+    personal: null,
     onboardingComplete: false,
     updatedAt: now.toISOString(),
     rev: 1,

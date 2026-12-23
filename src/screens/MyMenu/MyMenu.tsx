@@ -3,12 +3,12 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, Card, Chip, EmptyState, FoodRow, SavedMealCard, SearchField, SegmentedControl, TabHeader } from '../../components/index.ts';
-import { listMenuItems, MEAL_SLOTS, setMenuItemStatus, type Catalog, type MealSlot, type MenuItemRecord } from '../../storage/index.ts';
+import { listMenuItems, setMenuItemStatus, type Catalog, type MealSlot, type MenuItemRecord } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { initialOf } from '../../app/entries.ts';
 import { catalogOf, useFoodData } from '../../app/FoodData.tsx';
 import { TabScreen } from '../../app/Layout.tsx';
-import { mealName } from '../../app/meals.ts';
+import { mealIds, mealName } from '../../app/meals.ts';
 import { query, useQueryParam } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { SavedMealReviewSheet } from '../sheets/SavedMealReviewSheet.tsx';
@@ -71,7 +71,7 @@ export function MyMenu() {
       {tab === 'meals' && total > 0 && (
         <div className={styles.filters} role="group" aria-label="Filter by meal type">
           <Chip label="All" selected={tag === null} onClick={() => setTag(null)} />
-          {MEAL_SLOTS.map((t) => (
+          {mealIds(settings).map((t) => (
             <Chip key={t} label={mealName(settings, t)} selected={tag === t} onClick={() => setTag(tag === t ? null : t)} />
           ))}
         </div>

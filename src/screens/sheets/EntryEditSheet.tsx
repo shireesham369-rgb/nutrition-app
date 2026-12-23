@@ -105,11 +105,11 @@ function EntryEditor({ entry, onClose }: { entry: EntryRecord; onClose: () => vo
           )}
         </div>
         <div className={shared.row}>
-          <div className={shared.half}>
+          <div className={shared.pillField}>
             <p className={shared.fieldLabel}>Meal</p>
             <SelectPill name="Meal" label={mealName(settings, meal)} open={picker === 'meal'} onClick={() => setPicker('meal')} />
           </div>
-          <div className={shared.half}>
+          <div className={shared.pillField}>
             <p className={shared.fieldLabel}>Date</p>
             <SelectPill name="Date" icon="calendar" label={pillDate(date, today)} open={picker === 'date'} onClick={() => setPicker('date')} />
           </div>

@@ -2,11 +2,11 @@
 // and always typed by the person; the app never fills one in.
 import { useId } from 'react';
 import { Button, Chip, DataNote, IconButton, OptionRow, SegmentedControl, TextField } from '../../components/index.ts';
-import { NUTRIENT_KEYS, validateTarget, type Target } from '../../nutrition/index.ts';
+import { validateTarget, type Target } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
 import { GOALS, type Goal } from '../../storage/index.ts';
 import { GOAL_NAMES } from '../../app/focus.ts';
-import { ADDED_SUGAR_NOTE, NUTRIENT_META } from '../../app/nutrients.ts';
+import { ADDED_SUGAR_NOTE, NUTRIENT_META, SHOWN_NUTRIENTS } from '../../app/nutrients.ts';
 import shared from '../screens.module.css';
 import styles from './GoalParts.module.css';
 
@@ -42,7 +42,7 @@ export function NutrientChooser({ value, onChange, showCalories }: { value: Nutr
   return (
     <div className={shared.stack}>
       <div className={styles.chips} role="group" aria-label="Nutrients">
-        {NUTRIENT_KEYS.map((k) => (
+        {SHOWN_NUTRIENTS.map((k) => (
           <Chip key={k} label={NUTRIENT_META[k].name} selected={value.includes(k)} onClick={() => toggle(k)} />
         ))}
       </div>

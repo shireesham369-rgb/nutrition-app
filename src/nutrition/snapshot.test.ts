@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveAmount, withQuantity } from './amount.ts';
 import { customFood, databaseFood } from './food.ts';
 import { calculateRecipe, recipeItem, referenceRecipeInput } from './recipe.ts';
-import { createSnapshot, entryNutrition } from './snapshot.ts';
+import { createSnapshot, entryNutrition, snapshotNutrition } from './snapshot.ts';
 import { expectAmount, expectClose, food, foods, recipe, values } from './testing/fixtures.ts';
 
 describe('snapshots', () => {
@@ -16,7 +16,7 @@ describe('snapshots', () => {
     const amount = resolveAmount(roti, { quantity: 2, unit: medium });
     const s = createSnapshot(roti, amount, { datasetRelease: '2021-2023' });
     expect(s.per).toBe('gram');
-    expectClose(s.nutrients.energy.value, 2.99);
+    expectClose(snapshotNutrition(s).energy.value, 2.99);
     expect(s.source).toEqual({ kind: 'database-food', id: 'fndds:51300175', name: roti.name, datasetRelease: '2021-2023' });
     expectAmount(entryNutrition(s, amount).energy, { value: 239.2, status: 'complete' });
   });
@@ -52,7 +52,9 @@ describe('snapshots', () => {
     const v2 = customFood({ ...def, nutrients });
     expectAmount(entryNutrition(s, a).energy, { value: 200, status: 'complete' });
     expectAmount(entryNutrition(createSnapshot(v2, a, { version: 2 }), a).energy, { value: 999, status: 'complete' });
-    expect(Object.isFrozen(s) && Object.isFrozen(s.nutrients) && Object.isFrozen(s.nutrients.energy)).toBe(true);
+    expect(Object.isFrozen(s) && Object.isFrozen(s.nutrients)).toBe(true);
+    const estimated = createSnapshot(customFood({ ...def, estimated: ['energy'] }), a);
+    expect(Object.isFrozen(estimated.nutrients.energy)).toBe(true);
   });
 
   it('rescales a per-serving snapshot by grams only when the serving weight is known', () => {

@@ -4,13 +4,13 @@ import { useNavigate } from 'react-router';
 import { FocusCard, FoodLogSummary, HomeHeader, TodaysNutrition, type NutrientRowProps } from '../../components/index.ts';
 import { addDays } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
-import { entriesForDate, MEAL_SLOTS } from '../../storage/index.ts';
+import { entriesForDate } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { longDate, weekday } from '../../app/dates.ts';
 import { byMeal, dayNutrition, mealNutrition } from '../../app/entries.ts';
 import { focusContent } from '../../app/focus.ts';
 import { TabScreen } from '../../app/Layout.tsx';
-import { mealForTime, mealName } from '../../app/meals.ts';
+import { dayMealIds, mealForTime, mealName } from '../../app/meals.ts';
 import { nutrientRow, visiblePriorities } from '../../app/nutrients.ts';
 import { query, useDateParam } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
@@ -50,7 +50,7 @@ export function Home() {
   const list = entries.value;
   const day = dayNutrition(list, date);
   const meals = byMeal(list);
-  const logged = MEAL_SLOTS.filter((m) => meals[m].length > 0);
+  const logged = dayMealIds(settings, list).filter((m) => meals(m).length > 0);
   const priorities = visiblePriorities(goals.nutrients, showCalories);
   const total = day.nutrition;
 
@@ -95,7 +95,7 @@ export function Home() {
         <FoodLogSummary
           state="logged"
           title={`${list.length} ${list.length === 1 ? 'food' : 'foods'} logged`}
-          meals={logged.map((m) => ({ meal: mealName(settings, m), count: meals[m].length }))}
+          meals={logged.map((m) => ({ meal: mealName(settings, m), count: meals(m).length }))}
           onLogFood={logFood}
         />
       )}

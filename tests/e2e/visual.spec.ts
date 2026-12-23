@@ -94,6 +94,8 @@ test('Profile matches its approved baseline (storage usage masked: it differs by
   await sample(page);
   await page.goto(`${PREVIEW}profile`);
   await expect(page.getByTestId('storage-note')).toBeVisible();
+  // A review tool in previews only, not part of the approved screen.
+  await page.getByTestId('try-update').evaluate((e: HTMLElement) => (e.style.display = 'none'));
   await matches(page, 'profile', true, [page.getByTestId('storage-note').locator('p').first()]);
 });
 

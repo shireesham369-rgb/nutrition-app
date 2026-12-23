@@ -6,12 +6,12 @@ import { useNavigate } from 'react-router';
 import { Button, Card, FoodRow, HomeHeader, MealCardHeader } from '../../components/index.ts';
 import { joinParts, type SummaryPart } from '../../components/shared/nutrientText.ts';
 import { addDays } from '../../nutrition/index.ts';
-import { entriesForDate, MEAL_SLOTS, repeatSource, type EntryRecord, type MealSlot } from '../../storage/index.ts';
+import { entriesForDate, repeatSource, type EntryRecord, type MealSlot } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { longDate } from '../../app/dates.ts';
 import { amountText, byMeal, dayNutrition, initialOf, mealNutrition, nutritionOf } from '../../app/entries.ts';
 import { TabScreen } from '../../app/Layout.tsx';
-import { mealName } from '../../app/meals.ts';
+import { dayMealIds, mealName } from '../../app/meals.ts';
 import { rowParts } from '../../app/nutrients.ts';
 import { query, useDateParam } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
@@ -30,7 +30,7 @@ export function Log() {
   const entries = useLiveQuery(() => entriesForDate(db, date), [db, date]);
   const [editing, setEditing] = useState<EntryRecord | null>(null);
   const [repeating, setRepeating] = useState<MealSlot | null>(null);
-  const sources = useLiveQuery(() => Promise.all(MEAL_SLOTS.map((m) => repeatSource(db, m, date))), [db, date]);
+  const sources = useLiveQuery(() => Promise.all(settings.categories.map(async (c) => [c.id, await repeatSource(db, c.id, date)] as const)).then((x) => new Map(x)), [db, date, settings.categories]);
   const openSearch = useOpenSearch('log');
   const scrollToMeal = useCallback((meal: MealSlot) => {
     requestAnimationFrame(() => document.querySelector(`[data-meal="${meal}"]`)?.scrollIntoView({ block: 'start' }));
@@ -56,8 +56,9 @@ export function Log() {
   }
   const list = entries.value;
   const meals = byMeal(list);
+  const shown = dayMealIds(settings, list);
   const day = dayNutrition(list, date).nutrition;
-  const mealCount = MEAL_SLOTS.filter((m) => meals[m].length).length;
+  const mealCount = shown.filter((m) => meals(m).length).length;
   const estimated = list.filter((e) => e.amount.estimated).length;
   const dayParts = rowParts(day, goals.nutrients, showCalories);
   const dateQuery = date === today ? null : date;
@@ -81,13 +82,13 @@ export function Log() {
           </>
         )}
       </Card>
-      {MEAL_SLOTS.map((m) => {
-        const items = meals[m];
+      {shown.map((m) => {
+        const items = meals(m);
         const name = mealName(settings, m);
         const total = items.length ? mealNutrition(list, date, m).nutrition : null;
         const summary: string | SummaryPart[] = items.length ? [foods(items.length), ...rowParts(total, goals.nutrients, showCalories)] : 'Nothing logged yet';
         const add = () => openSearch({ meal: m, date: dateQuery }, `Add food to ${name}`);
-        const source = !items.length && sources.status === 'ready' ? sources.value[MEAL_SLOTS.indexOf(m)] : undefined;
+        const source = !items.length && sources.status === 'ready' ? sources.value.get(m) : undefined;
         return (
           <Card key={m} padding={items.length ? 'meal' : 'panel'} gap={0} className={items.length ? undefined : styles.emptyMeal} aria-label={name} data-meal={m}>
             <MealCardHeader title={name} summary={summary} showCalories={showCalories} add={{ label: `Add food to ${name}`, onClick: add }} />
@@ -117,8 +118,8 @@ export function Log() {
         );
       })}
       <EntryEditSheet entry={editing} onClose={() => setEditing(null)} />
-      {repeating && sources.status === 'ready' && sources.value[MEAL_SLOTS.indexOf(repeating)] && (
-        <RepeatReviewSheet meal={repeating} date={date} source={sources.value[MEAL_SLOTS.indexOf(repeating)]!} onClose={() => setRepeating(null)} />
+      {repeating && sources.status === 'ready' && sources.value.get(repeating) && (
+        <RepeatReviewSheet meal={repeating} date={date} source={sources.value.get(repeating)!} onClose={() => setRepeating(null)} />
       )}
     </TabScreen>
   );

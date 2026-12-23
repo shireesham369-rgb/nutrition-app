@@ -8,7 +8,7 @@ import { NUTRIENTS } from '../../nutrition/foodRecord.ts';
 import { createMenuItem, listMenuItems, updateMenuItem, type CustomFoodData, type MenuItemRecord } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
-import { NUTRIENT_META } from '../../app/nutrients.ts';
+import { NUTRIENT_META, SHOWN_NUTRIENTS } from '../../app/nutrients.ts';
 import { query, useQueryParam, useBack } from '../../app/params.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
@@ -78,6 +78,7 @@ function Form({ existing, title, header }: { existing?: MenuItemRecord; title: s
     if (!valid) return setShowErrors(true);
     setBusy(true);
     const draft: CustomFoodData = {
+      ...data, // keeps what this form does not show
       serving: { label: serving.trim(), grams: gramValue === null || gramValue === 'invalid' ? null : gramValue },
       nutrients: parsed.map((v) => (v === 'invalid' ? null : v)),
       estimated: data?.estimated ?? [],
@@ -121,7 +122,7 @@ function Form({ existing, title, header }: { existing?: MenuItemRecord; title: s
         <DataNote tone="info">Leave a field blank if the label doesn't say. Blank is saved as unknown, never as zero.</DataNote>
         <div className={styles.fields}>
           {NUTRIENTS.map((n, i) =>
-            n.key === 'energy' && !showCalories ? null : (
+            !SHOWN_NUTRIENTS.includes(n.key) || (n.key === 'energy' && !showCalories) ? null : (
               <TextField
                 key={n.key}
                 label={NUTRIENT_META[n.key].name}

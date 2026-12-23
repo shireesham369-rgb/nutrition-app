@@ -1,7 +1,11 @@
 // The shape of the bundled food files in public/data/. Types and constants only:
 // this file holds no calculations.
 
-/** The eight V1 nutrients, in the order used by every `nutrients` array. All values are per 100 g. */
+/**
+ * Every supported nutrient, in the order used by every positional `nutrients` array. All values are per
+ * 100 g. The order is append-only: the first eight are the V1 nutrients, so data saved by V1 keeps its
+ * meaning. A key is a permanent id and is never reused for something else.
+ */
 export const NUTRIENTS = [
   { key: 'energy', label: 'Energy', unit: 'kcal' },
   { key: 'protein', label: 'Protein', unit: 'g' },
@@ -11,9 +15,34 @@ export const NUTRIENTS = [
   { key: 'sugar', label: 'Total sugar', unit: 'g' },
   { key: 'addedSugar', label: 'Added sugar', unit: 'g' },
   { key: 'sodium', label: 'Sodium', unit: 'mg' },
+  // Added in V2 (data/NUTRIENT_MAPPING.md).
+  { key: 'saturatedFat', label: 'Saturated fat', unit: 'g' },
+  { key: 'omega3', label: 'Omega-3 (EPA + DHA)', unit: 'g' },
+  { key: 'vitaminA', label: 'Vitamin A (RAE)', unit: 'µg' },
+  { key: 'vitaminC', label: 'Vitamin C', unit: 'mg' },
+  { key: 'vitaminD', label: 'Vitamin D', unit: 'µg' },
+  { key: 'vitaminE', label: 'Vitamin E', unit: 'mg' },
+  { key: 'vitaminK', label: 'Vitamin K', unit: 'µg' },
+  { key: 'thiamin', label: 'Thiamin (B1)', unit: 'mg' },
+  { key: 'riboflavin', label: 'Riboflavin (B2)', unit: 'mg' },
+  { key: 'niacin', label: 'Niacin (B3)', unit: 'mg' },
+  { key: 'vitaminB6', label: 'Vitamin B6', unit: 'mg' },
+  { key: 'folate', label: 'Folate (DFE)', unit: 'µg' },
+  { key: 'vitaminB12', label: 'Vitamin B12', unit: 'µg' },
+  { key: 'calcium', label: 'Calcium', unit: 'mg' },
+  { key: 'iron', label: 'Iron', unit: 'mg' },
+  { key: 'magnesium', label: 'Magnesium', unit: 'mg' },
+  { key: 'phosphorus', label: 'Phosphorus', unit: 'mg' },
+  { key: 'potassium', label: 'Potassium', unit: 'mg' },
+  { key: 'zinc', label: 'Zinc', unit: 'mg' },
+  { key: 'copper', label: 'Copper', unit: 'mg' },
+  { key: 'selenium', label: 'Selenium', unit: 'µg' },
 ] as const;
 
 export type NutrientKey = (typeof NUTRIENTS)[number]['key'];
+
+/** How many nutrients V1 stored: the first eight of NUTRIENTS. Fixed for good, for upgrading V1 data. */
+export const V1_NUTRIENT_COUNT = 8;
 
 /** Per 100 g, in NUTRIENTS order. `null` means unknown and is never treated as 0; 0 is a real zero. */
 export type NutrientValues = (number | null)[];
@@ -78,7 +107,8 @@ export interface DatasetInfo {
 }
 
 export interface FoodsFile {
-  format: 1;
+  /** 2 since V2 added nutrients to the `nutrients` arrays. */
+  format: 2;
   nutrients: typeof NUTRIENTS;
   datasets: Record<'sr' | 'fndds' | 'fped' | 'foundation', DatasetInfo>;
   categories: string[];

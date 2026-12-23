@@ -58,7 +58,7 @@ export interface Counts {
   meals: number;
 }
 
-const counts = (d: BackupFile['data']): Counts => ({
+export const countsOf = (d: Pick<BackupFile['data'], 'entries' | 'menuItems'>): Counts => ({
   entries: d.entries.length,
   menuItems: d.menuItems.length,
   customFoods: d.menuItems.filter((m) => m.kind === 'custom-food').length,
@@ -109,7 +109,7 @@ export async function generateBackup(db: NutritionDb, now: Date, appVersion: str
     bytes,
     fileName: `nutrition-backup-${now.toISOString().slice(0, 10)}.json`,
     stamp: { epoch: state.epoch, changeCounter: state.changeCounter },
-    counts: counts(file.data),
+    counts: countsOf(file.data),
   };
 }
 
@@ -158,6 +158,11 @@ export function validateBackup(text: string, now: Date, schema: SchemaDefinition
   } catch {
     return { ok: false, errors: ['The file is not a valid backup (it is not JSON).'] };
   }
+  return validateBackupData(raw, now, schema);
+}
+
+/** The same checks on a parsed backup, without the file size limit (used to check data too large for a file). */
+export function validateBackupData(raw: unknown, now: Date, schema: SchemaDefinition = CURRENT_SCHEMA): ValidatedBackup {
   const p = new Problems();
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { ok: false, errors: ['The file is not a backup from this app.'] };
   const f = raw as Record<string, unknown>;
@@ -183,10 +188,11 @@ export function validateBackup(text: string, now: Date, schema: SchemaDefinition
     const up = schema.upgrades[v];
     if (!up) continue;
     try {
-      if (up.entries) entries = entries.map((r) => up.entries!(structuredClone(r)));
-      if (up.menuItems) menuItems = menuItems.map((r) => up.menuItems!(structuredClone(r)));
-      if (up.goals) goals = up.goals(structuredClone(goals));
-      if (up.settings) settings = up.settings(structuredClone(settings));
+      const context = { settings: structuredClone(settings) };
+      if (up.entries) entries = entries.map((r) => up.entries!(structuredClone(r), context));
+      if (up.menuItems) menuItems = menuItems.map((r) => up.menuItems!(structuredClone(r), context));
+      if (up.goals) goals = up.goals(structuredClone(goals), context);
+      if (up.settings) settings = up.settings(structuredClone(settings), context);
     } catch (e) {
       return { ok: false, errors: [`The backup could not be upgraded: ${(e as Error).message}`] };
     }
@@ -225,6 +231,16 @@ export function validateBackup(text: string, now: Date, schema: SchemaDefinition
     data: { entries: entries as unknown as EntryRecord[], menuItems: menuItems as unknown as MenuItemRecord[], goals: goals as unknown as GoalsRecord, settings: settings as unknown as SettingsRecord },
   };
 
+  // Categories are archived, never deleted, so an entry or tag with an unlisted one would never be shown.
+  const categoryIds = new Set(backup.data.settings.categories.map((c) => c.id));
+  backup.data.entries.forEach((e, i) => {
+    if (!categoryIds.has(e.meal)) p.add(`entries[${i}].meal`, 'is not one of the meal categories in this backup');
+  });
+  backup.data.menuItems.forEach((m, i) => {
+    if (m.kind === 'meal' && m.data.tags.some((t) => !categoryIds.has(t))) p.add(`menuItems[${i}].data.tags`, 'uses a meal category that is not in this backup');
+  });
+  if (!p.ok) return { ok: false, errors: p.list };
+
   // References: entries never need their source (snapshots are self-contained). Recipes and meals that
   // point to a saved item missing from the file are kept as they are and listed as warnings.
   const warnings: string[] = [];
@@ -247,7 +263,7 @@ export function validateBackup(text: string, now: Date, schema: SchemaDefinition
       format: f.format as number,
       exportedAt: backup.exportedAt,
       appVersion: backup.appVersion,
-      counts: counts(backup.data),
+      counts: countsOf(backup.data),
       dateRange: dates.length ? { from: dates[0], to: dates[dates.length - 1] } : null,
       warnings: [...new Set(warnings)],
     },

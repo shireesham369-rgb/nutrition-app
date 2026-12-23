@@ -1,6 +1,6 @@
 # Nutrient mapping, units and data rules
 
-How the eight app nutrients are taken from the USDA sources. The build enforces every rule below;
+How the 29 app nutrients are taken from the USDA sources. The build enforces every rule below;
 `npm run data:verify` re-checks them against the raw files.
 
 ## Basis
@@ -20,6 +20,67 @@ precision. Rounding happens only on screen. Portions are separate gram weights.
 | `sugar` | g | 2000 | 269 | Total Sugars (SR) / Sugars, total (FNDDS), G |
 | `addedSugar` | g | none | none: from FPED | FPED `ADD_SUGARS (tsp. eq.)` × 4.2 |
 | `sodium` | mg | 1093 | 307 | Sodium, Na, MG |
+| `saturatedFat` | g | 1258 | 606 | Fatty acids, total saturated, G |
+| EPA (part of `omega3`) | g | 1278 | 629 | PUFA 20:5 n-3 (EPA), G |
+| DHA (part of `omega3`) | g | 1272 | 621 | PUFA 22:6 n-3 (DHA), G |
+| `vitaminA` | µg | 1106 | 320 | Vitamin A, RAE, UG |
+| `vitaminC` | mg | 1162 | 401 | Vitamin C, total ascorbic acid, MG |
+| `vitaminD` | µg | 1114 | 328 | Vitamin D (D2 + D3), UG |
+| `vitaminE` | mg | 1109 | 323 | Vitamin E (alpha-tocopherol), MG |
+| `vitaminK` | µg | 1185 | 430 | Vitamin K (phylloquinone), UG |
+| `thiamin` | mg | 1165 | 404 | Thiamin, MG |
+| `riboflavin` | mg | 1166 | 405 | Riboflavin, MG |
+| `niacin` | mg | 1167 | 406 | Niacin, MG |
+| `vitaminB6` | mg | 1175 | 415 | Vitamin B-6, MG |
+| `folate` | µg | 1190 | 435 | Folate, DFE, UG |
+| `vitaminB12` | µg | 1178 | 418 | Vitamin B-12, UG |
+| `calcium` | mg | 1087 | 301 | Calcium, Ca, MG |
+| `iron` | mg | 1089 | 303 | Iron, Fe, MG |
+| `magnesium` | mg | 1090 | 304 | Magnesium, Mg, MG |
+| `phosphorus` | mg | 1091 | 305 | Phosphorus, P, MG |
+| `potassium` | mg | 1092 | 306 | Potassium, K, MG |
+| `zinc` | mg | 1095 | 309 | Zinc, Zn, MG |
+| `copper` | mg | 1098 | 312 | Copper, Cu, MG |
+| `selenium` | µg | 1103 | 317 | Selenium, Se, UG |
+
+The first eight are the V1 nutrients. The order never changes, only grows, so stored V1 values keep their meaning.
+
+**Omega-3** is EPA + DHA, and only when both are known. Neither dataset reports a total, and plant omega-3 (ALA)
+is reported for too few foods to include, so the app calls it "Omega-3 (EPA + DHA)" and never total omega-3.
+Vitamin A is in retinol activity equivalents and folate in dietary folate equivalents, the units dietary
+references use. Vitamin D is in micrograms, not international units.
+
+## Coverage of the V2 nutrients
+
+Share of foods with a value (a measured zero counts as a value). The rest stay unknown and are never shown as zero.
+
+| Nutrient | All 12,728 foods | SR Legacy | FNDDS |
+|---|---|---|---|
+| `saturatedFat` | 97.5% | 95.7% | 100% |
+| `omega3` | 84.3% | 73.2% | 100% |
+| `vitaminA` | 93.2% | 88.3% | 100% |
+| `vitaminC` | 96.4% | 93.9% | 100% |
+| `vitaminD` | 79.8% | 65.5% | 100% |
+| `vitaminE` | 82.8% | 70.7% | 100% |
+| `vitaminK` | 78.8% | 63.7% | 100% |
+| `thiamin` | 96.9% | 94.8% | 100% |
+| `riboflavin` | 97.1% | 95% | 100% |
+| `niacin` | 96.9% | 94.8% | 100% |
+| `vitaminB6` | 95.8% | 92.9% | 100% |
+| `folate` | 89.7% | 82.4% | 100% |
+| `vitaminB12` | 94.6% | 90.9% | 100% |
+| `calcium` | 99.3% | 98.9% | 100% |
+| `iron` | 99.4% | 98.9% | 100% |
+| `magnesium` | 97.1% | 95% | 100% |
+| `phosphorus` | 97.4% | 95.6% | 100% |
+| `potassium` | 97.8% | 96.3% | 100% |
+| `zinc` | 97% | 94.8% | 100% |
+| `copper` | 96% | 93.2% | 100% |
+| `selenium` | 92.8% | 87.7% | 100% |
+
+Left out because the data is too thin or imprecise: trans fat (33% of foods), pantothenic acid (48%), ALA and
+omega-6 (reported for few foods, or mixed with other fats), and biotin and iodine (no data). The full counts are
+in `data/build-report.json`.
 
 FNDDS's `food_nutrient.csv` uses the legacy nutrient numbers in its `nutrient_id` column; SR Legacy uses FDC
 nutrient ids. Before building, the script reads each dataset's own `nutrient.csv` and stops if any id,
@@ -66,13 +127,23 @@ shown as unavailable. They are listed in the build report for review.
 |---|---|---|
 | `added-sugar-conflict` | FPED added sugar above the food's total sugar by more than 0.5 g per 100 g | 22 |
 | `sugar-above-carbs` | Total sugar above total carbohydrate by more than 0.5 g per 100 g | 8 |
+| `saturated-fat-above-fat`, `omega3-above-fat` | A part of fat above total fat by more than 0.5 g per 100 g | 0 |
 | `reviewed-withheld` | A reviewed decision in `data/curated/withheld-values.csv`, with reason and evidence | 1 food |
 
 **Paneer (`fndds:14110050`).** The FNDDS recipe is 97 g whole milk and 3 g vinegar with only water removed, so
 all the lactose stays in: 22.46 g carbohydrate and 23.33 g sugar per 100 g. Real paneer loses most lactose in the
 whey. Energy depends on that carbohydrate, and protein, fat and sodium come from the same whole-milk model with
 no independent public-domain source, so all six are withheld. Fiber (0) and FPED added sugar (0) are kept: neither
-ingredient contains any.
+ingredient contains any. The 21 V2 nutrients come from the same whole-milk model, so they are withheld for the
+same reason (second row of `withheld-values.csv`, approved by the product owner, 22 Dec 2026).
+
+*Candidate source, not used yet (addition A6).* The UK's Composition of Foods Integrated Dataset (CoFID 2021, McCance
+and Widdowson) lists a paneer averaged from 9 samples. As [republished by Patient.info](https://patient.info/nutrition/foods/cheese-paneer),
+per 100 g: 328 kcal, protein 26 g, fat 25 g, carbohydrate 0.9 g, sodium 19 mg, calcium 537 mg. The low carbohydrate is
+what draining the whey should give. The [dataset's page](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid)
+gives the Open Government Licence v3.0, which needs attribution. Before use: read the values in the dataset itself, check
+its units and methods against USDA's, add the attribution, and get the product owner's approval for a non-USDA source.
+India's [IFCT 2017](https://nin.res.in/ebooks/IFCT2017.pdf) does not allow reuse in an electronic product without written permission.
 
 The 0.5 g tolerance absorbs FPED's rounding to the nearest 0.5 teaspoon. Fiber above carbohydrate and
 protein + carbohydrate + fat above 100 g are reported if they occur, without changing values (none occur

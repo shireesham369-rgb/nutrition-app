@@ -66,6 +66,14 @@
   gap: var(--brand-spacing-spacing-scale-4);
 }
 
+/* A field holding a Select Pill: it grows to show the whole choice ("Yesterday, 21 Dec"), taking room from
+   the field beside it, or a line of its own on a narrow screen or with large text. */
+.pillField {
+  composes: half;
+  min-width: fit-content;
+  max-width: 100%;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

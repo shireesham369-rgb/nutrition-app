@@ -44,7 +44,10 @@ try {
 
 // 3. Source-level spot checks
 const foods = new Map((JSON.parse(readFileSync(join(root, 'public/data/foods.json'), 'utf8')) as FoodsFile).foods.map((f) => [f.id, f]));
-const keys: NutrientKey[] = ['energy', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'addedSugar', 'sodium'];
+const keys: NutrientKey[] = ['energy', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'addedSugar', 'sodium',
+  // V2 nutrients
+  'saturatedFat', 'omega3', 'vitaminA', 'vitaminC', 'vitaminD', 'vitaminE', 'vitaminK', 'thiamin', 'riboflavin', 'niacin', 'vitaminB6', 'folate', 'vitaminB12', 'calcium', 'iron', 'magnesium', 'phosphorus', 'potassium', 'zinc', 'copper', 'selenium',
+];
 
 /** Minimal reader: quoted CSV lines without embedded commas in the columns used here. */
 function csvLines(zip: Buffer, name: string): string[][] {
@@ -53,13 +56,19 @@ function csvLines(zip: Buffer, name: string): string[][] {
   return text.split('\n').slice(1).filter(Boolean).map((l) => l.split('","').map((c) => c.replace(/^"|"\r?$|"$/g, '')));
 }
 
-const SR_IDS: Record<string, NutrientKey> = { '1008': 'energy', '1003': 'protein', '1005': 'carbs', '1004': 'fat', '1079': 'fiber', '2000': 'sugar', '1093': 'sodium' };
-const FN_NBRS: Record<string, NutrientKey> = { '208': 'energy', '203': 'protein', '205': 'carbs', '204': 'fat', '291': 'fiber', '269': 'sugar', '307': 'sodium' };
+/** EPA and DHA are read separately: the stored omega-3 must equal their sum, and be unknown if either is. */
+type RawKey = NutrientKey | 'epa' | 'dha';
+const SR_IDS: Record<string, RawKey> = { '1008': 'energy', '1003': 'protein', '1005': 'carbs', '1004': 'fat', '1079': 'fiber', '2000': 'sugar', '1093': 'sodium',
+  '1258': 'saturatedFat', '1278': 'epa', '1272': 'dha', '1106': 'vitaminA', '1162': 'vitaminC', '1114': 'vitaminD', '1109': 'vitaminE', '1185': 'vitaminK', '1165': 'thiamin', '1166': 'riboflavin', '1167': 'niacin', '1175': 'vitaminB6', '1190': 'folate', '1178': 'vitaminB12', '1087': 'calcium', '1089': 'iron', '1090': 'magnesium', '1091': 'phosphorus', '1092': 'potassium', '1095': 'zinc', '1098': 'copper', '1103': 'selenium' };
+const FN_NBRS: Record<string, RawKey> = { '208': 'energy', '203': 'protein', '205': 'carbs', '204': 'fat', '291': 'fiber', '269': 'sugar', '307': 'sodium',
+  '606': 'saturatedFat', '629': 'epa', '621': 'dha', '320': 'vitaminA', '401': 'vitaminC', '328': 'vitaminD', '323': 'vitaminE', '430': 'vitaminK', '404': 'thiamin', '405': 'riboflavin', '406': 'niacin', '415': 'vitaminB6', '435': 'folate', '418': 'vitaminB12', '301': 'calcium', '303': 'iron', '304': 'magnesium', '305': 'phosphorus', '306': 'potassium', '309': 'zinc', '312': 'copper', '317': 'selenium' };
 
-function rawValues(rows: string[][], fdcId: string, ids: Record<string, NutrientKey>): Partial<Record<NutrientKey, number>> {
-  const out: Partial<Record<NutrientKey, number>> = {};
+function rawValues(rows: string[][], fdcId: string, ids: Record<string, RawKey>): Partial<Record<NutrientKey, number>> {
+  const out: Partial<Record<RawKey, number>> = {};
   for (const r of rows) if (r[1] === fdcId && ids[r[2]] && r[3] !== '') out[ids[r[2]]] = Number(r[3]);
-  return out;
+  const { epa, dha, ...app } = out;
+  if (epa !== undefined && dha !== undefined) app.omega3 = Math.round((epa + dha) * 1e6) / 1e6;
+  return app;
 }
 
 function compare(id: string, expected: Partial<Record<NutrientKey, number | null>>) {
@@ -93,6 +102,17 @@ for (const fdc of ['171265', '172436', '173468', '169756', '169655', '170720']) 
   compare(`sr:${fdc}`, srExpected(fdc));
 }
 check(reviews.get('170720') === undefined, 'sr:170720 has no added-sugar review, so its added sugar stays unknown');
+
+// Foods chosen for the V2 nutrients: raw spinach, salmon, cod liver oil, sage and yeast extract spread
+// (among the highest values of several vitamins and minerals).
+{
+  const wanted = ['Spinach, raw', 'Fish, salmon, Atlantic, farmed, cooked, dry heat', 'Fish oil, cod liver', 'Spices, sage, ground', 'Yeast extract spread'];
+  for (const name of wanted) {
+    const food = [...foods.values()].find((f) => f.dataset === 'sr' && f.name === name);
+    if (!food) check(false, `no SR food named ${name}`);
+    else compare(food.id, srExpected(food.id.slice(3)));
+  }
+}
 
 // FNDDS + FPED: tea with milk, ketchup, roti, idli, dal, paneer
 const fnRows = csvLines(files.get('fndds')!, 'food_nutrient.csv');

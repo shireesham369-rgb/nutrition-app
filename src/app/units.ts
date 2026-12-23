@@ -2,6 +2,7 @@
 // offered; nothing is invented (spec rule 2 and the practical portions table).
 import { availableUnits, type LoggableItem, type UnitChoice } from '../nutrition/amount.ts';
 import type { ResolvedAmount } from '../nutrition/amount.ts';
+import { snapshotNutrition } from '../nutrition/snapshot.ts';
 import type { EntryRecord } from '../storage/index.ts';
 import { unitWord } from './entries.ts';
 
@@ -79,13 +80,14 @@ export function defaultUnitKey(item: LoggableItem): string {
 export function itemFromEntry(entry: EntryRecord): LoggableItem {
   const s = entry.snapshot;
   const a: ResolvedAmount = entry.amount;
-  const perGram = s.per === 'gram' ? s.nutrients : null;
+  const nutrients = snapshotNutrition(s);
+  const perGram = s.per === 'gram' ? nutrients : null;
   return {
     kind: s.source.kind,
     id: s.source.id,
     name: s.source.name,
     perGram,
-    perServing: s.per === 'serving' ? s.nutrients : null,
+    perServing: s.per === 'serving' ? nutrients : null,
     serving: s.per === 'serving' ? { label: a.unitLabel, grams: s.servingGrams } : null,
     measures: perGram && a.unit.kind === 'measure' ? [{ label: a.unit.label, grams: a.unit.grams, basis: a.basis === 'label-measure' ? 'label-measure' : 'database-measure' }] : [],
     personalUnits: perGram && a.unit.kind === 'personal' && a.gramsPerUnit ? [{ label: a.unit.label, grams: a.gramsPerUnit }] : [],

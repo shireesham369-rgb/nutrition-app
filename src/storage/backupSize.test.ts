@@ -4,13 +4,34 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../nutrition/dates.ts';
 import { BACKUP_SIZE_LIMIT_BYTES, currentStamp, generateBackup, restoreBackup, validateBackup } from './backup.ts';
-import { addEntries } from './entries.ts';
+import { resolveAmount, type AmountInput, type LoggableItem } from '../nutrition/amount.ts';
+import { databaseFood } from '../nutrition/food.ts';
+import { calculateRecipe, recipeItem, referenceRecipeInput } from '../nutrition/recipe.ts';
+import { createSnapshot } from '../nutrition/snapshot.ts';
+import { food, foods, recipe } from '../nutrition/testing/fixtures.ts';
+import { addEntries, type NewEntryItem } from './entries.ts';
 import type { EntryRecord } from './records.ts';
-import { dalItem, freshDb, granolaItem, NOW, riceItem, TODAY } from './testing/helpers.ts';
+import { freshDb, NOW, TODAY } from './testing/helpers.ts';
+
+/** Real foods with all 29 nutrients, and a recipe whose values are all partial or estimated (the longest form). */
+function realItems(): NewEntryItem[] {
+  const roti = databaseFood(food('fndds:51300175'));
+  const milk = databaseFood(food('sr:171265'));
+  const input = referenceRecipeInput(recipe('recipe:gongura-pachadi'), foods);
+  const pachadi = recipeItem(input, calculateRecipe(input));
+  return [
+    [roti, { quantity: 2, unit: { kind: 'measure', label: '1 medium chappatti or roti (7")', grams: 40 } }],
+    [milk, { quantity: 123, unit: { kind: 'grams', measured: 'weighed' } }],
+    [pachadi, { quantity: 1, unit: { kind: 'serving' } }],
+  ].map(([item, unit]) => {
+    const amount = resolveAmount(item as LoggableItem, unit as AmountInput);
+    return { amount, snapshot: createSnapshot(item as LoggableItem, amount) };
+  });
+}
 
 async function seeded(days: number, perDay: number) {
   const { db, ctx } = await freshDb();
-  const templates = (await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-seed', date: TODAY, meal: 'lunch', items: [riceItem(), dalItem(150, 'estimated'), granolaItem()] })).entries;
+  const templates = (await addEntries(db, ctx, { createdAt: ctx.now.toISOString(), actionId: 'action-seed', date: TODAY, meal: 'lunch', items: realItems() })).entries;
   await db.entries.clear();
   const meals = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
   const records: EntryRecord[] = [];

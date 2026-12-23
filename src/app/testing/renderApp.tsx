@@ -1,5 +1,6 @@
 // Test helper (imported by tests only): renders the routed app over a fresh fake IndexedDB with the
 // committed food data, at a fixed clock. No real user data.
+import { storedValues } from '../../nutrition/index.ts';
 import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -113,7 +114,7 @@ export async function addCustomBar(db: NutritionDb, ctx: WriteContext): Promise<
   await createMenuItem(db, ctx, id, {
     kind: 'custom-food',
     name: 'Test bar',
-    data: { serving: { label: '1 bar', grams: 40 }, nutrients: [200, 10, null, null, null, null, null, null], estimated: [], labelMeasures: [], personalUnits: [] },
+    data: { serving: { label: '1 bar', grams: 40 }, nutrients: storedValues({ energy: 200, protein: 10 }), estimated: [], labelMeasures: [], personalUnits: [] },
   });
   return id;
 }
