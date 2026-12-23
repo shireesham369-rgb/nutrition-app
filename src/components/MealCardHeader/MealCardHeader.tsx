@@ -9,7 +9,7 @@ export interface MealCardHeaderProps {
   /** Figma property Title, e.g. "Breakfast". */
   title: string;
   /** Figma property Summary, e.g. ["2 foods", {nutrient: 'protein', text: '25 g protein'}, …] or "Nothing logged yet". */
-  summary: string | readonly SummaryPart[];
+  summary?: string | readonly SummaryPart[];
   showCalories?: boolean;
   /** The + button. Its label names the meal, e.g. "Add food to Breakfast". */
   add?: { label: string; onClick: () => void };
@@ -36,7 +36,7 @@ export function MealCardHeader({ title, summary, showCalories = true, add, toggl
               title
             )}
           </Heading>
-          <p className={styles.summary}>{typeof summary === 'string' ? summary : toggle ? wholeParts(summary, showCalories) : joinParts(summary, showCalories)}</p>
+          {summary && <p className={styles.summary}>{typeof summary === 'string' ? summary : toggle ? wholeParts(summary, showCalories) : joinParts(summary, showCalories)}</p>}
         </div>
         {toggle && <Icon name="chevron-down" size="md" className={cx(styles.chevron, toggle.expanded && styles.open)} />}
       </div>

@@ -13,7 +13,7 @@ The `docs/` files are Markdown copies of the approved sources. If a copy and its
 
 ### V1 rules the V2 plan replaces
 Each applies from the milestone that builds it; until then the screens keep V1 behaviour.
-- **Four tabs** (Home, My Menu, Log, Progress) become Today, My Menu and Progress (milestone 2). Additions A3 to A5, A7 and A8: Today is built in a preview only, after the product owner approves one of two layouts, and users try it before it merges.
+- **Four tabs** (Home, My Menu, Log, Progress) become Today, My Menu and Progress (milestone 2). Additions A3 to A5, A7 and A8: Today is built in a preview only, after the product owner approves a layout, and users try it before it merges.
 - **Fixed meal slots** become categories the person can add, rename, reorder, hide, archive, restore and delete (addition A11). Storage supports all of this except delete from milestone 1.
 - **"The app never generates a target":** the app may suggest targets only from a method the product owner has approved, and saves one only after the person reviews and accepts it (milestone 3). Until then targets are entered by the person.
 - **Averages over every logged day** leave out days where the nutrient is entirely unknown, and show coverage (milestone 2, addition A2).

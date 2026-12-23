@@ -65,9 +65,11 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
 
 ### A7 — Today is validated in a preview
 
-- Today is built in a preview only. **Two layouts are reviewed first**, and the full screen is not built until the product owner has approved one:
+- Today is built in a preview only. **Layouts are reviewed first**, and the full screen is not built until the product owner has approved one:
   - Option A: core nutrition, Additional Nutrients, meal cards.
   - Option B: core nutrition, meal cards, Additional Nutrients.
+  - Option C (the product owner's preferred direction, 23 Dec 2026; final approval pending): one Today's nutrition card holds core nutrition, the All nutrients link, a subtle divider and a compact Additional Nutrients section. Meal cards, Manage meals and the supportive insight follow.
+- In Option C, Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
 - Users then try the working preview (A3). Nothing merges without the product owner's approval.
 
 ### A8 — Additional Nutrients

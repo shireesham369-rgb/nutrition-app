@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import {
   ActionBar,
   BottomNavTabs,
@@ -8,6 +8,7 @@ import {
   FoodRow,
   HomeHeader,
   MealCardHeader,
+  NutrientRow,
   NutritionValueRow,
   SegmentedControl,
   ToastRegion,
@@ -24,7 +25,7 @@ import { displayValue, type Nutrition } from '../../nutrition/index.ts';
 import { DAYS, totalOf, type DemoDay, type DemoMeal } from './days.ts';
 import styles from './today.module.css';
 
-const LAYOUTS = ['a', 'b'] as const;
+const LAYOUTS = ['a', 'b', 'c'] as const;
 const STATES = ['populated', 'empty', 'meal', 'past'] as const;
 type Layout = (typeof LAYOUTS)[number];
 type State = (typeof STATES)[number];
@@ -42,39 +43,51 @@ const TABS: readonly NavTab[] = [
   { label: 'Progress', icon: 'chart-column', href: '#progress' },
 ];
 
-function oneOf<T extends string>(value: string | null, options: readonly T[]): T {
-  return options.find((o) => o === value) ?? options[0];
+function oneOf<T extends string>(value: string | null, options: readonly T[], otherwise: T): T {
+  return options.find((o) => o === value) ?? otherwise;
 }
 
 /** The review page: a strip of controls that is not part of the design, then the chosen layout. */
 export function TodayLayouts() {
   const params = new URLSearchParams(window.location.search);
-  const [layout, setLayout] = useState<Layout>(oneOf(params.get('layout'), LAYOUTS));
-  const [state, setState] = useState<State>(oneOf(params.get('state'), STATES));
+  const [layout, setLayout] = useState<Layout>(oneOf(params.get('layout'), LAYOUTS, 'c'));
+  const [state, setState] = useState<State>(oneOf(params.get('state'), STATES, 'populated'));
   const [calories, setCalories] = useState(params.get('calories') === 'off' ? 'off' : 'on');
+  const [nutrients, setNutrients] = useState(params.get('nutrients') === 'open' ? 'open' : 'closed');
   const controls = params.get('controls') !== 'off';
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const say = useCallback((message: string) => setToasts([{ id: crypto.randomUUID(), message }]), []);
 
   // The address always opens the view that is showing, so it can be shared.
   useEffect(() => {
-    const next = new URLSearchParams({ layout, state, ...(calories === 'off' && { calories }), ...(!controls && { controls: 'off' }) });
+    const next = new URLSearchParams({ layout, state, ...(nutrients === 'open' && { nutrients }), ...(calories === 'off' && { calories }), ...(!controls && { controls: 'off' }) });
     window.history.replaceState(null, '', `?${next}`);
-    setToasts([]);
-  }, [layout, state, calories, controls]);
+  }, [layout, state, nutrients, calories, controls]);
+  useEffect(() => setToasts([]), [layout, state]);
 
   return (
     <div className={styles.page}>
       {controls && (
         <aside className={styles.controls} aria-label="Review controls">
           <p className={styles.note}>Layout preview with demo data. Buttons say what they will do; nothing is saved.</p>
-          <SegmentedControl label="Layout" options={[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }]} value={layout} onChange={setLayout} />
+          <SegmentedControl label="Layout" options={[{ value: 'a', label: 'Option A' }, { value: 'b', label: 'Option B' }, { value: 'c', label: 'Option C' }]} value={layout} onChange={setLayout} />
           <SegmentedControl label="State" options={STATES.map((value) => ({ value, label: STATE_LABELS[value] }))} value={state} onChange={setState} />
+          <SegmentedControl label="Additional nutrients" options={[{ value: 'closed', label: 'Nutrients closed' }, { value: 'open', label: 'Nutrients open' }]} value={nutrients} onChange={setNutrients} />
           <SegmentedControl label="Calories" options={[{ value: 'on', label: 'Calories shown' }, { value: 'off', label: 'Calories hidden' }]} value={calories} onChange={setCalories} />
         </aside>
       )}
       {/* A new state starts from its own open and closed cards; switching layouts keeps them. */}
-      <Today key={state} layout={layout} day={state === 'past' ? DAYS.past : state === 'empty' ? DAYS.empty : DAYS.populated} openMeal={state === 'meal' ? 'lunch' : null} showCalories={calories === 'on'} say={say} onDay={(past) => setState(past ? 'past' : 'populated')} />
+      <Today
+        key={state}
+        layout={layout}
+        day={state === 'past' ? DAYS.past : state === 'empty' ? DAYS.empty : DAYS.populated}
+        openMeal={state === 'meal' ? 'lunch' : null}
+        nutrientsOpen={nutrients === 'open'}
+        onNutrientsOpen={(open) => setNutrients(open ? 'open' : 'closed')}
+        showCalories={calories === 'on'}
+        say={say}
+        onDay={(past) => setState(past ? 'past' : 'populated')}
+      />
       <ToastRegion toasts={toasts} onDismiss={(id) => setToasts((t) => t.filter((x) => x.id !== id))} />
     </div>
   );
@@ -84,12 +97,14 @@ interface TodayProps {
   layout: Layout;
   day: DemoDay;
   openMeal: string | null;
+  nutrientsOpen: boolean;
+  onNutrientsOpen: (open: boolean) => void;
   showCalories: boolean;
   say: (message: string) => void;
   onDay: (past: boolean) => void;
 }
 
-function Today({ layout, day, openMeal, showCalories, say, onDay }: TodayProps) {
+function Today({ layout, day, openMeal, nutrientsOpen, onNutrientsOpen, showCalories, say, onDay }: TodayProps) {
   const bar = useToastOffset();
   const entries = day.meals.flatMap((m) => m.entries);
   const total = totalOf(entries);
@@ -104,9 +119,18 @@ function Today({ layout, day, openMeal, showCalories, say, onDay }: TodayProps) 
       calories={row('energy')}
       showCalories={showCalories}
       rows={CORE.map(row)}
+      more={
+        layout === 'c' && (
+          <MoreNutrients open={nutrientsOpen} onOpen={onNutrientsOpen} say={say}>
+            {ADDITIONAL.map((k) => (
+              <NutrientRow key={k} {...row(k)} />
+            ))}
+          </MoreNutrients>
+        )
+      }
     />
   );
-  const additional = <AdditionalNutrients total={total} onNutrient={openNutrient} say={say} />;
+  const additional = <AdditionalNutrients open={nutrientsOpen} onOpen={onNutrientsOpen} total={total} onNutrient={openNutrient} say={say} />;
   const meals = (
     <section className={styles.meals} aria-label="Meals">
       {day.meals.map((m) => (
@@ -130,17 +154,10 @@ function Today({ layout, day, openMeal, showCalories, say, onDay }: TodayProps) 
           onProfile={() => say('Opens Settings.')}
         />
         {core}
-        {layout === 'a' ? (
-          <>
-            {additional}
-            {meals}
-          </>
-        ) : (
-          <>
-            {meals}
-            {additional}
-          </>
-        )}
+        {/* Keyed, so switching layouts moves the meal cards without closing them. */}
+        {(layout === 'a' ? ['additional', 'meals'] : layout === 'b' ? ['meals', 'additional'] : ['meals']).map((part) => (
+          <Fragment key={part}>{part === 'meals' ? meals : additional}</Fragment>
+        ))}
         {day.isToday && <Insight day={day} total={total} showCalories={showCalories} onNutrient={openNutrient} />}
       </main>
       <div ref={bar} className={styles.bottom}>
@@ -200,13 +217,38 @@ function MealCard({ meal, startOpen, showCalories, say }: { meal: DemoMeal; star
   );
 }
 
-function AdditionalNutrients({ total, onNutrient, say }: { total: Nutrition | null; onNutrient: (key: NutrientKey) => void; say: (message: string) => void }) {
-  const [open, setOpen] = useState(false);
+interface NutrientsSection {
+  open: boolean;
+  onOpen: (open: boolean) => void;
+  say: (message: string) => void;
+}
+
+/** Option C: Additional nutrients inside the Today's nutrition card, in the same rows as the core nutrients. */
+function MoreNutrients({ open, onOpen, say, children }: NutrientsSection & { children: ReactNode }) {
+  const panel = useId();
+  return (
+    <>
+      <MealCardHeader
+        title="Additional nutrients"
+        headingLevel={3}
+        summary={open ? undefined : `Vitamin C, vitamin D, calcium and ${ADDITIONAL.length - 3} more`}
+        toggle={{ expanded: open, controls: panel, onToggle: () => onOpen(!open) }}
+      />
+      <div id={panel} hidden={!open}>
+        <div className={styles.rows}>{children}</div>
+        <Button styleVariant="tertiary" className={styles.start} label="Choose nutrients" onClick={() => say('Opens the list to choose which nutrients appear here.')} />
+      </div>
+    </>
+  );
+}
+
+/** Options A and B: Additional nutrients as a card of its own. */
+function AdditionalNutrients({ open, onOpen, total, onNutrient, say }: NutrientsSection & { total: Nutrition | null; onNutrient: (key: NutrientKey) => void }) {
   const panel = useId();
   const names = ADDITIONAL.map((k, i) => (i === 0 ? NUTRIENT_META[k].name : NUTRIENT_META[k].short));
   return (
     <Card padding={open ? 'meal' : 'panel'} gap={0} className={open ? undefined : styles.headerOnly} aria-label="Additional nutrients">
-      <MealCardHeader title="Additional nutrients" summary={`${names.slice(0, -1).join(', ')} and ${names.at(-1)}`} toggle={{ expanded: open, controls: panel, onToggle: () => setOpen(!open) }} />
+      <MealCardHeader title="Additional nutrients" summary={`${names.slice(0, -1).join(', ')} and ${names.at(-1)}`} toggle={{ expanded: open, controls: panel, onToggle: () => onOpen(!open) }} />
       <div id={panel} hidden={!open}>
         <NutrientList>
           {ADDITIONAL.map((k) => (

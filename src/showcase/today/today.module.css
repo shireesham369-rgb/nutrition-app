@@ -73,3 +73,10 @@
 .nutrients {
   padding-right: var(--brand-spacing-spacing-scale-8);
 }
+
+/* As the core rows above them. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+}

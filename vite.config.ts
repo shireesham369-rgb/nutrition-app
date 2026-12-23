@@ -18,7 +18,7 @@ const base = process.env.BASE_PATH ?? '/nutrition-app/';
 const input: Record<string, string> = { index: fileURLToPath(new URL('./index.html', import.meta.url)) };
 if (process.env.SHOWCASE === '1') {
   input.showcase = fileURLToPath(new URL('./showcase/index.html', import.meta.url));
-  // V2 milestone 2a: the two Today layouts under review.
+  // V2 milestone 2a: the Today layouts under review.
   input.showcaseToday = fileURLToPath(new URL('./showcase/today/index.html', import.meta.url));
 }
 
