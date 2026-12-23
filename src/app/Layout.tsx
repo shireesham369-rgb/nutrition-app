@@ -73,7 +73,7 @@ function useScreenFocus(title: string) {
 }
 
 /** Keeps toasts just above the tab bar or the pinned footer, whatever its height (large text, safe areas). */
-function useToastOffset() {
+export function useToastOffset() {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = bar.current;

@@ -16,7 +16,11 @@ const base = process.env.BASE_PATH ?? '/nutrition-app/';
 // SHOWCASE=1 (pull request previews and the simulated preview in end-to-end tests), never for
 // production. `npm run dev` serves it locally at /nutrition-app/showcase/.
 const input: Record<string, string> = { index: fileURLToPath(new URL('./index.html', import.meta.url)) };
-if (process.env.SHOWCASE === '1') input.showcase = fileURLToPath(new URL('./showcase/index.html', import.meta.url));
+if (process.env.SHOWCASE === '1') {
+  input.showcase = fileURLToPath(new URL('./showcase/index.html', import.meta.url));
+  // V2 milestone 2a: the two Today layouts under review.
+  input.showcaseToday = fileURLToPath(new URL('./showcase/today/index.html', import.meta.url));
+}
 
 // The app version written into backups.
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
@@ -46,7 +50,7 @@ const pwaHead: Plugin = {
   transformIndexHtml: {
     order: 'post',
     handler: (html, ctx) =>
-      ctx.filename.endsWith('showcase/index.html')
+      /showcase\/(today\/)?index\.html$/.test(ctx.filename)
         ? html
         : html.replace(
             '</head>',

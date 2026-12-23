@@ -61,6 +61,41 @@ Preferred information architecture:
 
 The same review confirmed A1 (damaged data recovery before launch) and A2 (incomplete coverage in averages and insights).
 
+Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claude.ai/artifact/NkMoNcnjUsp1ftMgi2b5R4). These settle the open points above and win over them where they differ.
+
+### A7 — Today is validated in a preview
+
+- Today is built in a preview only. **Two layouts are reviewed first**, and the full screen is not built until the product owner has approved one:
+  - Option A: core nutrition, Additional Nutrients, meal cards.
+  - Option B: core nutrition, meal cards, Additional Nutrients.
+- Users then try the working preview (A3). Nothing merges without the product owner's approval.
+
+### A8 — Additional Nutrients
+
+- A named section on Today. Its default selection is vitamin C, vitamin D, calcium, iron, magnesium and potassium.
+- **People can choose which nutrients appear in it.**
+- Goal-relevant nutrients come first, once the product owner has approved which nutrients each goal highlights and the evidence for them.
+- The full nutrient list is always reachable, and nutrient details never need Settings.
+- Core nutrients stay visible even when no priority nutrients are selected (A4).
+
+### A9 — Trends and insights
+
+- The three-day trend minimum counts only days with a known or partly known value. Entirely unknown days are left out.
+- Partly known values are clearly distinguished, and data coverage is shown.
+- Incomplete data never produces a deficiency or insufficient-intake insight.
+- Supportive insights also appear on Progress, not only on Today.
+
+### A10 — Goals
+
+- Losing, maintaining and gaining weight exclude each other. Every other pair is allowed, including building muscle while losing weight.
+- A custom goal never produces nutritional recommendations that have no support.
+
+### A11 — Deleting
+
+- **My Menu:** a deleted item leaves My Menu. Past entries stay, and saved meals and recipes that use it keep working.
+- **Meal categories can be deleted safely**, as well as created, renamed, reordered, hidden, archived and restored (F05). Past entries are never moved or removed.
+- Proposed detail, for review with the category screens: a deleted category still shows, with its name, on past days that have food in it; Delete has Undo; the last active category cannot be deleted. Archive keeps a category in the list to restore later, Delete does not.
+
 ---
 
 # Nutrition App V2 — Product requirements and feature plan
