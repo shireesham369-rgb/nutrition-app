@@ -3,16 +3,11 @@
 About 15 minutes per phone. Use the preview, which has its own data: the live app is never touched.
 **Preview:** https://shireesham369-rgb.github.io/nutrition-app/pr-preview/pr-10/
 
-## Results so far (22 Dec 2026)
+## Results so far (23 Dec 2026)
 
-**Android, tested by the product owner.** Worked in the scenarios tested: migration, backup restoration, data persistence, damaged-data handling, logging, editing, deleting, Undo, offline use and large text. The six findings are fixed in pull request 10; steps 21 to 25 recheck them.
+**Android and iPhone, tested by the product owner.** Completed, including installing the app, offline use, VoiceOver, TalkBack and the five rechecks (steps 21 to 25).
 
-**Not yet covered on a real phone:**
-- iPhone: every step.
-- Interrupting an update with a large backup (step 12): skipped.
-- An interruption confirmed to be in the middle of the update. Step 11 kept the data, but the sample updates too fast to tell. Step 21 now makes this possible.
-- Paneer: the values on screen passed; all 29 were not checked by hand.
-- Screen reader: VoiceOver and TalkBack.
+**Left to do, about 5 minutes per phone:** section 7, five years of data. Step 12 was skipped before; section 7 replaces it and needs no file.
 
 Write down the phone, its system version and the browser. Mark each step Pass, Fail (with a note) or Not tested.
 
@@ -74,3 +69,17 @@ Skip the setup, then open Profile and scroll to **Preview only**.
 | 23 | Tap Try with my V1 backup and choose any other file, three times | One message, not three | | |
 | 24 | Open a food and set its date to yesterday | The whole date, "Yesterday, ..." | | |
 | 25 | Open paneer and scroll to the end | A note says why its values are unknown | | |
+
+## 7. Five years of data
+
+Made-up data, saved by the V1 code: 29,236 entries on 1,765 days from December 2021 to December 2026, with saved meals, recipes and custom foods. Everything stays in the preview. Have a connection for step 26 (a 4 MB download), and keep the screen on.
+
+| # | Do this | You should see | iPhone | Android |
+|---|---|---|---|---|
+| 26 | Profile, Preview only: tap Interrupt five years of data, then Replace with V1 data | After up to a minute or two, "Update your saved data" with 29236 entries, 5 saved meals, 4 recipes, 6 custom foods | | |
+| 27 | Tap Update without a backup. When the screen says the update is stopped halfway, close the app fully | | | |
+| 28 | Open the app again | "Update your saved data" with the same numbers as in step 26: nothing was lost | | |
+| 29 | Tap Update without a backup and wait. Note how many seconds it takes | Home opens | | |
+| 30 | **Before you log anything:** Profile, Preview only, tap Check the five years of data | "Everything matches the V1 data": 29,236 of 29,236 entries and 1,765 of 1,765 days with the same totals | | |
+| 31 | Progress, Month: tap the left arrow through a few months and the year change, then the right arrow back | The right month each time. The right arrow is off in the current month | | |
+| 32 | Optional: tap Try with five years of data, update, and close the app after a few seconds, at a moment of your choice | On opening again: the update offer, or Home with complete data that passes step 30 | | |
