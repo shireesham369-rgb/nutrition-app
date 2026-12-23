@@ -1,6 +1,7 @@
 // Test helpers for storage (imported by tests only). Every database is a fresh fake IndexedDB, with
 // made-up foods: no real user data.
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import Dexie from 'dexie';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { resolveAmount, type AmountInput } from '../../nutrition/amount.ts';
@@ -64,6 +65,10 @@ const v1File = (name: string) => readFileSync(new URL(`./${name}`, import.meta.u
 export const V1_NOW = new Date('2026-12-01T12:00:00.000Z');
 export const v1Backup = () => JSON.parse(v1File('v1-backup.json')) as { app: string; format: number; exportedAt: string; appVersion: string; data: V1Data };
 export const v1DayTotals = () => JSON.parse(v1File('v1-day-totals.json')) as Record<string, Record<string, { value: number | null; status: string; missing: number; estimated: boolean }>>;
+/** Five years of made-up V1 data, written by the released V1 code (make-five-years.ts), and V1's day totals. */
+const unzipped = (name: string) => JSON.parse(gunzipSync(readFileSync(new URL(`./${name}.json.gz`, import.meta.url))).toString());
+export const fiveYears = () => unzipped('v1-five-years') as { data: V1Data };
+export const fiveYearsTotals = () => unzipped('v1-five-years-totals') as ReturnType<typeof v1DayTotals>;
 export interface V1Data {
   entries: Record<string, unknown>[];
   menuItems: Record<string, unknown>[];

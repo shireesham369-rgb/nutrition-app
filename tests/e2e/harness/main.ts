@@ -86,6 +86,13 @@ async function dump(name = storage.DATABASE_NAME) {
   return { version, tables };
 }
 
+/** A fingerprint of a database: its version, how many records each table has, and one hash over all of them. */
+async function digest(name = storage.DATABASE_NAME) {
+  const { version, tables } = await dump(name);
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(tables)));
+  return { version, counts: Object.fromEntries(Object.entries(tables).map(([t, r]) => [t, r.length])), hash: Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('') };
+}
+
 /** Daily totals by the nutrition engine, by date. */
 function dayTotals(entries: storage.EntryRecord[]) {
   const all = entries.map((e) => ({ date: e.date, meal: e.meal, nutrition: entryNutrition(e.snapshot, e.amount) }));
@@ -98,7 +105,7 @@ function manyEntries(data: V1Data, times: number): V1Data {
 }
 
 const today = () => localDateKey(new Date());
-const harness = { storage, item, NEXT, BROKEN_NEXT, code, open, createV1, manyEntries, dump, dayTotals, today, versionChanges: 0 };
+const harness = { storage, item, NEXT, BROKEN_NEXT, code, open, createV1, manyEntries, dump, digest, dayTotals, today, versionChanges: 0 };
 declare global {
   interface Window {
     harness: typeof harness;

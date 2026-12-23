@@ -28,7 +28,7 @@ import {
 } from '../../storage/index.ts';
 import { useBack } from '../../app/params.ts';
 import { useAppData } from '../../app/AppData.tsx';
-import type { V1Source } from '../../app/tryUpdate.ts';
+import type { FiveYearsReport, V1Source } from '../../app/tryUpdate.ts';
 import { databaseNameFor, isPreviewBuild } from '../../app/dbName.ts';
 import { longDate, longDateWithYear, dateSpan } from '../../app/dates.ts';
 import { useFoodData, catalogOf } from '../../app/FoodData.tsx';
@@ -59,7 +59,7 @@ export function Profile() {
       <CalorieSection />
       <MealSlotSection />
       <DataSection />
-      {isPreviewBuild(BASE) && <SampleSection />}
+      {__PREVIEW_BUILD__ && isPreviewBuild(BASE) && <SampleSection />}
     </TaskScreen>
   );
 }
@@ -521,11 +521,24 @@ function TryUpdate() {
   const file = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<V1Source | null>(null);
   const [busy, setBusy] = useState(false);
+  const [report, setReport] = useState<FiveYearsReport | null>(null);
+  const [checking, setChecking] = useState(false);
+  const sameAsV1 = report !== null && report.differences.length === 0 && report.entries.found === report.entries.expected && report.days.sameTotals === report.days.expected;
+  const check = async () => {
+    if (!__PREVIEW_BUILD__) return;
+    setChecking(true);
+    try {
+      setReport(await (await import('../../app/tryUpdate.ts')).checkFiveYears(db));
+    } catch (e) {
+      toasts.showError(null, e instanceof Error ? e.message : 'The data could not be checked.');
+    }
+    setChecking(false);
+  };
   /** Asks to replace the data, once the chosen file is known to be a V1 backup. */
   const choose = async (next: V1Source) => {
     if (!__PREVIEW_BUILD__) return;
     try {
-      (await import('../../app/tryUpdate.ts')).v1Data(next);
+      await (await import('../../app/tryUpdate.ts')).v1Data(next);
       setSource(next);
     } catch (e) {
       toasts.showError(null, e instanceof Error ? e.message : 'The V1 data could not be loaded.');
@@ -536,10 +549,10 @@ function TryUpdate() {
     setBusy(true);
     try {
       const { holdNextUpdate, putV1Data, v1Data } = await import('../../app/tryUpdate.ts');
-      const data = v1Data(source);
+      const data = await v1Data(source);
       db.close();
       await putV1Data(databaseNameFor(BASE), data, now());
-      if (source.kind === 'interrupted') holdNextUpdate();
+      if (source.interrupt) holdNextUpdate(data.entries.length);
       window.location.assign(BASE);
     } catch (e) {
       setSource(null);
@@ -554,8 +567,17 @@ function TryUpdate() {
         <Button styleVariant="outline" label="Try with sample V1 data" onClick={() => setSource({ kind: 'sample' })} />
         <Button styleVariant="outline" label="Try with my V1 backup" onClick={() => file.current?.click()} />
         <Button styleVariant="outline" label="Try with damaged V1 data" onClick={() => setSource({ kind: 'damaged' })} />
-        <Button styleVariant="outline" label="Try an interrupted update" onClick={() => setSource({ kind: 'interrupted' })} />
+        <Button styleVariant="outline" label="Try an interrupted update" onClick={() => setSource({ kind: 'sample', interrupt: true })} />
+        <Button styleVariant="outline" label="Try with five years of data" onClick={() => setSource({ kind: 'five-years' })} />
+        <Button styleVariant="outline" label="Interrupt five years of data" onClick={() => setSource({ kind: 'five-years', interrupt: true })} />
+        <Button styleVariant="outline" label="Check the five years of data" onClick={() => void check()} busy={checking} />
       </div>
+      {report && (
+        <DataNote tone={sameAsV1 ? 'info' : 'warning'}>
+          {sameAsV1 ? 'Everything matches the V1 data. ' : 'Something differs from the V1 data. '}
+          {`${report.entries.found.toLocaleString('en')} of ${report.entries.expected.toLocaleString('en')} entries, ${report.days.sameTotals.toLocaleString('en')} of ${report.days.expected.toLocaleString('en')} days with the same totals, ${report.meals} saved meals, ${report.recipes} recipes, ${report.customFoods} custom foods.`}
+        </DataNote>
+      )}
       <input
         ref={file}
         type="file"
@@ -572,7 +594,8 @@ function TryUpdate() {
       />
       <ConfirmSheet open={source !== null} title="Replace this preview's data?" confirmLabel="Replace with V1 data" onConfirm={() => void run()} busy={busy} onCancel={() => setSource(null)}>
         <p className={shared.cardMeta}>Everything in this preview is replaced. The real app's data is never touched.</p>
-        {source?.kind === 'interrupted' && <p className={shared.cardMeta}>Start the update on the next screen. It stops halfway and waits, so you can close the app in the middle and open it again.</p>}
+        {source?.kind === 'five-years' && <p className={shared.cardMeta}>Made-up data: about 29,000 entries from December 2021 to December 2026. It is a 4 MB download, and putting it in place can take a minute.</p>}
+        {source?.interrupt && <p className={shared.cardMeta}>Start the update on the next screen. It stops halfway and waits, so you can close the app in the middle and open it again.</p>}
       </ConfirmSheet>
     </div>
   );
@@ -617,7 +640,7 @@ function SampleSection() {
         <div>
           <Button styleVariant="outline" label="Load sample data" onClick={() => void run(false)} busy={busy || food.status === 'loading' || food.status === 'idle'} disabled={food.status === 'failed'} />
         </div>
-        {__PREVIEW_BUILD__ && <TryUpdate />}
+        <TryUpdate />
       </Card>
       <ConfirmSheet open={confirm} title="Replace this preview's data?" confirmLabel="Replace with sample" onConfirm={() => void run(true)} busy={busy} onCancel={() => setConfirm(false)}>
         <p className={shared.cardMeta}>This preview already has entries or My Menu items. They are replaced by the sample week. The real app's data is never touched.</p>

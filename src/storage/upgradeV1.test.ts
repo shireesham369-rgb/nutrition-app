@@ -1,7 +1,9 @@
 // @vitest-environment node
 // V2 milestone 1: data saved by the released V1 upgrades without losing or changing anything, on the device
 // and from a backup file; an upgrade that fails leaves V1's data exactly as it was.
+import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
+import { expandAmount } from '../nutrition/compactNutrition.ts';
 import { NUTRIENTS, V1_NUTRIENT_COUNT } from '../nutrition/foodRecord.ts';
 import { entryNutrition } from '../nutrition/snapshot.ts';
 import { dayTotal } from '../nutrition/totals.ts';
@@ -12,7 +14,7 @@ import { StorageError } from './errors.ts';
 import { checkUpgrade, olderDataStamp } from './prepareUpgrade.ts';
 import { getGoals, getSettings, targetsOn } from './profile.ts';
 import type { EntryRecord } from './records.ts';
-import { freshDb, IDBKeyRange, rawDump, riceItem, V1_NOW, v1Backup, v1Database, v1DayTotals, type V1Data } from './testing/helpers.ts';
+import { fiveYears, fiveYearsTotals, freshDb, IDBKeyRange, rawDump, riceItem, V1_NOW, v1Backup, v1Database, v1DayTotals, type V1Data } from './testing/helpers.ts';
 import { upgradeDifferences } from './upgradeV1.ts';
 
 const V1_KEYS = NUTRIENTS.slice(0, V1_NUTRIENT_COUNT).map((n) => n.key);
@@ -260,5 +262,61 @@ describe('backup files across versions', () => {
     expect(refused.ok ? [] : refused.errors).toEqual(['entries[0].meal: is not one of the meal categories in this backup']);
     f.data.settings.categories.push({ id: 'cat-00000001', name: 'Pre-workout', time: null, status: 'archived' });
     expect(validateBackup(JSON.stringify(f), V1_NOW).ok).toBe(true);
+  });
+});
+
+describe('five years of V1 data', () => {
+  it('keeps every entry, portion, value, saved item, goal and day total, on the device and from a backup', { timeout: 120_000 }, async () => {
+    const { data } = fiveYears();
+    const later = new Date('2026-12-23T12:00:00.000Z');
+    const factory = await v1Database(data);
+    const ready = await check(factory, undefined, later);
+    expect(ready).toMatchObject({ status: 'ready', counts: { entries: data.entries.length }, dateRange: { from: '2021-12-22', to: '2026-12-21' } });
+    if (ready.status !== 'ready' || !('text' in ready.backup)) throw new Error('expected a backup');
+    const db = await openDatabase({ now: later, indexedDB: factory, IDBKeyRange });
+    // The backup made before the update, restored on a new device, gives the same data.
+    const restored = await freshDb();
+    await restoreBackup(restored.db, validateBackup(ready.backup.text, later), { confirmed: true, expectedStamp: await currentStamp(restored.db), now: later });
+
+    const totals = fiveYearsTotals();
+    for (const source of [db, restored.db]) {
+      // Compared field by field here, not by the app's own check.
+      const entries = new Map((await source.entries.toArray()).map((e) => [e.id, e]));
+      expect(entries.size).toBe(data.entries.length);
+      const wrong: string[] = [];
+      for (const before of data.entries) {
+        const after = entries.get(before.id as string);
+        if (!after) {
+          wrong.push(`${String(before.id)} is missing`);
+          continue;
+        }
+        const { snapshot, ...rest } = before as { snapshot: { nutrients: Record<string, unknown> } };
+        const { snapshot: now, mealLabel, ...restNow } = after;
+        const label = (data.settings.mealSlots as { id: string; name: string }[]).find((s) => s.id === before.meal)!.name;
+        const { nutrients, ...about } = snapshot;
+        const { nutrients: nutrientsNow, ...aboutNow } = now;
+        const values = Object.fromEntries(Object.entries(nutrientsNow).map(([k, v]) => [k, expandAmount(v)]));
+        const same = (a: unknown, b: unknown) => isDeepStrictEqual(a, b);
+        if (mealLabel !== label || !same(rest, restNow) || !same(about, aboutNow) || !same(nutrients, values)) wrong.push(String(before.id));
+      }
+      expect(wrong).toEqual([]);
+
+      const items = await source.menuItems.toArray();
+      expect(items).toHaveLength(data.menuItems.length);
+      for (const before of data.menuItems as unknown as { id: string; kind: string; data: { nutrients: unknown[] } }[]) {
+        const after = items.find((m) => m.id === before.id)!;
+        if (before.kind !== 'custom-food') expect(after).toEqual(before);
+        else expect(after).toEqual({ ...before, data: { ...before.data, nutrients: [...before.data.nutrients, ...V2_KEYS.map(() => null)] } });
+      }
+      expect(await getGoals(source)).toMatchObject(data.goals);
+
+      const byDate = new Map<string, EntryRecord[]>();
+      for (const e of entries.values()) byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]);
+      expect([...byDate.keys()].sort()).toEqual(Object.keys(totals));
+      for (const [date, list] of byDate) {
+        const nutrition = totalsOf(list, date);
+        for (const k of V1_KEYS) if (!isDeepStrictEqual(nutrition[k], totals[date][k])) expect(nutrition[k], `${date} ${k}`).toEqual(totals[date][k]);
+      }
+    }
   });
 });

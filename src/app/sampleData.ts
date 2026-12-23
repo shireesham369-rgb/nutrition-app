@@ -9,6 +9,7 @@ import {
   addEntries,
   createMenuItem,
   currentStamp,
+  DATABASE_NAME,
   deleteAllData,
   resolveFoodKey,
   updateGoals,
@@ -78,6 +79,7 @@ export async function hasPersonalData(db: NutritionDb): Promise<boolean> {
  * replaced only with `confirmed`; otherwise the result asks for confirmation and nothing changes.
  */
 export async function loadSampleData(db: NutritionDb, catalog: Catalog, now: () => Date, today: string, confirmed: boolean): Promise<SampleResult> {
+  if (!db.name.startsWith(`${DATABASE_NAME}-preview-`)) throw new Error('Only a preview can do this.');
   if (!confirmed && (await hasPersonalData(db))) return { status: 'needs-confirmation' };
   const { epoch } = await deleteAllData(db, { confirmed: true, expectedStamp: await currentStamp(db), now: now() });
   const ctx = () => ({ epoch, now: now() });
