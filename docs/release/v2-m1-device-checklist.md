@@ -3,11 +3,16 @@
 About 15 minutes per phone. Use the preview, which has its own data: the live app is never touched.
 **Preview:** https://shireesham369-rgb.github.io/nutrition-app/pr-preview/pr-10/
 
-## Results so far (23 Dec 2026)
+## Results (23 Dec 2026): passed
 
-**Android and iPhone, tested by the product owner.** Completed, including installing the app, offline use, VoiceOver, TalkBack and the five rechecks (steps 21 to 25).
+**Android and iPhone, tested by the product owner.** All reported as passed:
+- update from V1, backup and restore, damaged-data handling
+- logging, editing, deleting, Undo, installing the app, offline use, large text
+- VoiceOver on iPhone and TalkBack on Android
+- the five rechecks of the Android findings (steps 21 to 25)
+- five years of data, interrupted in the middle and recovered, on both phones: everything matched the V1 data (section 7)
 
-**Left to do, about 5 minutes per phone:** section 7, five years of data. Step 12 was skipped before; section 7 replaces it and needs no file.
+Phone models, system versions and update times were not recorded. The full record, with the skipped tests, is in `v2-m1-results.md`.
 
 Write down the phone, its system version and the browser. Mark each step Pass, Fail (with a note) or Not tested.
 
