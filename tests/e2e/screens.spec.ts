@@ -367,11 +367,15 @@ test.describe('layout and accessibility (preview sample)', () => {
       await page.goto(`${PREVIEW}${path}`);
       await expect(page.locator('main')).toBeVisible();
       await page.waitForTimeout(300);
+      // The whole page at once: a row partly scrolled under the tab bar would be measured as a smaller target.
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: 393, height: Math.max(852, height) });
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       expect(
         results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
         path,
       ).toEqual([]);
+      await page.setViewportSize({ width: 393, height: 852 });
     }
   });
 });
