@@ -69,6 +69,8 @@ export function BottomSheet({ open, onClose, title, closeKind = 'close', childre
     window.history.pushState({ ...base, sheet: marker }, '');
     let popped = false;
     const onPop = () => {
+      // A sheet opened on top of this one was closed: this sheet's own step is current again, so it stays.
+      if ((window.history.state as { sheet?: string } | null)?.sheet === marker) return;
       popped = true;
       close.current();
     };
