@@ -66,13 +66,13 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
 
 ### A7 — Today is validated in a preview
 
-- Today is built in a preview only. **Layouts are reviewed first**, and the full screen is not built until the product owner has approved one:
+- Today is built in a preview only. **Layouts are reviewed first**, and the full screen is not built until the product owner has approved one. **Option D2 was approved for the full build, in preview only, on 24 Dec 2026.** The options were:
   - Option A: core nutrition, Additional Nutrients, meal cards.
   - Option B: core nutrition, meal cards, Additional Nutrients.
   - Option C (grouping approved as the preferred structure, 23 Dec 2026; the full screen is not approved): one Today's nutrition card holds core nutrition, the All nutrients link, a subtle divider and a compact Additional Nutrients section. Meal cards, Manage meals and the supportive insight follow.
-  - Options D1 and D2: Option C's structure with a clearer nutrition summary. D1 shows calories as a ring, D2 as a large number over a bar. Both put protein, carbs and fat side by side and show meal card values in columns. **D2 is preferred (24 Dec 2026)**, with fiber in Additional Nutrients. Its updated preview is under review, and the full build is not approved.
+  - Options D1 and D2: Option C's structure with a clearer nutrition summary. D1 shows calories as a ring, D2 as a large number over a bar. Both put protein, carbs and fat side by side and show meal card values in columns. **D2 is preferred (24 Dec 2026)**, with fiber in Additional Nutrients. The full build was approved from its updated preview.
 - Progress marks are never red only because a target has not been reached yet.
-- **Open:** whether meal cards keep fiber as their last value or show fat instead. They keep fiber until this is decided.
+- Meal cards show calories, protein, carbs and fat, like the summary (decided 24 Dec 2026).
 - In Options C, D1 and D2, Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
 - Users then try the working preview (A3). Nothing merges without the product owner's approval.
 
@@ -100,7 +100,7 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
 
 - **My Menu:** a deleted item leaves My Menu. Past entries stay, and saved meals and recipes that use it keep working.
 - **Meal categories can be deleted safely**, as well as created, renamed, reordered, hidden, archived and restored (F05). Past entries are never moved or removed.
-- Proposed detail, for review with the category screens: a deleted category still shows, with its name, on past days that have food in it; Delete has Undo; the last active category cannot be deleted. Archive keeps a category in the list to restore later, Delete does not.
+- Built in the milestone 2a preview, for review with the category screens: a deleted category still shows, with its name, on past days that have food in it; Delete has Undo; the last active category cannot be deleted. Archive keeps a category in the list to restore later, Delete does not.
 
 ### A12 — Review tools stay in the showcase
 

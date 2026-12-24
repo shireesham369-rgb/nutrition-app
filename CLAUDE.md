@@ -13,8 +13,8 @@ The `docs/` files are Markdown copies of the approved sources. If a copy and its
 
 ### V1 rules the V2 plan replaces
 Each applies from the milestone that builds it; until then the screens keep V1 behaviour.
-- **Four tabs** (Home, My Menu, Log, Progress) become Today, My Menu and Progress (milestone 2). Additions A3 to A5, A7 and A8: Today is built in a preview only, after the product owner approves a layout, and users try it before it merges.
-- **Fixed meal slots** become categories the person can add, rename, reorder, hide, archive, restore and delete (addition A11). Storage supports all of this except delete from milestone 1.
+- **Four tabs** (Home, My Menu, Log, Progress) become Today (`/`), My Menu and Progress (milestone 2a, built on its branch). Additions A3 to A5, A7 and A8: Today stays in a preview until users have tried it and the product owner approves the merge.
+- **Fixed meal slots** become categories the person can add, rename, reorder, hide, archive, restore and delete (addition A11). Milestone 2a adds the Manage meals screen (`/meals`). A deleted category stays in storage as `deleted`, so past days keep its name.
 - **"The app never generates a target":** the app may suggest targets only from a method the product owner has approved, and saves one only after the person reviews and accepts it (milestone 3). Until then targets are entered by the person.
 - **Averages over every logged day** leave out days where the nutrient is entirely unknown, and show coverage (milestone 2, addition A2).
 - V2 screens without a Figma frame are built from the existing components and tokens. No wireframes or new Figma work.
@@ -36,7 +36,7 @@ Each applies from the milestone that builds it; until then the screens keep V1 b
 - Out of V1: barcode, photo, voice and natural-language logging; AI coaching; meal planning; check-ins; nested recipes; automatic tags.
 
 ## Approved architecture
-- React + TypeScript + Vite, as a PWA (`vite-plugin-pwa`). React Router for four tabs: Home, My Menu, Log, Progress. No extra state library.
+- React + TypeScript + Vite, as a PWA (`vite-plugin-pwa`). React Router for three tabs: Today, My Menu, Progress. No extra state library.
 - **Dexie** (IndexedDB) tables: `entries`, `menuItems`, `goals`, `settings`, `meta`. Indexes by date+meal and by food+last-logged.
 - **MiniSearch** with a prebuilt index. Ranking: relevance first, then recent and frequent use, then curated common foods. History never lifts a poor match above a better one.
 - A pure **nutrition module** (no UI imports) follows spec rule 3. Store full precision; round only on screen.
@@ -58,7 +58,7 @@ Each applies from the milestone that builds it; until then the screens keep V1 b
 - Small commits with plain-language messages.
 
 ## Milestone workflow
-V1 milestones 0 to 7 and V2 milestone 1 (foundations) are complete (`docs/release/v2-m1-results.md`). V2 follows the milestones of the approved V2 plan. The roadmap is approved. Milestone 2a (Today) has started with layout exploration only: Option D2 is preferred, with fiber in Additional Nutrients, and the full Today screen waits for the product owner's approval of its preview. One at a time:
+V1 milestones 0 to 7 and V2 milestone 1 (foundations) are complete (`docs/release/v2-m1-results.md`). V2 follows the milestones of the approved V2 plan. The roadmap is approved. Milestone 2a (Today): layout D2 is approved and the full screen is built in the pull request's preview. It waits for user testing and the product owner's approval to merge. One at a time:
 1. **Plan** what will be built and how it will be checked. Wait for the product owner's approval.
 2. Work on a branch, in small steps.
 3. Run every check the milestone requires (type check, unit tests, end-to-end tests, build).
