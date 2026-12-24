@@ -3,6 +3,7 @@
 // Each test gets a fresh browser context, so a fresh on-device database.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { openMeals } from './today.ts';
 
 const BASE = '/nutrition-app/';
 const PREVIEW = '/nutrition-app/pr-preview/pr-1/';
@@ -48,21 +49,21 @@ async function logFood(page: Page, id: string, meal: string, date = localDate(),
 }
 
 test.describe('first launch', () => {
-  test('onboarding sets a typed target, and Home shows it', async ({ page }) => {
+  test('onboarding sets a typed target, and Today shows it', async ({ page }) => {
     await onboardWithProtein(page);
-    await expect(page.getByText('Target 140 g')).toBeVisible();
-    await expect(page.getByText(/Log your first meal/)).toBeVisible();
+    await expect(page.getByText(/140 g/).first()).toBeVisible();
+    await expect(page.getByText(/Log your first meal|Nothing recorded yet/).first()).toBeVisible();
   });
 
-  test('Skip for now leaves Home useful with no priorities', async ({ page }) => {
+  test('Skip for now leaves Today useful with no priorities', async ({ page }) => {
     await skipOnboarding(page);
-    await expect(page.getByText(/Choose nutrients to see how today/).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Protein details' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Log food/ }).first()).toBeVisible();
   });
 });
 
 test.describe('logging', () => {
-  test('log a food from Home, then see the totals', async ({ page }) => {
+  test('log a food from Today, then see the totals', async ({ page }) => {
     await onboardWithProtein(page);
     await page.getByRole('button', { name: /Log food/ }).first().click();
     await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
@@ -71,7 +72,7 @@ test.describe('logging', () => {
     await page.getByRole('button', { name: /^Add to / }).click();
     await expect(page.getByRole('status').getByText(/^Added Chicken breast/)).toBeVisible();
     await page.goto(BASE);
-    await expect(page.getByText('1 food logged')).toBeVisible();
+    await expect(page.getByText('1 food', { exact: true })).toBeVisible();
     await expect(page.getByText(/You've reached \d+% of your daily protein target/)).toBeVisible();
   });
 
@@ -89,9 +90,11 @@ test.describe('logging', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
 
     await logFood(page, RICE, 'dinner', localDate(-2));
-    await page.goto(`${BASE}log?date=${localDate(-2)}`);
+    await page.goto(`${BASE}?date=${localDate(-2)}`);
+    await openMeals(page);
     await expect(page.locator('main').getByText(/Rice, brown/)).toBeVisible();
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await expect(page.locator('main').getByText(/Rice, brown/)).toHaveCount(0);
   });
 
@@ -117,7 +120,8 @@ test.describe('logging', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Date/ })).not.toHaveText(/Today/);
     // Back from search returns to where search was opened, not to Food details.
-    await page.goto(`${BASE}log?date=${localDate(-1)}`);
+    await page.goto(`${BASE}?date=${localDate(-1)}`);
+    await openMeals(page);
     await expect(page.locator('main').getByText(/Rice, brown/)).toBeVisible();
   });
 
@@ -130,7 +134,8 @@ test.describe('logging', () => {
   test('edit an entry, delete it, then Undo brings it back', async ({ page }) => {
     await skipOnboarding(page);
     await logFood(page, RICE, 'lunch');
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await page.getByRole('button', { name: /Rice, brown/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Edit entry' });
     await sheet.getByRole('button', { name: /Increase/ }).click();
@@ -177,7 +182,8 @@ test.describe('logging', () => {
     await sheet.getByRole('button', { name: /^Add/ }).click();
     await expect(page.getByRole('status').getByText(/Rice bowl/)).toBeVisible();
     await expect(sheet).toBeHidden();
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await expect(page.getByRole('region', { name: /Dinner/ }).getByText(/Rice, brown/)).toBeVisible();
   });
 
@@ -275,7 +281,7 @@ test.describe('calorie visibility off', () => {
     await page.goto(`${PREVIEW}profile`);
     await page.getByText('Show calories', { exact: true }).click();
     await expect(page.getByRole('switch', { name: /Show calories/ })).not.toBeChecked();
-    for (const path of ['', 'nutrition', 'log', 'log-food', `log-food/food/${encodeURIComponent(RICE)}`, 'menu', 'progress', 'progress?view=month']) {
+    for (const path of ['', 'meals', 'nutrition', 'log-food', `log-food/food/${encodeURIComponent(RICE)}`, 'menu', 'progress', 'progress?view=month']) {
       await page.goto(`${PREVIEW}${path}`);
       await expect(page.locator('main')).toBeVisible();
       await page.waitForTimeout(300);
@@ -308,7 +314,8 @@ test.describe('export and restore', () => {
     await expect(sheet.getByText(/1 entry/)).toBeVisible();
     await sheet.getByRole('button', { name: 'Replace all data' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await expect(page.locator('main').getByText(/Rice, brown/)).toBeVisible();
     await expect(page.getByText(/Chicken breast/)).toHaveCount(0);
   });
@@ -321,7 +328,7 @@ test.describe('export and restore', () => {
   });
 });
 
-const SCREENS = ['', 'nutrition', 'log', 'log-food', `log-food/food/${encodeURIComponent(CHICKEN)}`, 'menu', 'menu/meals/new', 'menu/recipes/new', 'menu/custom/new', 'menu/archived', 'progress', 'progress?view=month', 'profile'];
+const SCREENS = ['', 'meals', 'nutrition', 'log-food', `log-food/food/${encodeURIComponent(CHICKEN)}`, 'menu', 'menu/meals/new', 'menu/recipes/new', 'menu/custom/new', 'menu/archived', 'progress', 'progress?view=month', 'profile'];
 
 test.describe('layout and accessibility (preview sample)', () => {
   test.beforeEach(async ({ page }) => {

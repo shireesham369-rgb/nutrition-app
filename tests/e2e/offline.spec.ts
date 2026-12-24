@@ -4,6 +4,7 @@
 // can do only in Chromium; they are skipped in Firefox and WebKit and listed as such in the release report.
 import { spawn } from 'node:child_process';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { openMeals } from './today.ts';
 
 test.use({ serviceWorkers: 'allow' });
 
@@ -74,7 +75,8 @@ test.describe('offline use', () => {
     await page.getByRole('button', { name: 'Done' }).click();
 
     // Edit, delete and Undo.
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await expect(page.getByRole('button', { name: /Rice, brown/ })).toHaveCount(2);
     await page.getByRole('button', { name: /Rice, brown/ }).first().click();
     await page.getByRole('dialog', { name: 'Edit entry' }).getByRole('button', { name: 'Delete' }).click();
@@ -100,13 +102,21 @@ test.describe('offline use', () => {
     await expect(sheet.getByText(/^Backup from \w{3}, \d{1,2} \w+ \d{4}: .*, logged \w{3}, \d{1,2} \w+ \d{4}\.$/)).toBeVisible();
     await sheet.getByRole('button', { name: 'Replace all data' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await expect(page.getByRole('button', { name: /Rice, brown/ })).toHaveCount(2);
     await expect(page.getByRole('button', { name: /Egg, whole/ })).toHaveCount(0);
 
+    // A past day refreshes offline too, at the address Today gives it.
+    await page.getByRole('button', { name: 'Previous day' }).click();
+    await expect(page).toHaveURL(/\/nutrition-app\/\?date=/);
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'Yesterday' })).toBeVisible();
+    await page.goto(BASE);
+
     // The notice is shown once only.
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'Log' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
     await waitReady(page);
     await expect(page.getByText(READY_NOTICE)).toHaveCount(0);
 
@@ -216,8 +226,9 @@ test.describe('storage limits', () => {
     await expect(page.getByRole('alert').getByText(/Not saved: this device is out of storage space/)).toBeVisible();
     await expect(page.getByText(/^Added Rice/)).toHaveCount(0);
     await page.reload();
-    await page.goto(`${BASE}log`);
-    await expect(page.getByRole('heading', { level: 1, name: 'Log' })).toBeVisible();
+    await page.goto(BASE);
+    await openMeals(page);
+    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Rice, brown/ })).toHaveCount(0);
   });
 });
@@ -276,7 +287,8 @@ test.describe('updates', () => {
         return reg?.active && !reg.waiting && !reg.installing ? reg.active.state : 'waiting';
       }, UPDATE), { timeout: 30_000 })
       .toBe('activated');
-    await next.goto(`${app}log`);
+    await next.goto(app);
+    await openMeals(next);
     await expect(offlineStatus(next)).toHaveAttribute('data-build', 'b');
     await expect(next.getByRole('button', { name: /Rice, brown|Egg, whole/ })).toHaveCount(2);
     await waitReady(next);

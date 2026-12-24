@@ -4,6 +4,7 @@
 // 200% text and onboarding are covered in screens.spec.ts.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { openMeals } from './today.ts';
 
 const BASE = '/nutrition-app/';
 const RICE = 'sr:169704';
@@ -79,7 +80,8 @@ test.describe('accessibility', () => {
     await axe(page, 'meal picker');
     await page.keyboard.press('Escape');
     // Entry edit sheet.
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await page.getByRole('button', { name: /Rice, brown/ }).click();
     await expect(page.getByRole('dialog', { name: 'Edit entry' })).toBeVisible();
     await axe(page, 'entry edit sheet');
@@ -116,7 +118,7 @@ test.describe('accessibility', () => {
 
   test('log a food with the keyboard alone, with visible focus at every stop', async ({ page }) => {
     await skipOnboarding(page);
-    // Home: Log food.
+    // Today: Log food.
     await tabTo(page, (el) => el.name === 'Log food');
     await expectVisibleFocus(page, 'Log food');
     await page.keyboard.press('Enter');
@@ -139,13 +141,14 @@ test.describe('accessibility', () => {
     await expectVisibleFocus(page, 'Done');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
-    await expect(page.getByText('1 food logged')).toBeVisible();
+    await expect(page.getByText('1 food', { exact: true })).toBeVisible();
   });
 
   test('a sheet keeps focus inside, closes with Escape and returns focus to its opener', async ({ page }) => {
     await skipOnboarding(page);
     await logRice(page);
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     const entry = page.getByRole('button', { name: /Rice, brown/ });
     await entry.focus();
     await page.keyboard.press('Enter');

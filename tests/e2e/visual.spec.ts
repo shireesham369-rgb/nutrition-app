@@ -8,6 +8,7 @@
 // it writes one, fails, and prints the new pictures in its log, to be reviewed and committed.
 // Each picture is a soft check, so one run reports (and writes) every picture that differs.
 import { expect, test, type Page } from '@playwright/test';
+import { openMeals } from './today.ts';
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Baselines are Chromium renders');
 test.skip(({ isMobile }) => isMobile, 'Baselines are at the 393 px desktop-emulated baseline');
@@ -48,9 +49,9 @@ async function matches(page: Page, name: string, fullPage = true, mask: ReturnTy
 }
 
 const SCREENS: Array<[string, string, RegExp | string]> = [
-  ['home', '', 'Today'],
+  ['today', '', 'Today'],
   ['nutrition-details', 'nutrition', /.+/],
-  ['log', 'log', 'Log'],
+  ['meals', 'meals', 'Your meals'],
   ['food-search', 'log-food?meal=lunch', 'Log food'],
   ['food-details', `log-food/food/${encodeURIComponent(CHICKEN)}?meal=lunch`, /.+/],
   ['my-menu', 'menu', /.+/],
@@ -76,7 +77,9 @@ test('screens match their approved baselines', async ({ page }) => {
 test('sheets and states match their approved baselines', async ({ page }) => {
   test.setTimeout(120_000);
   await sample(page);
-  await page.goto(`${PREVIEW}log`);
+  await page.goto(PREVIEW);
+  await openMeals(page);
+  await matches(page, 'today-open');
   await page.getByRole('button', { name: 'Add food to Dinner' }).click();
   await expect(page.getByRole('heading', { name: 'Recent in Dinner' })).toBeVisible();
   await matches(page, 'search-recent-in-dinner');
@@ -84,8 +87,9 @@ test('sheets and states match their approved baselines', async ({ page }) => {
   await expect(page.getByRole('dialog').getByRole('button', { name: /^(Repeat|Add again)$/ })).toBeEnabled();
   await matches(page, 'sheet-repeat-review', false);
   await page.keyboard.press('Escape');
-  await page.goto(`${PREVIEW}log`);
-  await page.locator('main').getByRole('button', { name: /·|g\)/ }).first().click();
+  await page.goto(PREVIEW);
+  await openMeals(page);
+  await page.getByRole('region', { name: 'Breakfast', exact: true }).getByRole('button', { name: /·|g\)/ }).first().click();
   await expect(page.getByRole('dialog', { name: 'Edit entry' })).toBeVisible();
   await matches(page, 'sheet-entry-edit', false);
 });

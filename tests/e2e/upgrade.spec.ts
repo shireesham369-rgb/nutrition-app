@@ -3,6 +3,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { openMeals } from './today.ts';
 
 const BASE = '/nutrition-app/';
 const PREVIEW = '/nutrition-app/pr-preview/pr-1/';
@@ -97,13 +98,13 @@ test.describe('V1 data on this device', () => {
     await page.goto(BASE);
     await page.getByRole('button', { name: 'Update without a backup' }).click();
     await expect(heading(page, 'Today')).toBeVisible();
-    await page.goto(`${BASE}log?date=2026-11-28`);
-    await expect(page.getByRole('region', { name: 'Morning' }).or(page.locator('[data-meal="breakfast"]')).first()).toBeVisible();
+    await page.goto(`${BASE}log?date=2026-11-28`); // a V1 link still opens the same day
+    await openMeals(page);
     await expect(page.locator('[data-meal="breakfast"]')).toContainText('Morning');
     await expect(page.locator('[data-meal="dinner"]')).toContainText('Family dal');
     await shot(page, '14-log-after-update');
     await page.reload();
-    await expect(heading(page, 'Log')).toBeVisible(); // asked once only
+    await expect(page.locator('[data-meal="dinner"]')).toContainText('Family dal'); // asked once only
     await page.goto(`${BASE}menu`);
     await expect(page.getByText('Usual breakfast')).toBeVisible();
     await shot(page, '15-my-menu-after-update');
@@ -206,7 +207,8 @@ test.describe('V1 data on this device', () => {
     await shot(page, '13-restore-v1-backup');
     await dialog.getByRole('button', { name: 'Replace all data' }).click();
     await expect(dialog).toBeHidden();
-    await page.goto(`${PREVIEW}log?date=2026-11-28`);
+    await page.goto(`${PREVIEW}?date=2026-11-28`);
+    await openMeals(page);
     await expect(page.locator('[data-meal="dinner"]')).toContainText('Family dal');
     await expectUpgraded(page, PREVIEW_DB);
   });
