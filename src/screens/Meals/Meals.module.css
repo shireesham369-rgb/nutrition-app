@@ -1,0 +1,46 @@
+/* Manage meals. Mapped tokens and named scales only. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.name {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--size-touch-target);
+  padding: var(--brand-spacing-spacing-scale-8) 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.label {
+  composes: bodyStrong from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+/* The chevrons point up and down for reordering. */
+.turn {
+  transform: rotate(90deg);
+}
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-12);
+}
+
+/* Tertiary buttons have 8 px side padding; this lines their text up with the text below. */
+.start {
+  margin-left: calc(-1 * var(--brand-spacing-spacing-scale-8));
+}

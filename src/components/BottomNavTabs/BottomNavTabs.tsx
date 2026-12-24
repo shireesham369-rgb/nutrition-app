@@ -8,7 +8,14 @@ export interface NavTab {
   href: string;
 }
 
-/** The four V1 tabs, in Figma order. */
+/** The three V2 tabs (addition A3). */
+export const APP_TABS = [
+  { label: 'Today', icon: 'house', href: '/' },
+  { label: 'My Menu', icon: 'notebook', href: '/menu' },
+  { label: 'Progress', icon: 'chart-column', href: '/progress' },
+] as const satisfies readonly NavTab[];
+
+/** The four V1 tabs, in Figma order. Kept for the showcase of the Figma frames. */
 export const V1_TABS: readonly NavTab[] = [
   { label: 'Home', icon: 'house', href: '/' },
   { label: 'My Menu', icon: 'notebook', href: '/menu' },

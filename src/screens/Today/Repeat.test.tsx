@@ -1,4 +1,4 @@
-// Repeat a previous meal from the Log diary (flow L; approved 19 Dec, decision 3: empty meal cards only).
+// Repeat a previous meal from Today (flow L; approved 19 Dec, decision 3: empty meal cards only).
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { entriesForMeal } from '../../storage/index.ts';
@@ -8,13 +8,13 @@ afterEach(cleanup);
 
 const grams = (n: number) => ({ quantity: n, unit: { kind: 'grams' as const, measured: 'weighed' as const } });
 
-describe('Repeat on the Log diary', () => {
+describe('Repeat on Today', () => {
   it('appears on an empty meal with an earlier meal in that slot, and copies its foods as new entries', async () => {
     const { db, ctx } = await testDb();
     await setProfile(db, ctx, { nutrients: ['protein'] });
     await logFood(db, ctx, 'sr:169704', grams(150), 'lunch', '2026-12-16');
     await logFood(db, ctx, 'sr:171287', grams(50), 'breakfast', TODAY);
-    await renderApp(db, '/log');
+    await renderApp(db, '/');
     const repeat = await screen.findByRole('button', { name: 'Repeat Lunch from Wed, 16 Dec' });
     // Breakfast has food today: no Repeat there. Dinner has no earlier meal: no Repeat either.
     expect(screen.queryByRole('button', { name: /Repeat Breakfast/ })).toBeNull();
@@ -35,7 +35,7 @@ describe('Repeat on the Log diary', () => {
     const { db, ctx } = await testDb();
     await setProfile(db, ctx, { nutrients: ['protein'] });
     await logFood(db, ctx, 'sr:169704', grams(150), 'lunch', '2026-12-16');
-    await renderApp(db, '/log');
+    await renderApp(db, '/');
     fireEvent.click(await screen.findByRole('button', { name: 'Repeat Lunch from Wed, 16 Dec' }));
     fireEvent.click(await screen.findByRole('button', { name: /Remove Rice, brown/ }));
     const sheet = screen.getByRole('dialog');

@@ -3,11 +3,14 @@ import {
   ActionBar,
   BottomNavTabs,
   Button,
+  CalorieSummary,
   Card,
   FocusCard,
   FoodRow,
   HomeHeader,
+  MacroColumns,
   MealCardHeader,
+  MealValues,
   NutrientRow,
   NutritionValueRow,
   SegmentedControl,
@@ -23,7 +26,7 @@ import { SAMPLE_TARGETS } from '../../app/sampleData.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
 import { displayValue, evaluateTarget, type Nutrition, type Target } from '../../nutrition/index.ts';
 import { DAYS, totalOf, type DemoDay, type DemoMeal } from './days.ts';
-import { CalorieBar, CalorieRing, MacroColumns, MealValues } from './summary.tsx';
+import { CalorieRing } from './summary.tsx';
 import styles from './today.module.css';
 
 const LAYOUTS = ['a', 'b', 'c', 'd1', 'd2'] as const;
@@ -136,7 +139,7 @@ function Today({ layout, day, openMeal, nutrientsOpen, onNutrientsOpen, showCalo
 
   const outcome = (key: NutrientKey) => evaluateTarget(total?.[key] ?? null, targets[key] ?? { type: 'none' }).outcome;
   const summary = layout === 'd1' || layout === 'd2';
-  const Calories = layout === 'd1' ? CalorieRing : CalorieBar;
+  const Calories = layout === 'd1' ? CalorieRing : CalorieSummary;
   const extra: readonly NutrientKey[] = layout === 'd2' ? ['fiber', ...ADDITIONAL] : ADDITIONAL;
 
   const core = (
@@ -209,6 +212,12 @@ function Today({ layout, day, openMeal, nutrientsOpen, onNutrientsOpen, showCalo
   );
 }
 
+/** A meal card's values. With calories hidden, the values that remain always include fat. */
+function cardKeys(last: 'fiber' | 'fat', showCalories: boolean): readonly NutrientKey[] {
+  if (showCalories) return ['energy', 'protein', 'carbs', last];
+  return last === 'fat' ? ['protein', 'carbs', 'fat'] : ['protein', 'carbs', 'fat', 'fiber'];
+}
+
 function MealCard({ meal, columns, startOpen, showCalories, say }: { meal: DemoMeal; columns: 'fiber' | 'fat' | null; startOpen: boolean; showCalories: boolean; say: (message: string) => void }) {
   const [open, setOpen] = useState(startOpen);
   const panel = useId();
@@ -230,7 +239,7 @@ function MealCard({ meal, columns, startOpen, showCalories, say }: { meal: DemoM
         title={meal.name}
         summary={columns ? foods : [foods, ...(['energy', 'protein', 'carbs', 'fiber'] as const).map((k) => nutrientPart(k, total[k]))]}
         showCalories={showCalories}
-        values={columns && <MealValues nutrition={total} last={columns} showCalories={showCalories} />}
+        values={columns && <MealValues values={cardKeys(columns, showCalories).map((k) => nutrientPart(k, total[k]))} />}
         toggle={{ expanded: open, controls: panel, onToggle: () => setOpen(!open) }}
         add={add}
       />

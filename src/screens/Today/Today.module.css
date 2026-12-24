@@ -1,0 +1,46 @@
+/* Today. Mapped tokens and named scales only. */
+.meals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+}
+
+/* A closed or empty card: 12 12 12 20 padding, as the empty meal card in Figma. */
+.headerOnly {
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-12)
+    var(--brand-spacing-spacing-scale-20);
+}
+
+/* Tertiary buttons have 8 px side padding; this lines their text up with the card's title. */
+.start {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--brand-spacing-spacing-scale-8));
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--brand-spacing-spacing-scale-4) 0;
+}
+
+.actions > :first-child {
+  margin-left: calc(-1 * var(--brand-spacing-spacing-scale-8));
+}
+
+.manage {
+  display: flex;
+}
+
+/* As the core nutrients above them. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brand-spacing-spacing-scale-8);
+}

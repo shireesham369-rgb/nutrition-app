@@ -29,3 +29,12 @@
   composes: displayL from '../../tokens/typography.module.css';
   color: var(--text-primary);
 }
+
+.choose {
+  min-height: var(--size-touch-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}

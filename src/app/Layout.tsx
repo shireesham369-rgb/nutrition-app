@@ -1,9 +1,9 @@
-// Screen layouts. Tab screens (Home, My Menu, Log, Progress) carry the tab bar; task screens (search,
+// Screen layouts. Tab screens (Today, My Menu, Progress) carry the tab bar; task screens (search,
 // details, editors, Profile) carry a pinned footer instead. Both centre a 393 px column on wider
 // windows (no wider layout is designed) and move focus to the screen's heading when it opens.
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router';
-import { BottomNavTabs, V1_TABS } from '../components/index.ts';
+import { ActionBar, APP_TABS, BottomNavTabs, type ActionBarProps } from '../components/index.ts';
 import styles from './Layout.module.css';
 
 const APP_NAME = 'Nutrition app';
@@ -93,15 +93,17 @@ export function useToastOffset() {
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-export function TabScreen({ tab, title, children }: { tab: (typeof V1_TABS)[number]['label']; title: string; children: ReactNode }) {
+/** `action` stays within reach just above the tabs (Log food on Today). */
+export function TabScreen({ tab, title, action, children }: { tab: (typeof APP_TABS)[number]['label']; title: string; action?: ActionBarProps['action']; children: ReactNode }) {
   const navigate = useNavigate();
   const root = useScreenFocus(title);
   const bar = useToastOffset();
-  const tabs = V1_TABS.map((t) => ({ ...t, href: `${base}${t.href}` }));
+  const tabs = APP_TABS.map((t) => ({ ...t, href: `${base}${t.href}` }));
   return (
     <div ref={root} className={styles.screen}>
       <main className={styles.content}>{children}</main>
       <div ref={bar} className={styles.tabBar}>
+        {action && <ActionBar action={action} />}
         <BottomNavTabs tabs={tabs} active={tab} onNavigate={(t) => navigate(t.href.slice(base.length) || '/')} />
       </div>
     </div>

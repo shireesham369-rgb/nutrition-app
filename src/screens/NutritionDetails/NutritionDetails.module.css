@@ -14,6 +14,11 @@
   overflow-x: auto;
 }
 
+/* One group in the complete list. */
+.group {
+  padding-top: var(--brand-spacing-spacing-scale-8);
+}
+
 .groupLabel {
   composes: captionMedium from '../../tokens/typography.module.css';
   padding-top: var(--brand-spacing-spacing-scale-4);

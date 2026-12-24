@@ -7,13 +7,13 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
-const fallback = { kind: 'log' as const, path: '/log', key: null, opener: null };
+const fallback = { kind: 'today' as const, path: '/', key: null, opener: null };
 
 describe('logging sessions', () => {
   it('starts with the origin the opening screen remembered, and survives a reload of the page', () => {
-    rememberOrigin({ kind: 'log', path: '/log?date=2026-12-16', key: 'k1', opener: 'Add food to Lunch' });
+    rememberOrigin({ kind: 'today', path: '/?date=2026-12-16', key: 'k1', opener: 'Add food to Lunch' });
     const s = startSession({ epoch: 'e1', pinnedDate: '2026-12-18', fallback, newId: () => 's1' });
-    expect(s.origin).toEqual({ kind: 'log', path: '/log?date=2026-12-16', key: 'k1', opener: 'Add food to Lunch' });
+    expect(s.origin).toEqual({ kind: 'today', path: '/?date=2026-12-16', key: 'k1', opener: 'Add food to Lunch' });
     expect(s.pinnedDate).toBe('2026-12-18');
     clearSessionsForTests(); // a reload: memory is gone, sessionStorage stays
     expect(readSession('s1')?.origin.key).toBe('k1');
@@ -21,11 +21,11 @@ describe('logging sessions', () => {
   });
 
   it('uses the fallback origin when search was opened from a link, or from another kind of screen', () => {
-    rememberOrigin({ kind: 'home', path: '/', key: 'k2', opener: 'Log food' });
+    rememberOrigin({ kind: 'menu', path: '/menu', key: 'k2', opener: 'Log food' });
     const s = startSession({ epoch: 'e1', pinnedDate: '2026-12-18', fallback, newId: () => 's2' });
     expect(s.origin).toEqual(fallback);
     // A pending origin is used once only.
-    expect(startSession({ epoch: 'e1', pinnedDate: '2026-12-18', fallback: { ...fallback, kind: 'home', path: '/' }, newId: () => 's3' }).origin.key).toBeNull();
+    expect(startSession({ epoch: 'e1', pinnedDate: '2026-12-18', fallback: { ...fallback, kind: 'today', path: '/' }, newId: () => 's3' }).origin.key).toBeNull();
   });
 
   it('records each successful action once, even when its retry returns the same result', () => {
