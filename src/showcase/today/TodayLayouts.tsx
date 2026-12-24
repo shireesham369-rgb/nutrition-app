@@ -33,7 +33,7 @@ type State = (typeof STATES)[number];
 
 const STATE_LABELS: Record<State, string> = { populated: 'Logged', empty: 'Empty', meal: 'Meal', past: 'Past', partial: 'Partial' };
 
-/** Always shown, whatever the person's goals or priorities (A4). */
+/** Options A, B, C and D1, kept as they were reviewed. D2 shows calories, protein, carbs and fat only (A4). */
 const CORE = ['protein', 'carbs', 'fat', 'fiber'] as const satisfies readonly NutrientKey[];
 /** The default selection approved on 23 Dec 2026. People will be able to change it. */
 const ADDITIONAL = ['vitaminC', 'vitaminD', 'calcium', 'iron', 'magnesium', 'potassium'] as const satisfies readonly NutrientKey[];
@@ -61,21 +61,21 @@ function oneOf<T extends string>(value: string | null, options: readonly T[], ot
 /** The review page: a strip of controls that is not part of the design, then the chosen layout. */
 export function TodayLayouts() {
   const params = new URLSearchParams(window.location.search);
-  const [layout, setLayout] = useState<Layout>(oneOf(params.get('layout'), LAYOUTS, 'c'));
+  const [layout, setLayout] = useState<Layout>(oneOf(params.get('layout'), LAYOUTS, 'd2'));
   const [state, setState] = useState<State>(oneOf(params.get('state'), STATES, 'populated'));
   const [calories, setCalories] = useState(params.get('calories') === 'off' ? 'off' : 'on');
   const [nutrients, setNutrients] = useState(params.get('nutrients') === 'open' ? 'open' : 'closed');
   const [targets, setTargets] = useState<Targets>(oneOf(params.get('targets'), TARGET_KINDS, 'set'));
-  const [fiber, setFiber] = useState(params.get('fiber') === 'goal' ? 'goal' : 'always');
+  const [cards, setCards] = useState<'fiber' | 'fat'>(params.get('cards') === 'fat' ? 'fat' : 'fiber');
   const controls = params.get('controls') !== 'off';
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const say = useCallback((message: string) => setToasts([{ id: crypto.randomUUID(), message }]), []);
 
   // The address always opens the view that is showing, so it can be shared.
   useEffect(() => {
-    const next = new URLSearchParams({ layout, state, ...(nutrients === 'open' && { nutrients }), ...(calories === 'off' && { calories }), ...(targets !== 'set' && { targets }), ...(fiber === 'goal' && { fiber }), ...(!controls && { controls: 'off' }) });
+    const next = new URLSearchParams({ layout, state, ...(nutrients === 'open' && { nutrients }), ...(calories === 'off' && { calories }), ...(targets !== 'set' && { targets }), ...(cards === 'fat' && { cards }), ...(!controls && { controls: 'off' }) });
     window.history.replaceState(null, '', `?${next}`);
-  }, [layout, state, nutrients, calories, targets, fiber, controls]);
+  }, [layout, state, nutrients, calories, targets, cards, controls]);
   useEffect(() => setToasts([]), [layout, state]);
 
   return (
@@ -86,11 +86,11 @@ export function TodayLayouts() {
           <SegmentedControl label="Layout" options={LAYOUTS.map((value) => ({ value, label: value.toUpperCase() }))} value={layout} onChange={setLayout} />
           <SegmentedControl label="State" options={STATES.map((value) => ({ value, label: STATE_LABELS[value] }))} value={state} onChange={setState} />
           <details className={styles.more}>
-            <summary className={styles.moreLabel}>Targets, calories, fiber and nutrients</summary>
+            <summary className={styles.moreLabel}>Targets, calories, nutrients and meal cards</summary>
             <SegmentedControl label="Targets" options={[{ value: 'set', label: 'Targets' }, { value: 'none', label: 'None' }, { value: 'range', label: 'In range' }, { value: 'over', label: 'Over' }]} value={targets} onChange={setTargets} />
             <SegmentedControl label="Calories" options={[{ value: 'on', label: 'Calories shown' }, { value: 'off', label: 'Calories hidden' }]} value={calories} onChange={setCalories} />
             <SegmentedControl label="Additional nutrients" options={[{ value: 'closed', label: 'Nutrients closed' }, { value: 'open', label: 'Nutrients open' }]} value={nutrients} onChange={setNutrients} />
-            <SegmentedControl label="Fiber in D1 and D2" options={[{ value: 'always', label: 'Fiber always' }, { value: 'goal', label: 'Fiber by goal' }]} value={fiber} onChange={setFiber} />
+            <SegmentedControl label="Last value on D1 and D2 meal cards" options={[{ value: 'fiber', label: 'Cards show fiber' }, { value: 'fat', label: 'Cards show fat' }]} value={cards} onChange={setCards} />
           </details>
         </aside>
       )}
@@ -104,7 +104,7 @@ export function TodayLayouts() {
         onNutrientsOpen={(open) => setNutrients(open ? 'open' : 'closed')}
         showCalories={calories === 'on'}
         targets={TARGETS[targets]}
-        fiberAlways={fiber === 'always'}
+        cardsShow={cards}
         say={say}
         onDay={(past) => setState(past ? 'past' : 'populated')}
       />
@@ -121,13 +121,13 @@ interface TodayProps {
   onNutrientsOpen: (open: boolean) => void;
   showCalories: boolean;
   targets: Partial<Record<NutrientKey, Target>>;
-  /** D1 and D2: fiber always under the macros, or only when a goal makes it relevant (here it does not). */
-  fiberAlways: boolean;
+  /** D1 and D2: the last value on each meal card. */
+  cardsShow: 'fiber' | 'fat';
   say: (message: string) => void;
   onDay: (past: boolean) => void;
 }
 
-function Today({ layout, day, openMeal, nutrientsOpen, onNutrientsOpen, showCalories, targets, fiberAlways, say, onDay }: TodayProps) {
+function Today({ layout, day, openMeal, nutrientsOpen, onNutrientsOpen, showCalories, targets, cardsShow, say, onDay }: TodayProps) {
   const bar = useToastOffset();
   const entries = day.meals.flatMap((m) => m.entries);
   const total = totalOf(entries);
@@ -137,7 +137,7 @@ function Today({ layout, day, openMeal, nutrientsOpen, onNutrientsOpen, showCalo
   const outcome = (key: NutrientKey) => evaluateTarget(total?.[key] ?? null, targets[key] ?? { type: 'none' }).outcome;
   const summary = layout === 'd1' || layout === 'd2';
   const Calories = layout === 'd1' ? CalorieRing : CalorieBar;
-  const extra: readonly NutrientKey[] = summary && !fiberAlways ? ['fiber', ...ADDITIONAL] : ADDITIONAL;
+  const extra: readonly NutrientKey[] = layout === 'd2' ? ['fiber', ...ADDITIONAL] : ADDITIONAL;
 
   const core = (
     <TodaysNutrition
@@ -161,7 +161,7 @@ function Today({ layout, day, openMeal, nutrientsOpen, onNutrientsOpen, showCalo
         <>
           {showCalories && <Calories {...row('energy')} outcome={outcome('energy')} />}
           <MacroColumns rows={(['protein', 'carbs', 'fat'] as const).map((k) => ({ ...row(k), outcome: outcome(k) }))} />
-          {fiberAlways && <NutrientRow {...row('fiber')} />}
+          {layout === 'd1' && <NutrientRow {...row('fiber')} />}
         </>
       )}
     </TodaysNutrition>
@@ -170,7 +170,7 @@ function Today({ layout, day, openMeal, nutrientsOpen, onNutrientsOpen, showCalo
   const meals = (
     <section className={styles.meals} aria-label="Meals">
       {day.meals.map((m) => (
-        <MealCard key={m.id} meal={m} columns={summary} startOpen={m.id === openMeal} showCalories={showCalories} say={say} />
+        <MealCard key={m.id} meal={m} columns={summary ? cardsShow : null} startOpen={m.id === openMeal} showCalories={showCalories} say={say} />
       ))}
       <div className={styles.manage}>
         <Button styleVariant="tertiary" label="Manage meals" onClick={() => say('Opens meal categories: add, rename, reorder, hide or delete.')} />
@@ -209,7 +209,7 @@ function Today({ layout, day, openMeal, nutrientsOpen, onNutrientsOpen, showCalo
   );
 }
 
-function MealCard({ meal, columns, startOpen, showCalories, say }: { meal: DemoMeal; columns: boolean; startOpen: boolean; showCalories: boolean; say: (message: string) => void }) {
+function MealCard({ meal, columns, startOpen, showCalories, say }: { meal: DemoMeal; columns: 'fiber' | 'fat' | null; startOpen: boolean; showCalories: boolean; say: (message: string) => void }) {
   const [open, setOpen] = useState(startOpen);
   const panel = useId();
   const total = totalOf(meal.entries);
@@ -230,7 +230,7 @@ function MealCard({ meal, columns, startOpen, showCalories, say }: { meal: DemoM
         title={meal.name}
         summary={columns ? foods : [foods, ...(['energy', 'protein', 'carbs', 'fiber'] as const).map((k) => nutrientPart(k, total[k]))]}
         showCalories={showCalories}
-        values={columns && <MealValues nutrition={total} showCalories={showCalories} />}
+        values={columns && <MealValues nutrition={total} last={columns} showCalories={showCalories} />}
         toggle={{ expanded: open, controls: panel, onToggle: () => setOpen(!open) }}
         add={add}
       />

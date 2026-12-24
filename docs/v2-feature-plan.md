@@ -46,7 +46,8 @@ Preferred information architecture:
 
 ### A4 — Core nutrition is always shown
 
-- Core nutrient totals (F03: calories, protein, carbohydrates, fat, fiber) show even when the person has chosen no priority nutrients.
+- **Changed by the product owner on 24 Dec 2026:** the core nutrients in Today's nutrition are calories, protein, carbohydrates and fat. Fiber moves to Additional Nutrients (A8) and has no permanent row in the summary. This replaces "fiber" as a core nutrient in the Today overview below (F03).
+- Core nutrient totals (calories, protein, carbohydrates, fat) show even when the person has chosen no priority nutrients.
 - Calorie visibility is respected: when it is off, calories are left out here too.
 - Personalization highlights relevant nutrients. It never hides other nutrition information.
 
@@ -69,15 +70,15 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
   - Option A: core nutrition, Additional Nutrients, meal cards.
   - Option B: core nutrition, meal cards, Additional Nutrients.
   - Option C (grouping approved as the preferred structure, 23 Dec 2026; the full screen is not approved): one Today's nutrition card holds core nutrition, the All nutrients link, a subtle divider and a compact Additional Nutrients section. Meal cards, Manage meals and the supportive insight follow.
-  - Options D1 and D2 (under review): Option C's structure with a clearer nutrition summary. D1 shows calories as a ring, D2 as a large number over a bar. Both put protein, carbs and fat side by side and show meal card values in columns.
+  - Options D1 and D2: Option C's structure with a clearer nutrition summary. D1 shows calories as a ring, D2 as a large number over a bar. Both put protein, carbs and fat side by side and show meal card values in columns. **D2 is preferred (24 Dec 2026)**, with fiber in Additional Nutrients. Its updated preview is under review, and the full build is not approved.
 - Progress marks are never red only because a target has not been reached yet.
-- **Proposed, not approved:** fiber as a prominent or goal-relevant highlight instead of always being shown. Until this is decided, fiber stays a core nutrient (A4).
+- **Open:** whether meal cards keep fiber as their last value or show fat instead. They keep fiber until this is decided.
 - In Options C, D1 and D2, Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
 - Users then try the working preview (A3). Nothing merges without the product owner's approval.
 
 ### A8 — Additional Nutrients
 
-- A named section on Today. Its default selection is vitamin C, vitamin D, calcium, iron, magnesium and potassium.
+- A named section on Today. Its default selection is fiber (added 24 Dec 2026), vitamin C, vitamin D, calcium, iron, magnesium and potassium.
 - **People can choose which nutrients appear in it.**
 - Goal-relevant nutrients come first, once the product owner has approved which nutrients each goal highlights and the evidence for them.
 - The full nutrient list is always reachable, and nutrient details never need Settings.
@@ -100,6 +101,15 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
 - **My Menu:** a deleted item leaves My Menu. Past entries stay, and saved meals and recipes that use it keep working.
 - **Meal categories can be deleted safely**, as well as created, renamed, reordered, hidden, archived and restored (F05). Past entries are never moved or removed.
 - Proposed detail, for review with the category screens: a deleted category still shows, with its name, on past days that have food in it; Delete has Undo; the last active category cannot be deleted. Archive keeps a category in the list to restore later, Delete does not.
+
+### A12 — Review tools stay in the showcase
+
+Added by the product owner on 24 Dec 2026, for the full Today build.
+
+- Layout comparison controls, demo state switches and simulation settings exist only in the design showcase. They never appear on the actual Today screen or in the production app.
+- The actual Today screen shows its populated, empty, historical and incomplete-data states by itself, from the person's own data.
+
+**Acceptance:** the app never imports the showcase; the production build contains no showcase page, control or demo state; each state is tested on the actual screen from stored entries.
 
 ---
 

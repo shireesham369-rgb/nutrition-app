@@ -1,6 +1,6 @@
 // V2 milestone 2a: the Today layouts for review (preview builds only). Checks that each meets the
 // approved rules, and with V2_LAYOUT_SCREENSHOTS=1 takes the review screenshots.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -17,7 +17,7 @@ async function open(page: Page, layout: string, state: string, more = '') {
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 for (const layout of LAYOUTS) {
-  for (const [state, more] of [...STATES.map((s) => [s, ''] as const), ['past', '&nutrients=open'], ['meal', '&nutrients=open&calories=off'], ['populated', '&targets=none'], ['populated', '&targets=range'], ['partial', '&targets=over&fiber=goal&nutrients=open']] as const) {
+  for (const [state, more] of [...STATES.map((s) => [s, ''] as const), ['past', '&nutrients=open'], ['meal', '&nutrients=open&calories=off'], ['populated', '&targets=none'], ['populated', '&targets=range'], ['partial', '&targets=over&cards=fat&nutrients=open']] as const) {
     test(`option ${layout}, ${state}${more}: accessible, 44 px targets, fits narrow screens and 200% text`, async ({ page }) => {
       await open(page, layout, state, more);
       expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
@@ -44,7 +44,7 @@ for (const layout of LAYOUTS) {
     if (layout === 'a') expect(await top('Additional nutrients')).toBeLessThan(await top('Breakfast'));
     else if (layout !== 'b') await expect(page.getByRole('region', { name: "Today's nutrition" }).getByRole('button', { name: 'Additional nutrients' })).toHaveAttribute('aria-expanded', 'false');
     else expect(await top('Additional nutrients')).toBeGreaterThan(await top('Snacks'));
-    for (const name of ['Calories', 'Protein', 'Carbs', 'Fat', 'Fiber']) await expect(page.getByRole('button', { name: `${name} details` })).toBeVisible();
+    for (const name of ['Calories', 'Protein', 'Carbs', 'Fat', ...(layout === 'd2' ? [] : ['Fiber'])]) await expect(page.getByRole('button', { name: `${name} details` })).toBeVisible();
     await open(page, layout, 'meal', '&calories=off&nutrients=open');
     await expect(page.locator('body')).not.toContainText(/kcal|calorie/i);
   });
@@ -102,45 +102,61 @@ for (const layout of ['d1', 'd2'] as const) {
     await open(page, layout, 'partial');
     await expect(card).toContainText('at least 360 kcal, unknown for 1 food');
     await expect(card).toContainText('unknown');
-    // Fiber moves into Additional nutrients, first, when it is shown by goal only.
-    await open(page, layout, 'populated', '&fiber=goal');
-    await expect(page.getByRole('button', { name: 'Fiber details' })).toBeHidden();
-    await page.getByRole('button', { name: 'Additional nutrients', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Fiber details' })).toBeVisible();
   });
 }
+
+test('option d2: fiber is in additional nutrients only, with its target and missing values', async ({ page }) => {
+  const card = page.getByRole('region', { name: "Today's nutrition" });
+  const fiber = card.getByRole('button', { name: 'Fiber details' });
+  const toggle = card.getByRole('button', { name: 'Additional nutrients', exact: true });
+  await open(page, 'd2', 'populated');
+  await expect(fiber).toBeHidden();
+  await expect(card).toContainText('Fiber, vitamin C, vitamin D and 4 more');
+  await toggle.click();
+  for (const name of ['Fiber', 'Vitamin C', 'Vitamin D', 'Calcium', 'Iron', 'Magnesium', 'Potassium']) await expect(card.getByRole('button', { name: `${name} details` })).toBeVisible();
+  await expect(card).toContainText('at least 10 g');
+  await expect(card).toContainText('Target 28 g');
+  await fiber.click();
+  await expect(page.getByRole('status')).toContainText('Opens Fiber');
+  await card.getByRole('button', { name: 'Choose nutrients' }).click();
+  await expect(page.getByRole('status')).toContainText('choose which nutrients');
+  await card.getByRole('button', { name: 'All nutrients' }).click();
+  await expect(page.getByRole('status')).toContainText('complete list');
+});
+
+test('review controls and demo data stay out of the app', () => {
+  const root = join(import.meta.dirname, '../..');
+  const files = (dir: string) => readdirSync(join(root, dir), { recursive: true, encoding: 'utf8' }).map((f) => join(dir, f));
+  // Nothing in the app imports the showcase.
+  const app = files('src').filter((f) => /\.tsx?$/.test(f) && !f.startsWith(join('src', 'showcase')));
+  expect(app.length).toBeGreaterThan(0);
+  expect(app.filter((f) => /(from|import)\s*\(?['"][^'"]*showcase\//.test(readFileSync(join(root, f), 'utf8')))).toEqual([]);
+  // The production build has no showcase page and none of its text. The preview build shows the text is there to find.
+  const built = (dir: string) => files(dir).filter((f) => /\.(js|html)$/.test(f));
+  const withControls = (dir: string) => built(dir).filter((f) => /Review controls|Layout preview with demo data|Load sample data|Try an interrupted update/.test(readFileSync(join(root, f), 'utf8')));
+  expect(withControls('dist-pr-sim').length).toBeGreaterThan(0);
+  expect(withControls('dist')).toEqual([]);
+  expect(files('dist').filter((f) => /showcase/i.test(f))).toEqual([]);
+});
 
 test('review screenshots', async ({ page }) => {
   test.skip(!process.env.V2_LAYOUT_SCREENSHOTS, 'only when asked');
   const out = join(import.meta.dirname, '../../docs/review/v2-m2a-layouts');
   mkdirSync(out, { recursive: true });
-  const [a, b, c, d1, d2] = LAYOUTS;
-  const views = [
-    ['1-logged-first-view', 'populated', '', 'Logged: what shows before scrolling'],
-    ['2-logged', 'populated', '', 'Logged: whole page'],
-    ['3-empty', 'empty', '', 'Empty: whole page'],
-    ['4-meal-open', 'meal', '', 'Lunch open: whole page'],
-    ['5-past-day', 'past', '', 'Past day with a custom meal: whole page'],
-    ['6-additional-open', 'populated', '&nutrients=open', 'Additional nutrients open: whole page'],
-    ['7-calories-hidden', 'populated', '&calories=off&nutrients=open', 'Calories hidden, additional nutrients open: whole page'],
-    ['d-1-first-view', 'populated', '', 'Logged: what shows before scrolling'],
-    ['d-2-meal-open', 'meal', '', 'Lunch open: whole page'],
-    ['d-3-empty', 'empty', '', 'Empty: whole page'],
-    ['d-4-past-day', 'past', '', 'Past day with a custom meal: whole page'],
-    ['d-5-additional-open', 'populated', '&nutrients=open', 'Additional nutrients open: whole page'],
-    ['d-6-calories-hidden', 'populated', '&calories=off', 'Calories hidden: whole page'],
-    ['d-7-no-targets', 'populated', '&targets=none', 'No targets set: whole page'],
-    ['d-8-partly-known', 'partial', '', 'Partly known and unknown values: whole page'],
-    ['d-9-in-range', 'populated', '&targets=range', 'Targets reached and in range: whole page'],
-    ['d-10-over-limit', 'populated', '&targets=over', 'Above a limit and a range: whole page'],
-    ['d-11-fiber-by-goal', 'populated', '&fiber=goal&nutrients=open', 'D1 and D2: fiber shown by goal only, in Additional nutrients'],
+  // Each sheet shows D2 only. The sheets of earlier rounds stay as they were reviewed.
+  const sheets = [
+    ['d2-1-first-view', [['Food logged', 'populated', ''], ['Nothing logged', 'empty', ''], ['Calories hidden', 'populated', '&calories=off']]],
+    ['d2-2-additional', [['Closed', 'populated', ''], ['Open', 'populated', '&nutrients=open'], ['Open, calories hidden', 'populated', '&nutrients=open&calories=off']]],
+    ['d2-3-days', [['Nothing logged', 'empty', ''], ['Lunch open', 'meal', ''], ['Past day', 'past', '']]],
+    ['d2-4-incomplete-values', [['Partly known', 'partial', ''], ['Partly known, open', 'partial', '&nutrients=open'], ['No targets, open', 'populated', '&targets=none&nutrients=open']]],
+    ['d2-5-targets', [['Below target', 'populated', '&nutrients=open'], ['Reached and in range', 'populated', '&targets=range&nutrients=open'], ['Above limits', 'populated', '&targets=over&nutrients=open']]],
+    ['d2-6-meal-cards', [['Cards show fiber', 'populated', ''], ['Cards show fat', 'populated', '&cards=fat']]],
   ] as const;
-  for (const [file, state, more, title] of views) {
-    const layouts = file.startsWith('d-') ? [c, d1, d2] : [a, b, c];
+  for (const [file, views] of sheets) {
     const shots: string[] = [];
-    for (const layout of layouts) {
+    for (const [, state, more] of views) {
       await page.setViewportSize({ width: 393, height: 852 });
-      await open(page, layout, state, more);
+      await open(page, 'd2', state, more);
       if (!file.endsWith('first-view')) await page.setViewportSize({ width: 393, height: await page.evaluate(() => document.documentElement.scrollHeight) });
       shots.push((await page.screenshot()).toString('base64'));
     }
@@ -148,8 +164,8 @@ test('review screenshots', async ({ page }) => {
     const sheet = await page.context().newPage();
     await sheet.setViewportSize({ width: 1323, height: 900 });
     await sheet.setContent(
-      `<style>body{margin:0;padding:24px;background:#fff;color:#222;font:600 18px sans-serif}div{display:flex;gap:40px}p{margin:8px 0}img{display:block;width:393px;border:1px solid #ccc}</style><p>${title}</p><div>${shots
-        .map((s, i) => `<section><p>Option ${layouts[i].toUpperCase()}</p><img src="data:image/png;base64,${s}"></section>`)
+      `<style>body{margin:0;padding:24px;background:#fff;color:#222;font:600 18px sans-serif}div{display:flex;gap:40px}p{margin:8px 0}img{display:block;width:393px;border:1px solid #ccc}</style><div>${shots
+        .map((s, i) => `<section><p>${views[i][0]}</p><img src="data:image/png;base64,${s}"></section>`)
         .join('')}</div>`,
     );
     await sheet.locator('img').last().evaluate((img: HTMLImageElement) => img.decode());

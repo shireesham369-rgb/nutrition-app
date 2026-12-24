@@ -157,9 +157,9 @@ export function MacroColumns({ rows }: { rows: readonly SummaryRow[] }) {
   );
 }
 
-/** A meal's values in columns, in the same order on every card. With calories hidden, fat takes their place. */
-export function MealValues({ nutrition, showCalories }: { nutrition: Nutrition; showCalories: boolean }) {
-  const keys: readonly NutrientKey[] = showCalories ? ['energy', 'protein', 'carbs', 'fiber'] : ['protein', 'carbs', 'fat', 'fiber'];
+/** A meal's values in columns, in the same order on every card. With calories hidden, the values that remain always include fat. */
+export function MealValues({ nutrition, last, showCalories }: { nutrition: Nutrition; last: 'fiber' | 'fat'; showCalories: boolean }) {
+  const keys: readonly NutrientKey[] = showCalories ? ['energy', 'protein', 'carbs', last] : last === 'fat' ? ['protein', 'carbs', 'fat'] : ['protein', 'carbs', 'fat', 'fiber'];
   return (
     <span className={styles.mealValues}>
       {keys.map((k) => {
