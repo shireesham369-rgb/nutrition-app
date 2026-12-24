@@ -40,9 +40,14 @@ async function matches(page: Page, name: string, fullPage = true, mask: ReturnTy
   await page.mouse.move(0, 0);
   await page.waitForTimeout(300);
   if (fullPage) {
-    const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    await page.setViewportSize({ width: 393, height: Math.max(852, height) });
-    await page.waitForTimeout(150);
+    // Again while the page still grows: stored foods can arrive after the first measurement.
+    await expect(async () => {
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: 393, height: Math.max(852, height) });
+      await page.waitForTimeout(250);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(Math.max(852, height));
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }).toPass();
   }
   await expect.soft(page).toHaveScreenshot(`${name}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01, threshold: 0.2, mask });
   await page.setViewportSize({ width: 393, height: 852 });
