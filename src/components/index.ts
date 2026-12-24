@@ -9,7 +9,7 @@ export * from './ConfirmSheet/ConfirmSheet.tsx';
 export * from './ContributionRow/ContributionRow.tsx';
 export * from './DataNote/DataNote.tsx';
 export * from './DayCell/DayCell.tsx';
-export { CalorieSummary, MacroColumns, type SummaryRow } from './DaySummary/DaySummary.tsx';
+export { CalorieSummary, MacroColumns, outcomeText, type SummaryRow } from './DaySummary/DaySummary.tsx';
 export * from './EmptyState/EmptyState.tsx';
 export * from './FocusCard/FocusCard.tsx';
 export * from './FoodLogSummary/FoodLogSummary.tsx';

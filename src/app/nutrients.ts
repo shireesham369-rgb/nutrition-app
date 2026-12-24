@@ -1,8 +1,8 @@
 // How each nutrient is named on screen (Figma wording), with their units and bar tones.
 // Calorie visibility is applied here once, so every screen hides calories the same way.
-import type { NutrientRowProps } from '../components/index.ts';
+import { outcomeText, type NutrientRowProps, type NutrientTone } from '../components/index.ts';
 import type { NutrientPart } from '../components/shared/nutrientText.ts';
-import { displayValue, NUTRIENT_KEYS, type NutrientAmount, type Nutrition, type RecipeResult, type Target } from '../nutrition/index.ts';
+import { displayValue, evaluateTarget, NUTRIENT_KEYS, type NutrientAmount, type Nutrition, type RecipeResult, type Target } from '../nutrition/index.ts';
 import { V1_NUTRIENT_COUNT, type NutrientKey } from '../nutrition/foodRecord.ts';
 
 export interface NutrientMeta {
@@ -125,13 +125,23 @@ export function goalFor(key: NutrientKey, target: Target | undefined): Pick<Nutr
   }
 }
 
-/** A Nutrient Row for a total (null = nothing logged). */
+/** The bar tokens for a day against its targets, as on Today: olive for every nutrient, so a colour never reads as a warning. */
+export const dayTone = (key: NutrientKey): NutrientTone => (key === 'energy' ? 'calories' : 'default');
+
+/** A Nutrient Row for a total (null = nothing logged). Its status is said only once the total settles it. */
+export function statusRow(key: NutrientKey, total: Nutrition | null, target: Target | undefined): NutrientRowProps {
+  const row = nutrientRow(key, total, target);
+  const status = outcomeText(evaluateTarget(total?.[key] ?? null, target ?? { type: 'none' }).outcome, row.goal);
+  return status ? { ...row, status } : row;
+}
+
+/** The same without a status, for a layout that words the outcome itself. */
 export function nutrientRow(key: NutrientKey, total: Nutrition | null, target: Target | undefined): NutrientRowProps {
   const m = NUTRIENT_META[key];
   return {
     name: m.name,
     unit: m.unit,
-    tone: m.tone,
+    tone: dayTone(key),
     value: total ? displayValue(key, total[key]) : null,
     ...goalFor(key, target),
   };

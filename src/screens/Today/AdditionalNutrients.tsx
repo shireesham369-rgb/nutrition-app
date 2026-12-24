@@ -6,7 +6,7 @@ import type { Nutrition } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
 import { updateSettings } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
-import { CORE_NUTRIENTS, DEFAULT_ADDITIONAL, NUTRIENT_GROUPS, NUTRIENT_META, nutrientRow } from '../../app/nutrients.ts';
+import { CORE_NUTRIENTS, DEFAULT_ADDITIONAL, NUTRIENT_GROUPS, NUTRIENT_META, statusRow } from '../../app/nutrients.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { useKept } from '../../app/useKept.ts';
 import shared from '../screens.module.css';
@@ -36,7 +36,7 @@ export function AdditionalNutrients({ total, onNutrient }: { total: Nutrition | 
         {keys.length ? (
           <div className={styles.rows}>
             {keys.map((k) => (
-              <NutrientRow key={k} {...nutrientRow(k, total, goals.targets[k])} onSelect={() => onNutrient(k)} />
+              <NutrientRow key={k} {...statusRow(k, total, goals.targets[k])} onSelect={() => onNutrient(k)} />
             ))}
           </div>
         ) : (

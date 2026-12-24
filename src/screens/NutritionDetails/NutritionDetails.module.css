@@ -25,7 +25,7 @@
   color: var(--text-secondary);
 }
 
-/* Frame: an 8 px bar, one segment per meal in the nutrient's colour at falling strengths. */
+/* Frame: an 8 px bar, one segment per meal at falling strengths, in the same colours as Today's bars. */
 .shares {
   display: flex;
   height: var(--size-contribution-bar-height);
@@ -39,9 +39,6 @@
   background: var(--share-colour);
 }
 
-.tone-protein { --share-colour: var(--progress-protein); }
-.tone-carbs { --share-colour: var(--progress-carbs); }
-.tone-fat { --share-colour: var(--progress-fat); }
 .tone-calories { --share-colour: var(--progress-calories); }
 .tone-default { --share-colour: var(--progress-fill); }
 

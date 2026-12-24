@@ -14,6 +14,7 @@ import {
   ScreenHeader,
   TodaysNutrition,
   type NutrientRowProps,
+  type NutrientTone,
 } from '../../components/index.ts';
 import { valueText } from '../../components/shared/nutrientText.ts';
 import { displayValue, NUTRIENT_KEYS, type NutrientAmount } from '../../nutrition/index.ts';
@@ -24,7 +25,7 @@ import { dayWords } from '../../app/dates.ts';
 import { amountText, byMeal, dayNutrition, mealNutrition, nutritionOf } from '../../app/entries.ts';
 import { TabScreen } from '../../app/Layout.tsx';
 import { dayMealIds, mealName } from '../../app/meals.ts';
-import { NUTRIENT_GROUPS, NUTRIENT_META, nutrientRow, SHOWN_NUTRIENTS, visiblePriorities } from '../../app/nutrients.ts';
+import { dayTone, NUTRIENT_GROUPS, NUTRIENT_META, SHOWN_NUTRIENTS, statusRow, visiblePriorities } from '../../app/nutrients.ts';
 import { useDateParam, useQueryParam, useBack } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import shared from '../screens.module.css';
@@ -99,8 +100,8 @@ export function NutritionDetails() {
   const meals = byMeal(all);
   const mealValue = (m: MealSlot) => (meals(m).length && selected ? (mealNutrition(all, date, m).nutrition?.[selected].value ?? 0) : -1);
   const mealOrder = dayMealIds(settings, all).sort((a, b) => mealValue(b) - mealValue(a));
-  const rows: NutrientRowProps[] = priorities.filter((k) => k !== 'energy').map((k) => nutrientRow(k, day, goals.targets[k]));
-  const calories = priorities.includes('energy') ? nutrientRow('energy', day, goals.targets.energy) : undefined;
+  const rows: NutrientRowProps[] = priorities.filter((k) => k !== 'energy').map((k) => statusRow(k, day, goals.targets[k]));
+  const calories = priorities.includes('energy') ? statusRow('energy', day, goals.targets.energy) : undefined;
   const allMacros = rows.length > 0 && priorities.filter((k) => k !== 'energy').every((k) => MACROS.has(k));
   const note = day ? dataNote(all, [...new Set([...choices, ...listed])], day) : null;
   const meta = NUTRIENT_META[selected];
@@ -142,7 +143,7 @@ export function NutritionDetails() {
             <h3 className={styles.groupLabel}>By meal · {valueText(displayValue(selected, total!), meta.unit)} total</h3>
             {/* Frame: meals ranked by what they gave, the same order in the bar; meals with nothing logged last. */}
             <MealShares
-              tone={meta.tone}
+              tone={dayTone(selected)}
               shares={mealOrder.map((m) => {
                 const t = meals(m).length ? mealNutrition(all, date, m).nutrition![selected] : null;
                 return t ? share(t, total!) : undefined;
@@ -158,7 +159,7 @@ export function NutritionDetails() {
                   name={mealName(settings, m)}
                   detail={count ? [pct(s), foods(count)].filter(Boolean).join(' · ') : 'Nothing logged'}
                   value={t ? valueText(displayValue(selected, t), meta.unit) : '—'}
-                  tone={meta.tone}
+                  tone={dayTone(selected)}
                 />
               );
             })}
@@ -166,7 +167,7 @@ export function NutritionDetails() {
             {foodRows.map(({ e, n }) => {
               const s = share(n, total!);
               const detail = [mealName(settings, e.meal), e.amount.estimated ? 'estimated' : amountText(e.amount), pct(s)].filter(Boolean).join(' · ');
-              return <ContributionRow key={e.id} name={e.snapshot.source.name} detail={detail} value={valueText(displayValue(selected, n), meta.unit)} tone={meta.tone} />;
+              return <ContributionRow key={e.id} name={e.snapshot.source.name} detail={detail} value={valueText(displayValue(selected, n), meta.unit)} tone={dayTone(selected)} />;
             })}
           </Card>
         )}
@@ -204,7 +205,7 @@ export function NutritionDetails() {
 }
 
 /** The By meal share bar from the frame: one segment per meal, in meal order. Decorative; the rows carry the values. */
-function MealShares({ shares, tone }: { shares: (number | undefined)[]; tone: string }) {
+function MealShares({ shares, tone }: { shares: (number | undefined)[]; tone: NutrientTone }) {
   if (shares.every((s) => s === undefined)) return null;
   return (
     <div className={`${styles.shares} ${styles[`tone-${tone}`]}`} aria-hidden="true">
