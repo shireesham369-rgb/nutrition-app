@@ -89,6 +89,19 @@ export const DAYS = {
       { id: 'snacks', name: 'Snacks', entries: [] },
     ],
   },
+  // Meals the person renamed, reordered and added themselves.
+  custom: {
+    dateLabel: 'Wed, 23 December',
+    title: 'Today',
+    isToday: true,
+    meals: [
+      { id: 'breakfast', name: 'Morning', entries: breakfast },
+      { id: 'pre-workout', name: 'Pre-workout', entries: [entry('banana', 126, '1 banana (126 g)'), entry('milk', 244, '1 cup (244 g)')] },
+      { id: 'lunch', name: 'Lunch', entries: lunch },
+      { id: 'late', name: 'Late evening after the night shift', entries: [], repeat: "Repeat yesterday's late evening meal" },
+      { id: 'dinner', name: 'Family dinner', entries: [] },
+    ],
+  },
   // A past day with a category the person made themselves.
   past: {
     dateLabel: 'Sat, 19 December',

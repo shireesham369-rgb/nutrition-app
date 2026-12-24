@@ -1,0 +1,538 @@
+/* Option C2. Mapped tokens and named scales only, plus the proposed nutrient colours set in colours.ts. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--size-screen-min-height);
+  background: var(--surface-page);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  padding-bottom: calc(var(--brand-spacing-spacing-scale-32) + var(--toast-space, 0px));
+}
+
+/* The olive header runs from the top of the screen and holds all of the day's nutrition. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-16);
+  border-radius: 0 0 var(--brand-corner-radius-radius-scale-24) var(--brand-corner-radius-radius-scale-24);
+  background: var(--surface-brand-muted);
+}
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  margin-left: calc(-1 * var(--brand-spacing-spacing-scale-12));
+}
+
+.date {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--brand-spacing-spacing-scale-8);
+  text-align: center;
+}
+
+.title {
+  composes: headingSection from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.choose {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-emphasis);
+}
+
+/* The title and the date are one target. */
+.choose::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  content: '';
+}
+
+.profile {
+  margin-left: auto;
+}
+
+.small {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.note {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-emphasis);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  container-type: inline-size;
+}
+
+/* Consumed | gauge | target. */
+.calories {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.side {
+  display: flex;
+  flex: 1 1 calc(5 * var(--brand-typography-font-size-16));
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.sideNumber {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.gauge {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(9 * var(--brand-typography-font-size-16));
+  max-width: 100%;
+  aspect-ratio: 136 / 120;
+}
+
+.gauge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.arcTrack,
+.arcFill {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+/* Proposed as --progress-ring-track: olive 300, which today exists only as a fill on dark olive. */
+.arcTrack {
+  stroke: var(--progress-fill-on-brand);
+}
+
+.arcFill {
+  stroke: var(--progress-calories);
+}
+
+.arcMark {
+  stroke: var(--progress-goal-mark);
+  stroke-width: 2;
+}
+
+.arcHollow {
+  fill: var(--surface-card);
+  stroke: var(--progress-calories);
+  stroke-width: 3;
+}
+
+.middle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--brand-spacing-spacing-scale-12);
+  text-align: center;
+}
+
+.focal {
+  composes: displayM from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.about {
+  font: var(--font-heading-section);
+}
+
+.noTarget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Three equal cards. */
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.macro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+  min-width: 0;
+  padding: var(--brand-spacing-spacing-scale-8);
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: var(--surface-card);
+}
+
+.macroName {
+  composes: labelButton from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.macroValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.macroNumber {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.bar {
+  position: relative;
+  height: var(--size-nutrient-bar);
+  /* At the bottom, so the three bars line up when a card has an extra line. */
+  margin-top: auto;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--track);
+}
+
+.carbs {
+  --fill: var(--progress-carbs);
+  --track: var(--progress-carbs-track);
+}
+
+.protein {
+  --fill: var(--progress-protein);
+  --track: var(--progress-protein-track);
+}
+
+.fat {
+  --fill: var(--progress-fat);
+  --track: var(--progress-fat-track);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--fill);
+}
+
+/* A total with foods missing: an open end, as the hollow marker elsewhere. */
+.barPartial {
+  border: var(--border-width-hairline) solid var(--fill);
+  background: var(--surface-card);
+}
+
+.barMark {
+  position: absolute;
+  top: calc(-1 * var(--border-width-marker));
+  bottom: calc(-1 * var(--border-width-marker));
+  width: var(--border-width-marker);
+  background: var(--progress-goal-mark);
+}
+
+.select {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: transparent;
+}
+
+.additional {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--brand-spacing-spacing-scale-8);
+}
+
+.additionalToggle {
+  flex: 1 1 calc(12 * var(--brand-typography-font-size-16));
+  min-width: 0;
+}
+
+.additionalPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+  margin: var(--brand-spacing-spacing-scale-4) 0 var(--brand-spacing-spacing-scale-8);
+  padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-12) 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: var(--surface-card);
+}
+
+.start {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--brand-spacing-spacing-scale-8));
+}
+
+.meals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-8);
+  padding: 0 var(--brand-spacing-spacing-scale-16);
+}
+
+.insight {
+  padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-16) 0;
+}
+
+.mealsHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: calc(-1 * var(--brand-spacing-spacing-scale-4));
+}
+
+.sectionTitle {
+  composes: headingSection from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.meal {
+  container: meal / inline-size;
+  padding: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-12);
+  border-radius: var(--brand-corner-radius-radius-scale-16);
+}
+
+/* icon | name | chevron or Repeat | add, then the values across the card. */
+.mealHead {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-4) var(--brand-spacing-spacing-scale-8);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--surface-accent-muted);
+  color: var(--icon-on-accent-muted);
+}
+
+.mealText {
+  min-width: 0;
+}
+
+.mealName {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.mealDetail {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.mealValues {
+  grid-column: 1 / -1;
+}
+
+.toggle {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* The whole head opens the card, except its + button. */
+.toggle::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  content: '';
+}
+
+.toggle:focus-visible,
+.choose:focus-visible {
+  outline: none;
+}
+
+.toggle:focus-visible::after,
+.choose:focus-visible::after {
+  outline: var(--border-width-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* The last column, also when nothing stands before it. */
+.above {
+  position: relative;
+  grid-column: 4;
+  grid-row: 1;
+  z-index: 1;
+}
+
+.chevron,
+.chevronOpen {
+  color: var(--icon-brand);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--brand-spacing-spacing-scale-16);
+  margin-left: calc(-1 * var(--brand-spacing-spacing-scale-8));
+}
+
+.bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
+.nav {
+  display: flex;
+  background: var(--surface-card);
+}
+
+/* Beside the tabs, so it never covers a meal. */
+.dock {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0 var(--brand-spacing-spacing-scale-16) env(safe-area-inset-bottom) var(--brand-spacing-spacing-scale-8);
+  border-top: var(--border-width-hairline) solid var(--border-accent-subtle);
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  width: var(--size-tab-indicator-width);
+  height: var(--size-tab-indicator-width);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--action-primary);
+  color: var(--icon-on-brand);
+  box-shadow: var(--elevation-medium);
+}
+
+.floating {
+  position: absolute;
+  right: var(--brand-spacing-spacing-scale-16);
+  bottom: calc(100% + var(--brand-spacing-spacing-scale-12));
+  transition:
+    transform var(--motion-duration-medium) ease-out,
+    opacity var(--motion-duration-medium) ease-out;
+}
+
+.away:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(var(--brand-spacing-spacing-scale-24));
+}
+
+/* Large text: the sides move under the gauge, and each macro takes a whole row, name left and amount right. */
+@container (max-width: 17rem) {
+  .calories {
+    gap: 0 var(--brand-spacing-spacing-scale-8);
+  }
+
+  .gauge {
+    order: -1;
+    /* The gauge takes a row of its own. */
+    margin: 0 var(--brand-spacing-spacing-scale-24);
+  }
+
+  .side {
+    flex-basis: 40%;
+  }
+
+  .macros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .macro {
+    flex-flow: row wrap;
+    align-items: baseline;
+  }
+
+  .macroName {
+    flex: 1 0 auto;
+  }
+
+  .bar {
+    flex: 0 0 100%;
+  }
+}
+
+/* Repeat goes under the name instead of squeezing it. */
+@container meal (max-width: 14rem) {
+  .repeat {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-self: start;
+    margin-left: calc(-1 * var(--brand-spacing-spacing-scale-8));
+  }
+
+  .mealText {
+    grid-column: 2 / 4;
+  }
+}
+
+/* The colour proposal. */
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+  padding: var(--brand-spacing-spacing-scale-16);
+  background: var(--surface-page);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--brand-spacing-spacing-scale-12);
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.chip {
+  height: var(--brand-spacing-spacing-scale-24);
+  border-radius: var(--brand-corner-radius-radius-scale-8);
+}

@@ -6,8 +6,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const PAGE = '/nutrition-app/pr-preview/pr-1/showcase/today/';
-const LAYOUTS = ['a', 'b', 'c', 'd1', 'd2'] as const;
-const STATES = ['populated', 'empty', 'meal', 'past', 'partial'] as const;
+const LAYOUTS = ['a', 'b', 'c', 'c2', 'd1', 'd2'] as const;
+const STATES = ['populated', 'empty', 'meal', 'past', 'partial', 'custom'] as const;
 
 async function open(page: Page, layout: string, state: string, more = '') {
   await page.goto(`${PAGE}?layout=${layout}&state=${state}&controls=off${more}`);
@@ -44,7 +44,7 @@ for (const layout of LAYOUTS) {
     if (layout === 'a') expect(await top('Additional nutrients')).toBeLessThan(await top('Breakfast'));
     else if (layout !== 'b') await expect(page.getByRole('region', { name: "Today's nutrition" }).getByRole('button', { name: 'Additional nutrients' })).toHaveAttribute('aria-expanded', 'false');
     else expect(await top('Additional nutrients')).toBeGreaterThan(await top('Snacks'));
-    for (const name of ['Calories', 'Protein', 'Carbs', 'Fat', ...(layout === 'd2' ? [] : ['Fiber'])]) await expect(page.getByRole('button', { name: `${name} details` })).toBeVisible();
+    for (const name of ['Calories', 'Protein', 'Carbs', 'Fat', ...(layout === 'd2' || layout === 'c2' ? [] : ['Fiber'])]) await expect(page.getByRole('button', { name: `${name} details` })).toBeVisible();
     await open(page, layout, 'meal', '&calories=off&nutrients=open');
     await expect(page.locator('body')).not.toContainText(/kcal|calorie/i);
   });
@@ -124,6 +124,110 @@ test('option d2: fiber is in additional nutrients only, with its target and miss
   await expect(page.getByRole('status')).toContainText('complete list');
 });
 
+test.describe('option c2, the refined option c', () => {
+  const header = (page: Page) => page.getByRole('region', { name: "Today's nutrition" });
+
+  test('the first two meal cards are in the first view, whole, on typical and short phones', async ({ page }) => {
+    for (const [width, height, states] of [[393, 852, ['populated', 'empty', 'custom', 'partial', 'past']], [390, 740, ['populated', 'empty', 'custom']], [360, 740, ['populated', 'empty']]] as const) {
+      await page.setViewportSize({ width, height });
+      for (const state of states) {
+        await open(page, 'c2', state);
+        const nav = (await page.getByRole('navigation').boundingBox())!.y;
+        const second = await page.getByRole('region', { name: 'Meals', exact: true }).getByRole('region').nth(1).boundingBox();
+        expect(second!.y + second!.height, `${width}×${height} ${state}`).toBeLessThanOrEqual(nav);
+      }
+    }
+  });
+
+  test('says what is eaten, left and aimed for, in every case', async ({ page }) => {
+    const card = header(page);
+    await open(page, 'c2', 'populated');
+    await expect(card).toContainText('Calories: consumed about 1,055 kcal, estimated. Target 2,400 kcal. Remaining: about 1,345 kcal.');
+    await expect(card).not.toContainText(/below|not reached|above|exercise|burned/i);
+    await open(page, 'c2', 'empty');
+    await expect(card).toContainText('consumed no entries. Target 2,400 kcal. Remaining: 2,400 kcal.');
+    await open(page, 'c2', 'partial');
+    await expect(card).toContainText('consumed at least 360 kcal, unknown for 1 food. Target 2,400 kcal. Remaining: up to 2,040 kcal.');
+    await expect(card).toContainText('1 food unknown');
+    await open(page, 'c2', 'populated', '&targets=over');
+    await expect(card).toContainText('Limit 1,000 kcal. Above limit: about 55 kcal.');
+    await expect(card).toContainText('Above range');
+    await open(page, 'c2', 'populated', '&targets=range');
+    await expect(card).toContainText('Range 900–1,200 kcal. In range: about 145 kcal left.');
+    await expect(card).toContainText('Target reached');
+    await open(page, 'c2', 'populated', '&targets=none');
+    await expect(card).toContainText('Calories: about 1,055 kcal, estimated. No target set.');
+    await expect(card.locator('[class*="arc"], [class*="bar"]')).toHaveCount(0);
+  });
+
+  test('hiding calories gives their space back', async ({ page }) => {
+    await open(page, 'c2', 'populated');
+    const shown = (await header(page).boundingBox())!.height;
+    await open(page, 'c2', 'populated', '&calories=off');
+    expect((await header(page).boundingBox())!.height).toBeLessThan(shown - 100);
+  });
+
+  test('additional nutrients open inside the header and leave the meal cards alone', async ({ page }) => {
+    await open(page, 'c2', 'populated');
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    await expect(header(page)).toContainText('Fiber, vitamins & minerals');
+    await expect(button('Fiber details')).toBeHidden();
+    await button('Breakfast').click();
+    await button('Additional nutrients').click();
+    for (const name of ['Fiber', 'Vitamin C', 'Vitamin D', 'Calcium', 'Iron', 'Magnesium', 'Potassium']) await expect(header(page).getByRole('button', { name: `${name} details` })).toBeVisible();
+    await expect(button('Breakfast')).toHaveAttribute('aria-expanded', 'true');
+    await expect(button('Lunch')).toHaveAttribute('aria-expanded', 'false');
+    await button('Additional nutrients').click();
+    await expect(button('Breakfast')).toHaveAttribute('aria-expanded', 'true');
+    await button('All nutrients').click();
+    await expect(page.getByRole('status')).toContainText('complete list');
+  });
+
+  test('meal cards show fat and fiber, and add, repeat, save and open foods', async ({ page }) => {
+    await open(page, 'c2', 'meal');
+    const lunch = page.getByRole('region', { name: 'Lunch' });
+    await expect(lunch).toContainText(/kcal.*carbs.*protein.*fat.*fiber/);
+    const said = page.getByRole('status');
+    for (const [press, says] of [[lunch.getByRole('button', { name: /Brown rice/ }), 'Delete with Undo'], [lunch.getByRole('button', { name: 'Save as meal' }), 'save to My Menu'], [lunch.getByRole('button', { name: 'Add food to Lunch' }), 'add food to Lunch'], [page.getByRole('button', { name: "Repeat yesterday's dinner" }), 'reviewed before adding'], [page.getByRole('button', { name: 'Manage meals' }), 'meal categories']] as const) {
+      await press.click();
+      await expect(said).toContainText(says);
+    }
+  });
+
+  test('the docked Add button never covers a meal; the floating one steps aside while scrolling down', async ({ page }) => {
+    await open(page, 'c2', 'populated');
+    const add = page.getByRole('button', { name: 'Log food', exact: true });
+    expect((await add.boundingBox())!.y).toBeGreaterThanOrEqual((await page.getByRole('navigation').boundingBox())!.y - 1);
+    await add.click();
+    await expect(page.getByRole('status')).toContainText('Opens search');
+    await open(page, 'c2', 'meal', '&add=floating');
+    await expect(add).toHaveCSS('opacity', '1');
+    await page.evaluate(() => window.scrollTo(0, 120));
+    await expect(add).toHaveCSS('opacity', '0');
+    await page.evaluate(() => window.scrollTo(0, 60));
+    await expect(add).toHaveCSS('opacity', '1');
+    // At the very end it is back, with everything readable above it.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(add).toHaveCSS('opacity', '1');
+  });
+
+  test('larger text stacks the cards and cuts nothing off', async ({ page }) => {
+    for (const state of ['populated', 'partial', 'custom']) {
+      await open(page, 'c2', state, '&text=large&nutrients=open');
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+      const cut = await header(page).evaluate((el) => [...el.querySelectorAll<HTMLElement>('[class*="macro"], [class*="side"]')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').map((x) => x.textContent));
+      expect(cut).toEqual([]);
+    }
+  });
+
+  test('the color proposal is accessible', async ({ page }) => {
+    await page.goto(`${PAGE}?view=colours`);
+    await expect(page.getByRole('heading', { name: 'Nutrient color proposal' })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+});
+
 test('review controls and demo data stay out of the app', () => {
   const root = join(import.meta.dirname, '../..');
   const files = (dir: string) => readdirSync(join(root, dir), { recursive: true, encoding: 'utf8' }).map((f) => join(dir, f));
@@ -143,21 +247,21 @@ test('review screenshots', async ({ page }) => {
   test.skip(!process.env.V2_LAYOUT_SCREENSHOTS, 'only when asked');
   const out = join(import.meta.dirname, '../../docs/review/v2-m2a-layouts');
   mkdirSync(out, { recursive: true });
-  // Each sheet shows D2 only. The sheets of earlier rounds stay as they were reviewed.
+  // Each sheet shows C2 only. The sheets of earlier rounds stay as they were reviewed.
   const sheets = [
-    ['d2-1-first-view', [['Food logged', 'populated', ''], ['Nothing logged', 'empty', ''], ['Calories hidden', 'populated', '&calories=off']]],
-    ['d2-2-additional', [['Closed', 'populated', ''], ['Open', 'populated', '&nutrients=open'], ['Open, calories hidden', 'populated', '&nutrients=open&calories=off']]],
-    ['d2-3-days', [['Nothing logged', 'empty', ''], ['Lunch open', 'meal', ''], ['Past day', 'past', '']]],
-    ['d2-4-incomplete-values', [['Partly known', 'partial', ''], ['Partly known, open', 'partial', '&nutrients=open'], ['No targets, open', 'populated', '&targets=none&nutrients=open']]],
-    ['d2-5-targets', [['Below target', 'populated', '&nutrients=open'], ['Reached and in range', 'populated', '&targets=range&nutrients=open'], ['Above limits', 'populated', '&targets=over&nutrients=open']]],
-    ['d2-6-meal-cards', [['Cards show fiber', 'populated', ''], ['Cards show fat', 'populated', '&cards=fat']]],
+    ['c2-1-first-view', [['Populated Today', 'populated', ''], ['Empty Today', 'empty', ''], ['Calories hidden', 'populated', '&calories=off']]],
+    ['c2-2-days-and-meals', [['Expanded meal', 'meal', ''], ['Historical date', 'past', ''], ['Custom meal categories', 'custom', '']]],
+    ['c2-3-nutrients', [['Additional nutrients expanded', 'populated', '&nutrients=open'], ['Estimated and incomplete', 'partial', '&nutrients=open'], ['No nutrition targets', 'populated', '&targets=none']]],
+    ['c2-4-targets-and-text', [['In range, target reached', 'populated', '&targets=range'], ['Above limits', 'populated', '&targets=over'], ['Larger text', 'populated', '&text=large']]],
+    ['c2-5-choices', [['Add beside the tabs (recommended)', 'populated', ''], ['Floating Add', 'populated', '&add=floating'], ['Olive bars only', 'populated', '&colours=existing']]],
+    ['c2-6-colors', [['Color proposal', 'populated', '&view=colours'], ['Proposed colors', 'populated', ''], ['Slightly darker (recommended)', 'populated', '&colours=adjusted']]],
   ] as const;
   for (const [file, views] of sheets) {
     const shots: string[] = [];
     for (const [, state, more] of views) {
       await page.setViewportSize({ width: 393, height: 852 });
-      await open(page, 'd2', state, more);
-      if (!file.endsWith('first-view')) await page.setViewportSize({ width: 393, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+      await open(page, 'c2', state, more);
+      if (!/first-view|choices/.test(file)) await page.setViewportSize({ width: 393, height: await page.evaluate(() => document.documentElement.scrollHeight) });
       shots.push((await page.screenshot()).toString('base64'));
     }
     // Side by side, each at its own 393 px width.

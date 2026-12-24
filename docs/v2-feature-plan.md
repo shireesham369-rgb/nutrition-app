@@ -46,8 +46,8 @@ Preferred information architecture:
 
 ### A4 — Core nutrition is always shown
 
-- **Changed by the product owner on 24 Dec 2026:** the core nutrients in Today's nutrition are calories, protein, carbohydrates and fat. Fiber moves to Additional Nutrients (A8) and has no permanent row in the summary. This replaces "fiber" as a core nutrient in the Today overview below (F03).
-- Core nutrient totals (calories, protein, carbohydrates, fat) show even when the person has chosen no priority nutrients.
+- **Changed by the product owner on 24 Dec 2026:** the core nutrients in Today's nutrition are calories, carbohydrates, protein and fat, in that order. Fiber moves to Additional Nutrients (A8) and has no permanent row in the summary. This replaces "fiber" as a core nutrient in the Today overview below (F03).
+- Core nutrient totals (calories, carbohydrates, protein, fat) show even when the person has chosen no priority nutrients.
 - Calorie visibility is respected: when it is off, calories are left out here too.
 - Personalization highlights relevant nutrients. It never hides other nutrition information.
 
@@ -71,9 +71,10 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
   - Option B: core nutrition, meal cards, Additional Nutrients.
   - Option C (grouping approved as the preferred structure, 23 Dec 2026; the full screen is not approved): one Today's nutrition card holds core nutrition, the All nutrients link, a subtle divider and a compact Additional Nutrients section. Meal cards, Manage meals and the supportive insight follow.
   - Options D1 and D2: Option C's structure with a clearer nutrition summary. D1 shows calories as a ring, D2 as a large number over a bar. Both put protein, carbs and fat side by side and show meal card values in columns. **D2 is preferred (24 Dec 2026)**, with fiber in Additional Nutrients. The full build was approved from its updated preview.
+  - Option C2 (**for review**, 24 Dec 2026): a refined Option C asked for by the product owner. One olive header holds the date, a calorie gauge with what remains, three macro cards and Additional Nutrients; compact meal cards with icons follow. It is a layout only, in the showcase. The working Today screen stays on D2, and nothing is built from C2 until it is approved. Its nutrient colours, icons and Add button are proposals too (`docs/review/v2-m2a-layouts/README.md`).
 - Progress marks are never red only because a target has not been reached yet.
 - Nutrition details uses the same bar colours and outcome wording as Today (24 Dec 2026).
-- Meal cards show calories, protein, carbs and fat, like the summary (decided 24 Dec 2026).
+- Meal cards show calories, protein, carbs and fat, like the summary (decided 24 Dec 2026). The product owner has since asked to keep fiber in meal summaries: C2 shows calories, carbs, protein, fat and fiber.
 - In Options C, D1 and D2, Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
 - Users then try the working preview (A3). Nothing merges without the product owner's approval.
 
