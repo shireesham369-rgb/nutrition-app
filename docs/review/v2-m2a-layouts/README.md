@@ -1,7 +1,7 @@
 # V2 milestone 2a: Today layouts
 
-393 CSS px viewport, deviceScaleFactor 2, Chromium, demo data. The `c2-` files show the layout under review. The `d2-` files show the layout the working Today screen uses. The others are earlier rounds, kept as they were reviewed on 23 Dec 2026: files 1 to 7 compare Options A, B and C, and files d-1 to d-11 compare C, D1 and D2. There is
-no Figma frame for Today: all are built from the components of the Home and Log frames. The `c2-` files are made with
+393 CSS px viewport, deviceScaleFactor 2, Chromium, demo data. The `c3-` files show the layout under review, and the `c2-` files the round before it. The `d2-` files show the layout the working Today screen uses. The others are earlier rounds, kept as they were reviewed on 23 Dec 2026: files 1 to 7 compare Options A, B and C, and files d-1 to d-11 compare C, D1 and D2. There is
+no Figma frame for Today: all are built from the components of the Home and Log frames. The `c3-` files are made with
 `npm run build && npm run build:pr-sim && V2_LAYOUT_SCREENSHOTS=1 npx playwright test today-layouts`.
 
 - **Option A:** core nutrition, Additional nutrients, meal cards.
@@ -9,7 +9,37 @@ no Figma frame for Today: all are built from the components of the Home and Log 
 - **Option C:** core and Additional nutrients in one card, then meal cards. The approved grouping.
 - **Option D1:** as C, with calories as a ring, and protein, carbs and fat in three columns.
 - **Option D2:** as D1, with calories as a large number over a full-width bar. **Built as the working screen (24 Dec 2026)**, with fiber moved into Additional nutrients.
-- **Option C2:** the refined Option C, for review. One olive header holds the date, a calorie gauge, three macro cards and Additional nutrients. Compact meal cards follow.
+- **Option C2:** the refined Option C. One olive header holds the date, a calorie gauge, three macro cards and Additional nutrients. Compact meal cards follow.
+
+- **Option C3:** a calmer C2, for review. A sage gradient fades into the page, sections have more room, and a collapsed meal shows only its calories.
+
+| Option C3 | States |
+|---|---|
+| `c3-1-first-view.png` | Before scrolling: populated, empty, calories hidden |
+| `c3-2-meals.png` | The whole page, an expanded meal, and all nutrients of that meal |
+| `c3-3-nutrients.png` | Additional nutrients expanded, incomplete data, no targets |
+| `c3-4-days-and-targets.png` | Historical date, custom meals, range and target reached, above limits |
+| `c3-5-text-and-sizes.png` | Larger text (150%), 360 px and 320 px wide |
+| `c3-6-background.png` | Warm white page, or neutral |
+
+### Proposed with C3, not approved
+
+**Gradient**, top to bottom behind the nutrition section. The stops are existing palette colours, so only the mapped names are new:
+
+| Stop | Color | Proposed token |
+|---|---|---|
+| 0% | olive 100, `#E7EBDC` | `--surface-nutrition-start` |
+| 55% | olive 50, `#F4F6EF` | `--surface-nutrition-middle` |
+| 100% | the page, `#FCF5F0` | `--surface-page` (exists) |
+
+**Nutrient colors:** the darker set. Carbs `#A3773A` on `#F2E9DA` (3.31:1), protein `#78864B` on `#E7EBDB` (3.25:1), fat `#AF6E56` on `#F4E5DE` (3.29:1).
+They would become `--progress-carbs`, `--progress-protein`, `--progress-fat` and their `-track` names. The new hexes also need Brand and Alias entries.
+
+**Calorie ring:** olive 700 on olive 200, so `--progress-calories` would move from olive 900 to olive 700, with a new `--progress-ring-track`.
+
+**Components:** `CalorieGauge`, `MacroCard`, `MealIcon`, `AddButton`, and a smaller `FocusCard` variant.
+
+**Two words added to macro cards**, because the numbers alone would mislead: "limit" for an upper limit and "at least" for a partial total. A card also says "Above limit" or "Above range" once that happens.
 
 | Option C2 | States |
 |---|---|

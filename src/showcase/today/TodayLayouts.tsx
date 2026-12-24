@@ -27,15 +27,16 @@ import { ColourProposal } from './ColourProposal.tsx';
 import type { Colours } from './colours.ts';
 import { Insight, TABS } from './parts.tsx';
 import { CalorieRing } from './summary.tsx';
+import { TodayC3, type Page as PageColour } from './TodayC3.tsx';
 import { TodayC2, type AddStyle, type MealSummary } from './TodayC2.tsx';
 import styles from './today.module.css';
 
-const LAYOUTS = ['a', 'b', 'c', 'c2', 'd1', 'd2'] as const;
+const LAYOUTS = ['a', 'b', 'c', 'c2', 'c3', 'd1', 'd2'] as const;
 const STATES = ['populated', 'empty', 'meal', 'past', 'partial', 'custom'] as const;
-type Layout = Exclude<(typeof LAYOUTS)[number], 'c2'>;
+type Layout = Exclude<(typeof LAYOUTS)[number], 'c2' | 'c3'>;
 type State = (typeof STATES)[number];
 
-const STATE_LABELS: Record<State, string> = { populated: 'Logged', empty: 'Empty', meal: 'Meal', past: 'Past', partial: 'Partial', custom: 'Custom' };
+const STATE_LABELS: Record<State, string> = { populated: 'Full', empty: 'Empty', meal: 'Meal', past: 'Past', partial: 'Partial', custom: 'Own' };
 
 /** Options A, B, C and D1, kept as they were reviewed. D2 shows calories, protein, carbs and fat only (A4). */
 const CORE = ['protein', 'carbs', 'fat', 'fiber'] as const satisfies readonly NutrientKey[];
@@ -59,7 +60,7 @@ function oneOf<T extends string>(value: string | null, options: readonly T[], ot
 /** The review page: a strip of controls that is not part of the design, then the chosen layout. */
 export function TodayLayouts() {
   const params = new URLSearchParams(window.location.search);
-  const [layout, setLayout] = useState<(typeof LAYOUTS)[number]>(oneOf(params.get('layout'), LAYOUTS, 'c2'));
+  const [layout, setLayout] = useState<(typeof LAYOUTS)[number]>(oneOf(params.get('layout'), LAYOUTS, 'c3'));
   const [state, setState] = useState<State>(oneOf(params.get('state'), STATES, 'populated'));
   const [calories, setCalories] = useState(params.get('calories') === 'off' ? 'off' : 'on');
   const [nutrients, setNutrients] = useState(params.get('nutrients') === 'open' ? 'open' : 'closed');
@@ -67,6 +68,7 @@ export function TodayLayouts() {
   const [cards, setCards] = useState<MealSummary>(oneOf(params.get('cards'), ['both', 'fiber', 'fat'], 'both'));
   const [colours, setColours] = useState<Colours>(oneOf(params.get('colours'), ['proposed', 'adjusted', 'existing'], 'proposed'));
   const [add, setAdd] = useState<AddStyle>(oneOf(params.get('add'), ['docked', 'floating'], 'docked'));
+  const [page, setPage] = useState<PageColour>(oneOf(params.get('page'), ['warm', 'neutral'], 'warm'));
   const [text, setText] = useState<'normal' | 'large'>(oneOf(params.get('text'), ['normal', 'large'], 'normal'));
   const [view] = useState(params.get('view'));
   const controls = params.get('controls') !== 'off';
@@ -75,9 +77,9 @@ export function TodayLayouts() {
 
   // The address always opens the view that is showing, so it can be shared.
   useEffect(() => {
-    const next = new URLSearchParams({ layout, state, ...(nutrients === 'open' && { nutrients }), ...(calories === 'off' && { calories }), ...(targets !== 'set' && { targets }), ...(cards !== 'both' && { cards }), ...(colours !== 'proposed' && { colours }), ...(add !== 'docked' && { add }), ...(text === 'large' && { text }), ...(!controls && { controls: 'off' }), ...(view && { view }) });
+    const next = new URLSearchParams({ layout, state, ...(nutrients === 'open' && { nutrients }), ...(calories === 'off' && { calories }), ...(targets !== 'set' && { targets }), ...(cards !== 'both' && { cards }), ...(colours !== 'proposed' && { colours }), ...(add !== 'docked' && { add }), ...(page === 'neutral' && { page }), ...(text === 'large' && { text }), ...(!controls && { controls: 'off' }), ...(view && { view }) });
     window.history.replaceState(null, '', `?${next}`);
-  }, [layout, state, nutrients, calories, targets, cards, colours, add, text, controls, view]);
+  }, [layout, state, nutrients, calories, targets, cards, colours, add, page, text, controls, view]);
   useEffect(() => setToasts([]), [layout, state]);
   // As a phone set to large text: every size is in rem, so the whole page grows.
   useEffect(() => {
@@ -100,7 +102,7 @@ export function TodayLayouts() {
     <div className={styles.page}>
       {controls && (
         <aside className={styles.controls} aria-label="Review controls">
-          <p className={styles.note}>Layout preview with demo data. Buttons say what they will do; nothing is saved. C2 is the refined Option C.</p>
+          <p className={styles.note}>Layout preview with demo data. Buttons say what they will do; nothing is saved. C3 is the calmer C2.</p>
           <SegmentedControl label="Layout" options={LAYOUTS.map((value) => ({ value, label: value.toUpperCase() }))} value={layout} onChange={setLayout} />
           <SegmentedControl label="State" options={STATES.map((value) => ({ value, label: STATE_LABELS[value] }))} value={state} onChange={setState} />
           <details className={styles.more}>
@@ -112,6 +114,7 @@ export function TodayLayouts() {
             <SegmentedControl label="Meal cards (D1 and D2 show fiber or fat)" options={[{ value: 'both', label: 'Fat and fiber' }, { value: 'fiber', label: 'Fiber' }, { value: 'fat', label: 'Fat' }]} value={cards} onChange={setCards} />
             <SegmentedControl label="C2 nutrient colors" options={[{ value: 'proposed', label: 'Proposed' }, { value: 'adjusted', label: 'Darker' }, { value: 'existing', label: 'Olive only' }]} value={colours} onChange={setColours} />
             <SegmentedControl label="C2 Add button" options={[{ value: 'docked', label: 'Beside the tabs' }, { value: 'floating', label: 'Floating' }]} value={add} onChange={setAdd} />
+            <SegmentedControl label="C3 page background" options={[{ value: 'warm', label: 'Warm white' }, { value: 'neutral', label: 'Neutral' }]} value={page} onChange={setPage} />
             <a className={styles.moreLabel} href="?view=colours">
               See the nutrient color proposal
             </a>
@@ -121,6 +124,8 @@ export function TodayLayouts() {
       {/* A new state starts from its own open and closed cards; switching layouts keeps them. */}
       {layout === 'c2' ? (
         <TodayC2 key={state} {...today} mealSummary={cards} colours={colours} add={add} />
+      ) : layout === 'c3' ? (
+        <TodayC3 key={state} {...today} page={page} />
       ) : (
         <Today key={state} {...today} layout={layout} cardsShow={cards === 'fat' ? 'fat' : 'fiber'} />
       )}

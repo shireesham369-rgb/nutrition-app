@@ -1,0 +1,588 @@
+/* Option C3. Mapped tokens and named scales only, plus the proposals: nutrient colours (colours.ts) and the
+   nutrition gradient, whose stops are existing palette colours. */
+.screen {
+  /* Proposed as --surface-nutrition-start, --surface-nutrition-middle and the page itself. */
+  --nutrition-start: var(--alias-color-primary-muted);
+  --nutrition-middle: var(--alias-color-primary-subtle);
+  --page: var(--surface-page);
+
+  display: flex;
+  flex-direction: column;
+  min-height: var(--size-screen-min-height);
+  background: var(--page);
+}
+
+.neutral {
+  --page: var(--alias-color-neutral-subtle);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-24);
+  padding-bottom: calc(var(--brand-spacing-spacing-scale-32) + var(--toast-space, 0px));
+}
+
+.nutrition {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-16) 0;
+  background: linear-gradient(to bottom, var(--nutrition-start) 0%, var(--nutrition-middle) 55%, var(--page) 100%);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.topActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.date {
+  position: relative;
+  min-width: 0;
+}
+
+.title,
+.sectionTitle {
+  composes: headingSection from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.choose {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+/* The title and the date are one target. */
+.choose::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  content: '';
+}
+
+.small {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.detail {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+  container-type: inline-size;
+}
+
+.incomplete {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  margin-top: calc(-1 * var(--brand-spacing-spacing-scale-4));
+  color: var(--text-emphasis);
+}
+
+.calories {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.side {
+  display: flex;
+  flex: 1 1 calc(3.5 * var(--brand-typography-font-size-16));
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.sideNumber {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.gauge {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(10 * var(--brand-typography-font-size-16));
+  max-width: 100%;
+  aspect-ratio: 160 / 142;
+}
+
+.gauge svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.arcTrack,
+.arcFill {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+/* Proposed as --progress-ring-track. */
+.arcTrack {
+  stroke: var(--progress-range);
+}
+
+.arcFill {
+  stroke: var(--progress-fill);
+}
+
+.arcMark {
+  stroke: var(--progress-goal-mark);
+  stroke-width: 2;
+}
+
+.arcHollow {
+  fill: var(--surface-card);
+  stroke: var(--progress-fill);
+  stroke-width: 3;
+}
+
+.middle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--brand-spacing-spacing-scale-8);
+  text-align: center;
+}
+
+.focal {
+  composes: displayM from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.noTarget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--brand-spacing-spacing-scale-8) 0;
+  text-align: center;
+}
+
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.macro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+  min-width: 0;
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-8);
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: var(--surface-card);
+}
+
+.macroHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.macroName {
+  composes: labelButton from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.macroValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.macroNumber {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.above {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-emphasis);
+}
+
+.bar {
+  position: relative;
+  height: var(--size-nutrient-bar);
+  /* At the bottom, so the three bars line up. */
+  margin-top: auto;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--track);
+}
+
+.carbs {
+  --fill: var(--progress-carbs);
+  --track: var(--progress-carbs-track);
+}
+
+.protein {
+  --fill: var(--progress-protein);
+  --track: var(--progress-protein-track);
+}
+
+.fat {
+  --fill: var(--progress-fat);
+  --track: var(--progress-fat-track);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--fill);
+}
+
+/* A partial total: an open end, as the hollow marker elsewhere. */
+.barPartial {
+  border: var(--border-width-hairline) solid var(--fill);
+  background: var(--surface-card);
+}
+
+.barMark {
+  position: absolute;
+  top: calc(-1 * var(--border-width-marker));
+  bottom: calc(-1 * var(--border-width-marker));
+  width: var(--border-width-marker);
+  background: var(--progress-goal-mark);
+}
+
+.select {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: transparent;
+}
+
+.additional {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--brand-spacing-spacing-scale-16);
+}
+
+.additionalToggle {
+  position: relative;
+}
+
+.additionalName {
+  composes: titleCard from '../../tokens/typography.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-4);
+  color: var(--text-primary);
+}
+
+/* Quieter than the title: it leaves the screen, the title opens in place. */
+.viewAll {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  min-width: var(--size-touch-target);
+  min-height: var(--size-touch-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-emphasis);
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: var(--brand-spacing-spacing-scale-4);
+}
+
+.additionalPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+  margin-top: var(--brand-spacing-spacing-scale-12);
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-16) var(--brand-spacing-spacing-scale-4);
+  border-radius: var(--brand-corner-radius-radius-scale-16);
+  background: var(--surface-card);
+}
+
+.flushStart {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--brand-spacing-spacing-scale-8));
+}
+
+.flushEnd {
+  margin-right: calc(-1 * var(--brand-spacing-spacing-scale-8));
+}
+
+.meals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-12);
+  padding: 0 var(--brand-spacing-spacing-scale-16);
+}
+
+.mealsHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.meal {
+  container: meal / inline-size;
+  padding: var(--brand-spacing-spacing-scale-12);
+  border-radius: var(--brand-corner-radius-radius-scale-16);
+}
+
+.mealHead {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--brand-spacing-spacing-scale-12);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--surface-accent-muted);
+  color: var(--icon-on-accent-muted);
+}
+
+.mealText {
+  min-width: 0;
+}
+
+.mealName {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.toggle {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* The whole head opens the card, except its + button. */
+.toggle::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  content: '';
+}
+
+.toggle:focus-visible,
+.choose:focus-visible {
+  outline: none;
+}
+
+.toggle:focus-visible::after,
+.choose:focus-visible::after {
+  outline: var(--border-width-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* The last column, also when nothing stands before it. */
+.mealAdd {
+  position: relative;
+  z-index: 1;
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.chevron,
+.chevronOpen {
+  color: var(--icon-default);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.mealBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+  padding-top: var(--brand-spacing-spacing-scale-16);
+}
+
+.foods {
+  padding-top: var(--brand-spacing-spacing-scale-4);
+  border-top: var(--border-width-hairline) solid var(--border-accent-subtle);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--brand-spacing-spacing-scale-16);
+  margin-left: calc(-1 * var(--brand-spacing-spacing-scale-8));
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-16);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+  padding: var(--brand-spacing-spacing-scale-16);
+  border-radius: var(--brand-corner-radius-radius-scale-16);
+  background: var(--surface-card);
+}
+
+/* Softer and smaller than the V1 focus card. */
+.insight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--brand-spacing-spacing-scale-4);
+  margin: 0 var(--brand-spacing-spacing-scale-16);
+  padding: var(--brand-spacing-spacing-scale-16);
+  border-radius: var(--brand-corner-radius-radius-scale-16);
+  background: var(--surface-accent-muted);
+}
+
+.insightEyebrow {
+  composes: captionMedium from '../../tokens/typography.module.css';
+  color: var(--text-on-focus-secondary);
+}
+
+.insightText {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-on-focus);
+}
+
+.insightSupport {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  color: var(--text-on-focus-secondary);
+}
+
+.insightAction {
+  composes: labelButton from '../../tokens/typography.module.css';
+  min-height: var(--size-touch-target);
+  margin: 0 0 calc(-1 * var(--brand-spacing-spacing-scale-12));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-on-focus-secondary);
+  text-decoration: underline;
+}
+
+.nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  background: var(--surface-card);
+}
+
+/* Beside the tabs, outside their list: an action, not a fourth tab. */
+.dock {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0 var(--brand-spacing-spacing-scale-16) env(safe-area-inset-bottom) var(--brand-spacing-spacing-scale-8);
+  border-top: var(--border-width-hairline) solid var(--border-accent-subtle);
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  width: var(--brand-spacing-spacing-scale-48);
+  height: var(--brand-spacing-spacing-scale-48);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--action-primary);
+  color: var(--icon-on-brand);
+}
+
+/* Large text: the sides move under the gauge, and each macro takes a row, name left and amount right. */
+@container (max-width: 17rem) {
+  .calories {
+    gap: 0 var(--brand-spacing-spacing-scale-8);
+  }
+
+  .gauge {
+    order: -1;
+    /* The gauge takes a row of its own. */
+    margin: 0 var(--brand-spacing-spacing-scale-24);
+  }
+
+  .side {
+    flex-basis: 40%;
+  }
+
+  .macros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .macro {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: var(--brand-spacing-spacing-scale-12);
+  }
+
+  .macroHead {
+    gap: 0 var(--brand-spacing-spacing-scale-8);
+  }
+
+  .bar {
+    flex: 0 0 100%;
+  }
+}
+
+/* Repeat goes under the name instead of squeezing it. */
+@container meal (max-width: 17rem) {
+  .repeat {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-self: start;
+    margin-left: calc(-1 * var(--brand-spacing-spacing-scale-8));
+  }
+
+  .mealHead:has(.repeat) .mealText {
+    grid-column: 2 / 4;
+  }
+}

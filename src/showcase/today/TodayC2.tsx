@@ -14,7 +14,7 @@ import { MealIcon } from './mealIcons.tsx';
 import { Insight, TABS } from './parts.tsx';
 import styles from './c2.module.css';
 
-const ADDITIONAL = ['fiber', 'vitaminC', 'vitaminD', 'calcium', 'iron', 'magnesium', 'potassium'] as const satisfies readonly NutrientKey[];
+export const ADDITIONAL = ['fiber', 'vitaminC', 'vitaminD', 'calcium', 'iron', 'magnesium', 'potassium'] as const satisfies readonly NutrientKey[];
 export type MealSummary = 'both' | 'fiber' | 'fat';
 export type AddStyle = 'docked' | 'floating';
 
@@ -104,16 +104,16 @@ export function TodayC2({ day, openMeal, nutrientsOpen, onNutrientsOpen, showCal
   );
 }
 
-interface PartProps {
+export interface PartProps {
   value: DisplayValue | null;
   goal: NutrientGoal | undefined;
   outcome: TargetOutcome;
   onSelect: () => void;
 }
 
-const known = (value: DisplayValue | null) => (value && value.kind !== 'unknown' ? value.value : null);
-const goalNumbers = (goal: NutrientGoal) => (goal.type === 'range' ? `${formatTargetNumber(goal.min)}–${formatTargetNumber(goal.max)}` : formatTargetNumber(goal.value));
-const GOAL_NAME = { target: 'Target', limit: 'Limit', range: 'Range' } as const;
+export const known = (value: DisplayValue | null) => (value && value.kind !== 'unknown' ? value.value : null);
+export const goalNumbers = (goal: NutrientGoal) => (goal.type === 'range' ? `${formatTargetNumber(goal.min)}–${formatTargetNumber(goal.max)}` : formatTargetNumber(goal.value));
+export const GOAL_NAME = { target: 'Target', limit: 'Limit', range: 'Range' } as const;
 
 /** What the gauge says in the middle. A partial total leaves at most this much; an estimate stays an estimate. */
 export function remaining(value: DisplayValue | null, goal: NutrientGoal): { label: string; prefix: string; number: string; unit: string } {

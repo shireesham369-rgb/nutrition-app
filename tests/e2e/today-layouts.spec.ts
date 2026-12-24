@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const PAGE = '/nutrition-app/pr-preview/pr-1/showcase/today/';
-const LAYOUTS = ['a', 'b', 'c', 'c2', 'd1', 'd2'] as const;
+const LAYOUTS = ['a', 'b', 'c', 'c2', 'c3', 'd1', 'd2'] as const;
 const STATES = ['populated', 'empty', 'meal', 'past', 'partial', 'custom'] as const;
 
 async function open(page: Page, layout: string, state: string, more = '') {
@@ -44,7 +44,7 @@ for (const layout of LAYOUTS) {
     if (layout === 'a') expect(await top('Additional nutrients')).toBeLessThan(await top('Breakfast'));
     else if (layout !== 'b') await expect(page.getByRole('region', { name: "Today's nutrition" }).getByRole('button', { name: 'Additional nutrients' })).toHaveAttribute('aria-expanded', 'false');
     else expect(await top('Additional nutrients')).toBeGreaterThan(await top('Snacks'));
-    for (const name of ['Calories', 'Protein', 'Carbs', 'Fat', ...(layout === 'd2' || layout === 'c2' ? [] : ['Fiber'])]) await expect(page.getByRole('button', { name: `${name} details` })).toBeVisible();
+    for (const name of ['Calories', 'Protein', 'Carbs', 'Fat', ...(['c2', 'c3', 'd2'].includes(layout) ? [] : ['Fiber'])]) await expect(page.getByRole('button', { name: `${name} details` })).toBeVisible();
     await open(page, layout, 'meal', '&calories=off&nutrients=open');
     await expect(page.locator('body')).not.toContainText(/kcal|calorie/i);
   });
@@ -228,6 +228,109 @@ test.describe('option c2, the refined option c', () => {
   });
 });
 
+test.describe('option c3, the calmer c2', () => {
+  const header = (page: Page) => page.getByRole('region', { name: "Today's nutrition" });
+  const meals = (page: Page) => page.getByRole('region', { name: 'Meals', exact: true });
+  const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+  test('collapsed meals show only calories, or the number of foods when calories are hidden', async ({ page }) => {
+    await open(page, 'c3', 'populated');
+    const text = () => meals(page).evaluate((el) => (el as HTMLElement).innerText);
+    expect(await text()).toContain('351 kcal');
+    expect(await text()).toContain('Nothing logged yet');
+    expect(await text()).not.toMatch(/≈|protein|carbs|fat\b|fiber/i);
+    // The summary has no estimate marks either.
+    expect(await header(page).evaluate((el) => (el as HTMLElement).innerText)).not.toMatch(/≈|estimate/i);
+    await expect(button(page, "Repeat yesterday's dinner")).toBeVisible();
+    await open(page, 'c3', 'populated', '&calories=off');
+    expect(await text()).toContain('2 foods');
+    await open(page, 'c3', 'partial');
+    expect(await text()).toContain('at least 180 kcal');
+  });
+
+  test('an open meal shows its nutrients, all of them in a sheet, its foods, save and repeat', async ({ page }) => {
+    await open(page, 'c3', 'meal');
+    const lunch = page.getByRole('region', { name: 'Lunch', exact: true });
+    await expect(lunch).toContainText(/carbs.*protein.*fat.*fiber.*View all nutrients.*Chicken.*Save meal.*Repeat meal/);
+    // Estimates are kept where the detail is.
+    await expect(lunch).toContainText('≈57 g');
+    await button(page, 'View all nutrients in Lunch').click();
+    const sheet = page.getByRole('dialog', { name: 'Lunch nutrients' });
+    for (const name of ['Calories', 'Added sugars', 'Vitamin B12', 'Selenium']) await expect(sheet).toContainText(name);
+    await expect(sheet.getByRole('region')).toHaveCount(4);
+    expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    await expect(button(page, 'Lunch')).toHaveAttribute('aria-expanded', 'true');
+    await lunch.getByRole('button', { name: /Brown rice/ }).click();
+    await expect(page.getByRole('status')).toContainText('Delete with Undo');
+  });
+
+  test('zero, partly known, limits, ranges and no targets are told apart', async ({ page }) => {
+    const card = header(page);
+    await open(page, 'c3', 'empty');
+    await expect(card).toContainText('Calories: consumed 0 kcal, nothing logged. Target 2,400 kcal. Remaining: 2,400 kcal.');
+    await expect(card).not.toContainText(/unknown/i);
+    await open(page, 'c3', 'partial');
+    await expect(card).toContainText('consumed at least 360 kcal, unknown for 1 food. Target 2,400 kcal. Remaining: up to 2,040 kcal.');
+    await expect(card).toContainText('1 food has unknown values');
+    await expect(card).toContainText('at least 48 g, unknown for 1 food. Range 250–320 g.');
+    await open(page, 'c3', 'populated');
+    await expect(card).toContainText('Limit 80 g.');
+    await expect(card).not.toContainText(/below|not reached|above|has unknown|exercise/i);
+    await open(page, 'c3', 'populated', '&targets=over');
+    await expect(card).toContainText('Above limit: 55 kcal.');
+    await expect(card).toContainText('Above range');
+    await open(page, 'c3', 'populated', '&targets=range');
+    await expect(card).toContainText('In range: 145 kcal left.');
+    await open(page, 'c3', 'populated', '&targets=none');
+    await expect(card).toContainText('Calories: 1,055 kcal. No target set.');
+    await expect(card.locator('[class*="arc"], [class*="bar"]')).toHaveCount(0);
+  });
+
+  test('additional nutrients and meals open independently, and the past day has its own insight', async ({ page }) => {
+    await open(page, 'c3', 'populated');
+    await button(page, 'Breakfast').click();
+    await button(page, 'Additional nutrients').click();
+    for (const name of ['Fiber', 'Vitamin C', 'Vitamin D', 'Calcium', 'Iron', 'Magnesium', 'Potassium']) await expect(button(page, `${name} details`)).toBeVisible();
+    await expect(button(page, 'Breakfast')).toHaveAttribute('aria-expanded', 'true');
+    await button(page, 'View all nutrients for the day').click();
+    await expect(page.getByRole('status')).toContainText('complete list');
+    await open(page, 'c3', 'past');
+    await expect(page.getByRole('region', { name: 'Insight' })).toContainText('that day');
+    await expect(page.getByRole('region', { name: 'Insight' })).not.toContainText(/today|so far/i);
+  });
+
+  test('edges line up, macro cards are equal, and nothing covers a meal', async ({ page }) => {
+    for (const width of [393, 360, 320]) {
+      await page.setViewportSize({ width, height: 740 });
+      await open(page, 'c3', 'populated');
+      const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
+      const macros = await page.locator('[class*="_macro_"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.width, r.height]));
+      expect(macros).toHaveLength(3);
+      for (const m of macros) expect(Math.abs(m[0] - macros[0][0]) + Math.abs(m[1] - macros[0][1])).toBeLessThan(0.1);
+      const meal = await box(page.getByRole('region', { name: 'Breakfast', exact: true }));
+      const insight = await box(page.getByRole('region', { name: 'Insight' }));
+      expect([meal.x, insight.x, width - meal.x - meal.width, width - insight.x - insight.width]).toEqual([16, 16, 16, 16]);
+      const add = await box(button(page, 'Log food'));
+      expect(add.y).toBeGreaterThanOrEqual((await box(page.getByRole('navigation'))).y);
+      expect(Math.min(add.width, add.height)).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test('larger text cuts nothing off', async ({ page }) => {
+    for (const width of [393, 320]) {
+      await page.setViewportSize({ width, height: 852 });
+      for (const state of ['populated', 'partial', 'custom', 'meal']) {
+        await open(page, 'c3', state, '&text=large&nutrients=open');
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+        const cut = await header(page).evaluate((el) => [...el.querySelectorAll<HTMLElement>('[class*="macro"], [class*="side"]')].filter((x) => getComputedStyle(x).display !== 'inline' && x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent));
+        expect(cut).toEqual([]);
+      }
+    }
+  });
+});
+
 test('review controls and demo data stay out of the app', () => {
   const root = join(import.meta.dirname, '../..');
   const files = (dir: string) => readdirSync(join(root, dir), { recursive: true, encoding: 'utf8' }).map((f) => join(dir, f));
@@ -247,28 +350,35 @@ test('review screenshots', async ({ page }) => {
   test.skip(!process.env.V2_LAYOUT_SCREENSHOTS, 'only when asked');
   const out = join(import.meta.dirname, '../../docs/review/v2-m2a-layouts');
   mkdirSync(out, { recursive: true });
-  // Each sheet shows C2 only. The sheets of earlier rounds stay as they were reviewed.
+  // Each sheet shows C3 only. The sheets of earlier rounds stay as they were reviewed.
   const sheets = [
-    ['c2-1-first-view', [['Populated Today', 'populated', ''], ['Empty Today', 'empty', ''], ['Calories hidden', 'populated', '&calories=off']]],
-    ['c2-2-days-and-meals', [['Expanded meal', 'meal', ''], ['Historical date', 'past', ''], ['Custom meal categories', 'custom', '']]],
-    ['c2-3-nutrients', [['Additional nutrients expanded', 'populated', '&nutrients=open'], ['Estimated and incomplete', 'partial', '&nutrients=open'], ['No nutrition targets', 'populated', '&targets=none']]],
-    ['c2-4-targets-and-text', [['In range, target reached', 'populated', '&targets=range'], ['Above limits', 'populated', '&targets=over'], ['Larger text', 'populated', '&text=large']]],
-    ['c2-5-choices', [['Add beside the tabs (recommended)', 'populated', ''], ['Floating Add', 'populated', '&add=floating'], ['Olive bars only', 'populated', '&colours=existing']]],
-    ['c2-6-colors', [['Color proposal', 'populated', '&view=colours'], ['Proposed colors', 'populated', ''], ['Slightly darker (recommended)', 'populated', '&colours=adjusted']]],
+    ['c3-1-first-view', [['Populated Today', 'populated', ''], ['Empty Today', 'empty', ''], ['Calories hidden', 'populated', '&calories=off']]],
+    ['c3-2-meals', [['Populated, whole page', 'populated', ''], ['Expanded meal', 'meal', ''], ['View all nutrients', 'meal', '#sheet']]],
+    ['c3-3-nutrients', [['Additional nutrients expanded', 'populated', '&nutrients=open'], ['Incomplete nutrient data', 'partial', ''], ['No nutrition targets', 'populated', '&targets=none']]],
+    ['c3-4-days-and-targets', [['Historical date', 'past', ''], ['Custom meal categories', 'custom', ''], ['Range and target reached', 'populated', '&targets=range'], ['Above limits', 'populated', '&targets=over']]],
+    ['c3-5-text-and-sizes', [['Larger text', 'meal', '&text=large'], ['360 px wide', 'populated', '#360'], ['320 px wide', 'custom', '#320']]],
+    ['c3-6-background', [['Warm white (recommended)', 'populated', ''], ['Neutral', 'populated', '&page=neutral']]],
   ] as const;
   for (const [file, views] of sheets) {
     const shots: string[] = [];
     for (const [, state, more] of views) {
-      await page.setViewportSize({ width: 393, height: 852 });
-      await open(page, 'c2', state, more);
-      if (!/first-view|choices/.test(file)) await page.setViewportSize({ width: 393, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+      const [query, extra] = more.split('#');
+      const width = Number(extra) || 393;
+      await page.setViewportSize({ width, height: 852 });
+      await open(page, 'c3', state, query);
+      if (extra === 'sheet') {
+        await page.getByRole('button', { name: 'View all nutrients in Lunch' }).click();
+        await page.waitForTimeout(500);
+      } else if (!file.endsWith('first-view')) {
+        await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+      }
       shots.push((await page.screenshot()).toString('base64'));
     }
     // Side by side, each at its own 393 px width.
     const sheet = await page.context().newPage();
-    await sheet.setViewportSize({ width: 1323, height: 900 });
+    await sheet.setViewportSize({ width: 48 + views.length * 433 - 40, height: 900 });
     await sheet.setContent(
-      `<style>body{margin:0;padding:24px;background:#fff;color:#222;font:600 18px sans-serif}div{display:flex;gap:40px}p{margin:8px 0}img{display:block;width:393px;border:1px solid #ccc}</style><div>${shots
+      `<style>body{margin:0;padding:24px;background:#fff;color:#222;font:600 18px sans-serif}div{display:flex;gap:40px}p{margin:8px 0}img{display:block;zoom:.5;border:1px solid #ccc}</style><div>${shots
         .map((s, i) => `<section><p>${views[i][0]}</p><img src="data:image/png;base64,${s}"></section>`)
         .join('')}</div>`,
     );
