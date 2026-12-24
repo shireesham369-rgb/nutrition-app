@@ -82,6 +82,10 @@ test('Today, Nutrition details and Manage meals', async ({ page }) => {
   await shot(page, 'meals-1-list');
   await page.getByRole('button', { name: /^Edit Lunch/ }).click();
   await shot(page, 'meals-2-edit', false);
+  await page.getByRole('button', { name: 'Delete meal' }).click();
+  await expect(page.getByRole('dialog', { name: 'Delete Lunch?' })).toBeVisible();
+  await shot(page, 'meals-3-delete', false);
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await page.goto(`${PREVIEW}profile`);
   await shot(page, 'profile');

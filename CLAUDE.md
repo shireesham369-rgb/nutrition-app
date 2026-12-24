@@ -31,7 +31,7 @@ Each applies from the milestone that builds it; until then the screens keep V1 b
 - Targets are optional. The app never sets one without the person's review and acceptance (see above for suggestions).
 - Log today or past dates only, never future dates.
 - Editing or archiving a My Menu item never changes past entries (entries store nutrition snapshots).
-- My Menu is optional. Meal tags never restrict logging. No unnecessary confirmations: use Undo.
+- My Menu is optional. Meal tags never restrict logging. No unnecessary confirmations: use Undo. Deleting a meal category asks first (addition A11).
 - Calorie visibility off hides calories in every user-facing view; the data is still stored.
 - Out of V1: barcode, photo, voice and natural-language logging; AI coaching; meal planning; check-ins; nested recipes; automatic tags.
 

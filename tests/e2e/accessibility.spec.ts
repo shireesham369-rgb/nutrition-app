@@ -137,6 +137,8 @@ test.describe('accessibility', () => {
     await fits('Manage meals');
     await page.getByRole('button', { name: /^Edit Lunch/ }).click();
     await fits('Edit meal');
+    await page.getByRole('button', { name: 'Delete meal' }).click();
+    await fits('Delete meal confirmation');
   });
 
   test('an error toast passes axe and is announced as an alert', async ({ page }) => {
