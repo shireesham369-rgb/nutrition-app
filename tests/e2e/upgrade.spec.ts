@@ -71,6 +71,13 @@ async function expectUpgraded(page: Page, name = 'nutrition-app') {
   expect(after.settings).toMatchObject({ ...settings, categories: mealSlots.map((s: object) => ({ ...s, status: 'active' })) });
 }
 
+/** Opens Profile and waits for the notes that load above the preview tools: they move the buttons down. */
+async function openPreviewProfile(page: Page) {
+  await page.goto(`${PREVIEW}profile`);
+  await expect(page.getByTestId('offline-note')).toBeVisible();
+  await expect(page.getByTestId('storage-note')).toBeVisible();
+}
+
 test.describe('V1 data on this device', () => {
   test('is offered a backup first, then updates with every total unchanged', async ({ page }) => {
     await downloadsOnly(page);
@@ -200,7 +207,7 @@ test.describe('V1 data on this device', () => {
     await page.goto(PREVIEW);
     await page.getByRole('button', { name: 'Skip for now' }).first().click();
     await expect(heading(page, 'Today')).toBeVisible();
-    await page.goto(`${PREVIEW}profile`);
+    await openPreviewProfile(page);
     await page.getByTestId('restore-file').setInputFiles({ name: 'v1.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(V1)) });
     const dialog = page.getByRole('dialog', { name: 'Replace all data with this backup?' });
     await expect(dialog).toContainText('15 entries');
@@ -217,7 +224,7 @@ test.describe('V1 data on this device', () => {
     await withV1Data(page); // the live app's data, which must stay as it is
     const live = await dump(page);
     const start = async (button: string) => {
-      await page.goto(`${PREVIEW}profile`);
+      await openPreviewProfile(page);
       await page.getByRole('button', { name: button }).click();
       await page.getByRole('button', { name: 'Replace with V1 data' }).click();
     };
@@ -230,7 +237,7 @@ test.describe('V1 data on this device', () => {
     await expect(heading(page, 'Today')).toBeVisible();
     await expectUpgraded(page, PREVIEW_DB);
     // A person's own V1 backup.
-    await page.goto(`${PREVIEW}profile`);
+    await openPreviewProfile(page);
     await page.getByTestId('v1-file').setInputFiles({ name: 'v1.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(V1)) });
     await page.getByRole('button', { name: 'Replace with V1 data' }).click();
     await expect(page.getByText(/^15 entries/)).toBeVisible();
@@ -248,7 +255,7 @@ test.describe('V1 data on this device', () => {
     await page.goto(PREVIEW);
     await page.getByRole('button', { name: 'Skip for now' }).first().click();
     await expect(heading(page, 'Today')).toBeVisible();
-    await page.goto(`${PREVIEW}profile`);
+    await openPreviewProfile(page);
     await page.getByRole('button', { name: 'Try an interrupted update' }).click();
     await page.getByRole('button', { name: 'Replace with V1 data' }).click();
     await expect(heading(page, 'Update your saved data')).toBeVisible();
@@ -269,7 +276,7 @@ test.describe('V1 data on this device', () => {
     await page.goto(PREVIEW);
     await page.getByRole('button', { name: 'Skip for now' }).first().click();
     await expect(heading(page, 'Today')).toBeVisible();
-    await page.goto(`${PREVIEW}profile`);
+    await openPreviewProfile(page);
     const message = page.getByText('Choose a backup exported from the live app (V1).');
     for (let i = 0; i < 3; i++) {
       await page.getByTestId('v1-file').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
