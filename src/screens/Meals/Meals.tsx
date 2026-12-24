@@ -1,8 +1,9 @@
 // Manage meals (V2 plan F05 and A11): add, rename, reorder, hide, archive, restore and delete the
-// person's meals. Every change saves at once with Undo, and none of them touches past entries.
+// person's meals. Every change saves at once with Undo, and none of them touches past entries. Delete asks
+// first, because it is permanent once Undo is gone; Hide is the reversible alternative.
 import { useState } from 'react';
-import { ActionBar, BottomSheet, Button, Card, IconButton, ScreenHeader, TextField } from '../../components/index.ts';
-import { addCategory, moveCategory, renameCategory, setCategoryStatus, StorageError, updateSettings, type CategoryRecord } from '../../storage/index.ts';
+import { ActionBar, BottomSheet, Button, Card, ConfirmSheet, IconButton, ScreenHeader, TextField } from '../../components/index.ts';
+import { activeCategories, addCategory, moveCategory, renameCategory, setCategoryStatus, StorageError, updateSettings, type CategoryRecord } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { TaskScreen } from '../../app/Layout.tsx';
 import { useBack } from '../../app/params.ts';
@@ -100,6 +101,9 @@ function MealSheet({ meal, onClose }: { meal?: CategoryRecord; onClose: () => vo
   const [time, setTime] = useState(meal?.time ?? '');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  // There is always one meal to log to.
+  const only = meal?.status === 'active' && activeCategories(all).length === 1;
 
   const apply = async (change: () => List, message: string) => {
     let next: List;
@@ -122,25 +126,40 @@ function MealSheet({ meal, onClose }: { meal?: CategoryRecord; onClose: () => vo
       meal ? `Saved ${name.trim()}` : `Added ${name.trim()}`,
     );
   const setStatus = (status: CategoryRecord['status'], message: string) => apply(() => setCategoryStatus(all, meal!.id, status), message);
+  const hide = () => void setStatus('hidden', `Hid ${meal!.name}`);
 
   return (
     <BottomSheet open onClose={onClose} title={meal ? 'Edit meal' : 'Add meal'} footer={<ActionBar action={{ label: meal ? 'Save' : 'Add', onClick: () => void submit(), busy }} />}>
       <div className={shared.stack}>
         <TextField label="Name" value={name} maxLength={40} onChange={(v) => { setName(v); setError(undefined); }} error={error} />
         <TextField label="Starts at" type="time" value={time} onChange={setTime} hint="Optional. Log food picks the meal by this time. You can always choose another." />
-        {meal && (
+        {only && <p className={shared.cardMeta}>{meal.name} is the only meal on Today, so it can't be hidden, archived or deleted. Add or show another meal first.</p>}
+        {meal && !only && (
           <div className={styles.changes}>
-            {meal.status === 'active' && <Change label="Hide" text="Leaves Today until you show it again." onClick={() => void setStatus('hidden', `Hid ${meal.name}`)} busy={busy} />}
+            {meal.status === 'active' && <Change label="Hide" text="Leaves Today until you show it again." onClick={hide} busy={busy} />}
             {meal.status === 'hidden' && <Change label="Show" text="Puts it back on Today." onClick={() => void setStatus('active', `Showing ${meal.name}`)} busy={busy} />}
             {meal.status === 'archived' ? (
               <Change label="Restore" text="Puts it back on Today." onClick={() => void setStatus('active', `Restored ${meal.name}`)} busy={busy} />
             ) : (
               <Change label="Archive" text="Leaves this list too. Restore it whenever you like." onClick={() => void setStatus('archived', `Archived ${meal.name}`)} busy={busy} />
             )}
-            <Change label="Delete meal" text="Cannot be restored later. Past days keep its name and food." onClick={() => void setStatus('deleted', `Deleted ${meal.name}`)} busy={busy} />
+            <Change label="Delete meal" text="Removes it for good. Past days keep its name and food." onClick={() => setConfirming(true)} busy={busy} />
           </div>
         )}
       </div>
+      {meal && (
+        <ConfirmSheet open={confirming} title={`Delete ${meal.name}?`} confirmLabel="Delete meal" onConfirm={() => void setStatus('deleted', `Deleted ${meal.name}`)} busy={busy} onCancel={() => setConfirming(false)}>
+          <p>{meal.name} will be removed from your meals. You can undo this right after, but once the Undo message is gone, it can't be brought back.</p>
+          <p>Past days keep the {meal.name} name with every food, portion and total. Your saved meals stay in My Menu.</p>
+          {meal.status === 'active' && (
+            <>
+              <p>Want it back later? Hide it instead, and show it again whenever you like.</p>
+              <Button styleVariant="outline" label="Hide instead" onClick={hide} disabled={busy} />
+            </>
+          )}
+          {meal.status !== 'active' && <p>{meal.status === 'hidden' ? 'It is already hidden, and you can show it again whenever you like.' : 'It is already archived, and you can restore it whenever you like.'} Deleting is only for a meal you never want back.</p>}
+        </ConfirmSheet>
+      )}
     </BottomSheet>
   );
 }
