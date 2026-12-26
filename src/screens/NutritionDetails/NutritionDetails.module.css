@@ -39,7 +39,10 @@
   background: var(--share-colour);
 }
 
-.tone-calories { --share-colour: var(--progress-calories); }
+.tone-calories { --share-colour: var(--nutrient-calories); }
+.tone-protein { --share-colour: var(--nutrient-protein); }
+.tone-carbs { --share-colour: var(--nutrient-carbs); }
+.tone-fat { --share-colour: var(--nutrient-fat); }
 .tone-default { --share-colour: var(--progress-fill); }
 
 .share0 {

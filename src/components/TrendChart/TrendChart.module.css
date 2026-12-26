@@ -7,10 +7,10 @@
   margin: 0;
 }
 
-.tone-protein { --bar-colour: var(--progress-protein); }
-.tone-carbs { --bar-colour: var(--progress-carbs); }
-.tone-fat { --bar-colour: var(--progress-fat); }
-.tone-calories { --bar-colour: var(--progress-calories); }
+.tone-protein { --bar-colour: var(--nutrient-protein); }
+.tone-carbs { --bar-colour: var(--nutrient-carbs); }
+.tone-fat { --bar-colour: var(--nutrient-fat); }
+.tone-calories { --bar-colour: var(--nutrient-calories); }
 .tone-default { --bar-colour: var(--progress-fill); }
 
 .plot {

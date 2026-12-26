@@ -38,6 +38,21 @@ Each one points to an existing Alias value. No new colour value is added.
 | `--surface-scrim` | Base Black at 40% | 3 |
 | `--border-control` | `--border-brand` | 4 |
 
+| `--surface-nutrition-start`, `-middle`, `-end` | Halfway between Primary Soft and Muted (`#DCE2CD`), Primary Muted, Primary Subtle | Today layout C3 (26 Dec 2026) |
+
+### Nutrient colours (approved with Today layout C3, 26 Dec 2026)
+
+`src/tokens/nutrients.css` holds the only colour values that are not in the Figma snapshot, in the same Brand, Alias and Mapped layers. Every screen uses these instead of the Figma `--progress-calories`, `--progress-carbs`, `--progress-protein` and `--progress-fat`, which stay as they are in Figma.
+
+| Token | Fill | `-track` | Contrast |
+|---|---|---|---|
+| `--nutrient-calories` | olive 700 | olive 200 | tested at 3:1 or more |
+| `--nutrient-carbs` | `#A3773A` | `#F2E9DA` | 3.31:1 |
+| `--nutrient-protein` | `#78864B` | `#E7EBDB` | 3.25:1 |
+| `--nutrient-fat` | `#AF6E56` | `#F4E5DE` | 3.29:1 |
+
+Colour never carries meaning alone: every bar has its name, amount and target in text.
+
 Hover applies only on hover-capable devices (`@media (hover: hover)`). Pressed applies on touch too.
 
 ## Decision 4: low non-text contrast
@@ -106,6 +121,14 @@ These come from approved V1 functionality without a Figma frame, and are built o
 - `MonthCalendar`: the month grid, reusing Day Cell (Progress month view and the date picker);
 - `DayLegend`: Logged / No entries, plus the trend chart's At least and Unknown marks;
 - `TrendChart`: plain SVG; days with unknown values or no entries never draw as 0.
+
+Added with Today layout C3 (26 Dec 2026):
+- `DateHeader`: the title, the date between its two arrows as one group, and Profile. The date opens the calendar. The 44 px targets touch but never overlap;
+- `CalorieRing`: consumed, what remains, and the target or range. Without a target, the amount alone;
+- `MacroCards`: carbs, protein and fat, each with its own colour;
+- `InsightCard`: one insight in soft apricot, quieter than Focus card;
+- `AddButton`: beside the three tabs on every tab screen;
+- Five Lucide icons for meals: egg-fried, salad, soup, apple, and utensils for meals the person adds.
 
 ## Approved specification clarifications (product owner, 19 Dec 2026)
 

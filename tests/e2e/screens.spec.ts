@@ -72,8 +72,8 @@ test.describe('logging', () => {
     await page.getByRole('button', { name: /^Add to / }).click();
     await expect(page.getByRole('status').getByText(/^Added Chicken breast/)).toBeVisible();
     await page.goto(BASE);
-    await expect(page.getByText('1 food', { exact: true })).toBeVisible();
-    await expect(page.getByText(/You've reached \d+% of your daily protein target/)).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Meals', exact: true }).getByText(/^[\d,]+ kcal$/).first()).toBeVisible();
+    await expect(page.getByText(/You've reached \d+% of your protein target/)).toBeVisible();
   });
 
   test('log into a past date; future days cannot be chosen', async ({ page }) => {

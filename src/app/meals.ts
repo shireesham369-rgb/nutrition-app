@@ -1,5 +1,11 @@
 // Meal categories with the person's own names, and the default meal by time of day (spec U2).
+import type { IconName } from '../components/index.ts';
 import { activeCategories, type EntryRecord, type MealSlot, type SettingsRecord } from '../storage/index.ts';
+
+/** The built-in meals keep their icon when renamed. A meal the person added has a fork and knife. */
+const ICONS: Readonly<Record<MealSlot, IconName | undefined>> = { breakfast: 'egg-fried', lunch: 'salad', dinner: 'soup', snacks: 'apple' };
+
+export const mealIcon = (meal: MealSlot): IconName => ICONS[meal] ?? 'utensils';
 
 type Categories = Pick<SettingsRecord, 'categories'>;
 

@@ -1,6 +1,6 @@
 # V2 milestone 2a: Today layouts
 
-393 CSS px viewport, deviceScaleFactor 2, Chromium, demo data. The `c3-` files show the layout under review, and the `c2-` files the round before it. The `d2-` files show the layout the working Today screen uses. The others are earlier rounds, kept as they were reviewed on 23 Dec 2026: files 1 to 7 compare Options A, B and C, and files d-1 to d-11 compare C, D1 and D2. There is
+393 CSS px viewport, deviceScaleFactor 2, Chromium, demo data. The `c3-` files show the layout approved on 26 Dec 2026, before its two final refinements (date navigation and Additional nutrients), which are in the working screen: see `../v2-m2a/`. The `c2-` and `d2-` files show the rounds before it. The others are earlier rounds, kept as they were reviewed on 23 Dec 2026: files 1 to 7 compare Options A, B and C, and files d-1 to d-11 compare C, D1 and D2. There is
 no Figma frame for Today: all are built from the components of the Home and Log frames. The `c3-` files are made with
 `npm run build && npm run build:pr-sim && V2_LAYOUT_SCREENSHOTS=1 npx playwright test today-layouts`.
 
@@ -8,10 +8,10 @@ no Figma frame for Today: all are built from the components of the Home and Log 
 - **Option B:** core nutrition, meal cards, Additional nutrients.
 - **Option C:** core and Additional nutrients in one card, then meal cards. The approved grouping.
 - **Option D1:** as C, with calories as a ring, and protein, carbs and fat in three columns.
-- **Option D2:** as D1, with calories as a large number over a full-width bar. **Built as the working screen (24 Dec 2026)**, with fiber moved into Additional nutrients.
+- **Option D2:** as D1, with calories as a large number over a full-width bar. Built as the working screen on 24 Dec 2026, then replaced by C3, with fiber moved into Additional nutrients.
 - **Option C2:** the refined Option C. One olive header holds the date, a calorie gauge, three macro cards and Additional nutrients. Compact meal cards follow.
 
-- **Option C3:** a calmer C2, for review. A sage gradient fades into the page, sections have more room, and a collapsed meal shows only its calories.
+- **Option C3:** a calmer C2. **Approved and built as the working screen (26 Dec 2026).** A sage gradient fades into the page, sections have more room, and a collapsed meal shows only its calories.
 
 | Option C3 | States |
 |---|---|
@@ -23,7 +23,9 @@ no Figma frame for Today: all are built from the components of the Home and Log 
 | `c3-6-background.png` | Warm white page, or neutral |
 | `c3-7-gradient-before-after.png` | The gradient before and after it was deepened |
 
-### Proposed with C3, not approved
+### Proposed with C3, approved 26 Dec 2026
+
+Built with these final names: `--nutrient-*` for the colors (the Figma `--progress-*` tokens are frozen), `CalorieRing`, `MacroCards`, `InsightCard`, `AddButton` and five icons. See `docs/design-system.md`.
 
 **Gradient**, top to bottom behind the nutrition section. Deepened on 26 Dec 2026 at the product owner's request. The first stop is a mix of two palette colours, and the others are palette colours:
 
@@ -70,7 +72,7 @@ New mapped tokens: `--progress-carbs-track`, `--progress-protein-track`, `--prog
 **Known trade-offs.** A macro card shows "22/80 g" for a target and a limit alike. The difference is in the details and for screen readers, and a card says "Above limit" once it is passed.
 The floating Add button covers part of a meal card until the page scrolls. The one beside the tabs never does.
 
-| Working screen's layout (D2) | States |
+| Option D2 | States |
 |---|---|
 | `d2-1-first-view.png` | Before scrolling: food logged, nothing logged, calories hidden |
 | `d2-2-additional.png` | Additional nutrients closed, open, and open with calories hidden |

@@ -12,17 +12,19 @@ const CHICKEN = 'sr:171477';
 const RICE = 'sr:169704';
 
 describe('Today', () => {
-  it('shows the core nutrients with no priorities chosen, never as 0 on an empty day', async () => {
+  it('shows the core nutrients with no priorities chosen, and an empty day as nothing logged', async () => {
     const { db, ctx } = await testDb();
     await setProfile(db, ctx);
     await renderApp(db, '/');
     const card = await screen.findByRole('region', { name: "Today's nutrition" });
     for (const name of ['Calories', 'Protein', 'Carbs', 'Fat']) expect(within(card).getByRole('button', { name: `${name} details` })).toBeTruthy();
-    expect(card.textContent).toMatch(/Nothing recorded yet/);
-    expect(card.textContent).not.toMatch(/\b0 (g|kcal)/);
+    // Nothing logged is a real zero (C3); it is never said for a value that is not known.
+    expect(card.textContent).toMatch(/Calories: 0 kcal, nothing logged/);
+    expect(card.textContent).toMatch(/Carbs.*0 g, nothing logged/);
+    expect(card.textContent).not.toMatch(/unknown|at least/i);
     // Fiber is in Additional nutrients, which starts closed.
     expect(within(card).queryByRole('button', { name: 'Fiber details' })).toBeNull();
-    expect(within(card).getByText('Fiber, vitamin C, vitamin D and 4 more')).toBeTruthy();
+    expect(within(card).getByText('Fiber, vitamins & minerals')).toBeTruthy();
     expect(screen.queryByText(/Your focus/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Log food' })).toBeTruthy();
   });
@@ -66,10 +68,12 @@ describe('Today', () => {
     const first = await renderApp(db, '/');
     const lunch = async () => within(await screen.findByRole('region', { name: 'Lunch' }));
     expect((await lunch()).queryByRole('button', { name: /Chicken/ })).toBeNull();
-    // Calories, protein, carbs and fat, as in the summary.
-    expect((await screen.findByRole('region', { name: 'Lunch' })).textContent).toMatch(/1 food.*kcal.*protein.*carbs.*fat/);
+    // Closed: the name and calories only. The panel with the nutrients and foods is hidden.
+    expect((await lunch()).getAllByText('165 kcal')[0].closest('[hidden]')).toBeNull();
+    expect((await lunch()).getByText('fiber').closest('[hidden]')).toBeTruthy();
     fireEvent.click((await lunch()).getByRole('button', { name: 'Lunch' }));
     expect((await lunch()).getByRole('button', { name: /Chicken/ })).toBeTruthy();
+    for (const n of ['carbs', 'protein', 'fat', 'fiber']) expect((await lunch()).getByText(n).closest('[hidden]')).toBeNull();
     first.unmount();
     await renderApp(db, '/');
     fireEvent.click((await lunch()).getByRole('button', { name: /Chicken/ }));
@@ -84,9 +88,9 @@ describe('Today', () => {
     await logFood(db, ctx, CHICKEN, { quantity: 100, unit: { kind: 'grams', measured: 'weighed' } }, 'dinner', '2026-12-16');
     await renderApp(db, '/log?date=2026-12-16');
     expect(await screen.findByRole('heading', { level: 1, name: 'Wed' })).toBeTruthy();
-    expect((await screen.findByRole('region', { name: 'Dinner' })).textContent).toMatch(/1 food/);
+    expect((await screen.findByRole('region', { name: 'Dinner' })).textContent).toMatch(/165 kcal/);
     expect(screen.getByRole('button', { name: 'Log food for Wed' })).toBeTruthy();
-    expect(screen.queryByText(/Your focus/)).toBeNull();
+    expect(screen.getByRole('region', { name: 'Insight' }).textContent).toMatch(/31 g protein that day/);
     expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(['Today', 'My Menu', 'Progress']);
   });
 
@@ -130,5 +134,67 @@ describe('Today', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Previous day' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'Snacks' })).toBeNull());
     expect(await screen.findByRole('region', { name: 'Lunch' })).toBeTruthy();
+  });
+
+  it('keeps the date between its two arrows, stops at today, and opens a calendar', async () => {
+    const { db, ctx } = await testDb();
+    await setProfile(db, ctx);
+    await renderApp(db, '/');
+    const nav = await screen.findByRole('group', { name: 'Date' });
+    const names = () => within(nav).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
+    expect(names()).toEqual(['Previous day', 'Fri, 18 December, choose a date', 'Next day']);
+    expect((within(nav).getByRole('button', { name: 'Next day' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(within(nav).getByRole('button', { name: 'Previous day' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Yesterday' })).toBeTruthy();
+    const next = within(await screen.findByRole('group', { name: 'Date' })).getByRole('button', { name: 'Next day' }) as HTMLButtonElement;
+    expect(next.disabled).toBe(false);
+    fireEvent.click(next);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /choose a date/ }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  it('keeps View all nutrients inside the open Additional nutrients section', async () => {
+    const { db, ctx } = await testDb();
+    await setProfile(db, ctx);
+    await logFood(db, ctx, CHICKEN, { quantity: 100, unit: { kind: 'grams', measured: 'weighed' } }, 'lunch', TODAY);
+    await renderApp(db, '/');
+    const toggle = await screen.findByRole('button', { name: 'Additional nutrients' });
+    expect(screen.queryByRole('button', { name: 'View all nutrients' })).toBeNull();
+    fireEvent.click(toggle);
+    const panel = document.getElementById(toggle.getAttribute('aria-controls')!)!;
+    const buttons = within(panel).getAllByRole('button');
+    expect(buttons.at(-1)!.textContent).toBe('View all nutrients');
+    fireEvent.click(buttons.at(-1)!);
+    expect(await screen.findByRole('region', { name: 'Minerals' })).toBeTruthy();
+  });
+
+  it('shows every nutrient of one meal, and one Back returns from its details', async () => {
+    const { db, ctx } = await testDb();
+    await setProfile(db, ctx);
+    await logFood(db, ctx, CHICKEN, { quantity: 100, unit: { kind: 'grams', measured: 'weighed' } }, 'lunch', TODAY);
+    await renderApp(db, '/');
+    const lunch = await screen.findByRole('region', { name: 'Lunch' });
+    fireEvent.click(within(lunch).getByRole('button', { name: 'Lunch' }));
+    fireEvent.click(within(lunch).getByRole('button', { name: 'View all nutrients in Lunch' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Lunch nutrients' });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Zinc details' }));
+    expect(await screen.findByRole('button', { name: 'Zinc', pressed: true })).toBeTruthy();
+  });
+
+  it('says how many foods have unknown values, and marks no estimate in the summary', async () => {
+    const { db, ctx } = await testDb();
+    await setProfile(db, ctx, { targets: { protein: { type: 'minimum', min: 140 } } });
+    await logFood(db, ctx, CHICKEN, { quantity: 100, unit: { kind: 'grams', measured: 'estimated' } }, 'lunch', TODAY);
+    await logFood(db, ctx, 'fndds:14110050', { quantity: 100, unit: { kind: 'grams', measured: 'estimated' } }, 'lunch', TODAY);
+    await renderApp(db, '/');
+    const card = await screen.findByRole('region', { name: "Today's nutrition" });
+    expect(within(card).getByText(/1 food has unknown values/)).toBeTruthy();
+    expect(within(card).getAllByText('at least').length).toBeGreaterThan(0);
+    // The closed Additional nutrients rows keep their mark, as every detail does.
+    card.querySelector('[hidden]')!.remove();
+    expect(card.textContent).not.toMatch(/≈/);
+    const lunch = screen.getByRole('region', { name: 'Lunch' });
+    expect(within(lunch).getByText(/^at least \d+ kcal$/)).toBeTruthy();
   });
 });

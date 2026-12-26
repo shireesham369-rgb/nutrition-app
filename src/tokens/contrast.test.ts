@@ -8,7 +8,7 @@ import { contrast, luminance, ratioText } from './contrast.ts';
 import { parseCustomProperties, resolveVar } from './resolve.ts';
 
 const all = parseCustomProperties(
-  ['brand.css', 'alias.css', 'mapped.css', 'extensions.css', 'sizes.css'].map((f) => readFileSync(join(import.meta.dirname, f), 'utf8')).join('\n'),
+  ['brand.css', 'alias.css', 'mapped.css', 'extensions.css', 'nutrients.css', 'sizes.css'].map((f) => readFileSync(join(import.meta.dirname, f), 'utf8')).join('\n'),
 );
 const hex = (name: string) => resolveVar(all, name);
 const ratio = (fg: string, bg: string) => contrast(hex(fg), hex(bg));
@@ -34,8 +34,8 @@ describe('text on surfaces (4.5:1)', () => {
     ['--action-tonal-content', ['--surface-brand-muted', '--surface-brand-muted-hover']],
     ['--nav-active-content', ['--surface-brand-muted', '--surface-card']],
     ['--text-on-brand', ['--action-primary', '--action-primary-hover', '--action-primary-pressed']],
-    ['--text-on-focus', ['--surface-focus']],
-    ['--text-on-focus-secondary', ['--surface-focus']],
+    ['--text-on-focus', ['--surface-focus', '--surface-accent-muted']],
+    ['--text-on-focus-secondary', ['--surface-focus', '--surface-accent-muted']],
     ['--text-tertiary', ['--surface-card']],
     ['--text-error', ['--surface-error', '--surface-card']],
     ['--text-warning', ['--surface-warning', '--surface-card']],
@@ -43,6 +43,22 @@ describe('text on surfaces (4.5:1)', () => {
     ['--text-info', ['--surface-info', '--surface-card']],
   ];
   for (const [fg, bgs] of pairs) for (const bg of bgs) it(`${fg} on ${bg}`, () => expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5));
+});
+
+describe('nutrient colours and the nutrition gradient (V2 Today)', () => {
+  const NUTRIENTS = ['calories', 'carbs', 'protein', 'fat'];
+  it('each fill is 3:1 on its own track and on a card', () => {
+    for (const n of NUTRIENTS) for (const bg of [`--nutrient-${n}-track`, '--surface-card']) expect(ratio(`--nutrient-${n}`, bg), `${n} on ${bg}`).toBeGreaterThanOrEqual(3);
+  });
+
+  // The start is a color-mix: halfway between its two palette colours.
+  const mixed = (a: string, b: string) => `#${[1, 3, 5].map((i) => Math.round((parseInt(hex(a).slice(i, i + 2), 16) + parseInt(hex(b).slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('')}`;
+  const start = mixed('--alias-color-primary-soft', '--alias-color-primary-muted');
+  it('text is 4.5:1, and icons and the ring 3:1, at the strongest point of the gradient', () => {
+    expect(all.get('--surface-nutrition-start')).toBe('color-mix(in srgb, var(--alias-color-primary-soft), var(--alias-color-primary-muted))');
+    for (const t of ['--text-primary', '--text-secondary', '--text-emphasis']) expect(contrast(hex(t), start), t).toBeGreaterThanOrEqual(4.5);
+    for (const t of ['--icon-emphasis', '--icon-default', '--border-focus', '--nutrient-calories']) expect(contrast(hex(t), start), t).toBeGreaterThanOrEqual(3);
+  });
 });
 
 describe('non-text (3:1)', () => {

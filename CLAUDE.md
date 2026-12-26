@@ -48,7 +48,7 @@ Each applies from the milestone that builds it; until then the screens keep V1 b
 
 ## Design system
 - Tokens follow **Brand → Alias → Mapped** as CSS variables in `src/tokens/`, named as in the Figma variables. **Components use only Mapped (semantic) tokens.** Never hard-code a colour, size or spacing value.
-- Keep the approved typography (Newsreader display, Figtree UI, existing text styles), colours (warm cream, olive, apricot), 4-pt spacing, component variants, the 393-pt mobile baseline and 44-pt minimum touch targets.
+- Keep the approved typography (Newsreader display, Figtree UI, existing text styles), colours (warm cream, olive, apricot, and the nutrient colours of `src/tokens/nutrients.css`), 4-pt spacing, component variants, the 393-pt mobile baseline and 44-pt minimum touch targets.
 - Component names and variants match Figma (Food row → `FoodRow`). One CSS Module per component. Charts are plain SVG. Fonts are bundled for offline use.
 - Screens without a Figma frame (Onboarding, Profile, recipe builder, custom food, sheets, empty and error states) are built from existing components and tokens only.
 
@@ -58,7 +58,7 @@ Each applies from the milestone that builds it; until then the screens keep V1 b
 - Small commits with plain-language messages.
 
 ## Milestone workflow
-V1 milestones 0 to 7 and V2 milestone 1 (foundations) are complete (`docs/release/v2-m1-results.md`). V2 follows the milestones of the approved V2 plan. The roadmap is approved. Milestone 2a (Today): layout D2 is approved and the full screen is built in the pull request's preview. It waits for user testing and the product owner's approval to merge. One at a time:
+V1 milestones 0 to 7 and V2 milestone 1 (foundations) are complete (`docs/release/v2-m1-results.md`). V2 follows the milestones of the approved V2 plan. The roadmap is approved. Milestone 2a (Today): layout C3 is approved, its visual direction is frozen, and the full screen is built in the pull request's preview. It waits for user testing and the product owner's approval to merge. One at a time:
 1. **Plan** what will be built and how it will be checked. Wait for the product owner's approval.
 2. Work on a branch, in small steps.
 3. Run every check the milestone requires (type check, unit tests, end-to-end tests, build).

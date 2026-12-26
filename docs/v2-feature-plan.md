@@ -66,13 +66,13 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
 
 ### A7 — Today is validated in a preview
 
-- Today is built in a preview only. **Layouts are reviewed first**, and the full screen is not built until the product owner has approved one. **Option D2 was approved for the full build, in preview only, on 24 Dec 2026.** The options were:
+- Today is built in a preview only. **Layouts are reviewed first**, and the full screen is not built until the product owner has approved one. Option D2 was approved for the full build, in preview only, on 24 Dec 2026. **Option C3 replaced it on 26 Dec 2026** and is built in the preview, with the refinements listed under it. The options were:
   - Option A: core nutrition, Additional Nutrients, meal cards.
   - Option B: core nutrition, meal cards, Additional Nutrients.
   - Option C (grouping approved as the preferred structure, 23 Dec 2026; the full screen is not approved): one Today's nutrition card holds core nutrition, the All nutrients link, a subtle divider and a compact Additional Nutrients section. Meal cards, Manage meals and the supportive insight follow.
   - Options D1 and D2: Option C's structure with a clearer nutrition summary. D1 shows calories as a ring, D2 as a large number over a bar. Both put protein, carbs and fat side by side and show meal card values in columns. **D2 is preferred (24 Dec 2026)**, with fiber in Additional Nutrients. The full build was approved from its updated preview.
   - Option C2 (**for review**, 24 Dec 2026): a refined Option C asked for by the product owner. One olive header holds the date, a calorie gauge with what remains, three macro cards and Additional Nutrients; compact meal cards with icons follow. It is a layout only, in the showcase. The working Today screen stays on D2, and nothing is built from C2 until it is approved. Its nutrient colours, icons and Add button are proposals too (`docs/review/v2-m2a-layouts/README.md`).
-  - Option C3 (**for review**, 24 Dec 2026): a calmer C2, asked for by the product owner. Layout only. If approved, it changes these points:
+  - Option C3 (**approved 26 Dec 2026**, with its deeper sage gradient; the visual direction is frozen): a calmer C2, asked for by the product owner. It changes these points:
     - **Order of information.** First view: date, calories left, carbs, protein and fat. One tap: fiber and the chosen vitamins and minerals; a meal's carbs, protein, fat, fiber and foods. Two taps: every nutrient of the day or of one meal, and each food.
     - **Collapsed meal cards** show the icon, name, calories, expand mark and Add only (the number of foods when calories are hidden). To be validated with users, because earlier testing showed demand for meal-level nutrients.
     - **Estimates** are not marked in Today's summary or on collapsed meals. Open meals, Nutrition details and foods keep the mark. This narrows the rule that estimates are always visibly distinct.
@@ -81,10 +81,13 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
     - **"limit" and "at least"** stay on macro cards where the numbers alone would mislead (26 Dec 2026).
     - **Nothing logged** shows 0. A value that is not available says "unknown", and a partial total says "at least" with the number of foods that have unknown values.
     - **The insight** also shows for a past day, in the past tense.
+    - **Date navigation** (final refinement): the title, and below it the date between its two arrows as one group, with no box around it. The date opens the calendar. Profile stays apart on the right.
+    - **Additional Nutrients** (final refinement): the whole row opens the section, with only the expand mark on its right. Choose nutrients and View all nutrients are at the bottom of the open section.
+    - **The Add button** is beside the tabs on every tab screen. It logs to the day being viewed on Today and Nutrition details, and to today elsewhere.
 - Progress marks are never red only because a target has not been reached yet.
 - Nutrition details uses the same bar colours and outcome wording as Today (24 Dec 2026).
-- Meal cards show calories, protein, carbs and fat, like the summary (decided 24 Dec 2026). The product owner has since asked to keep fiber in meal summaries: C2 shows calories, carbs, protein, fat and fiber.
-- In Options C, D1 and D2, Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
+- Open meal cards show carbs, protein, fat and fiber, then View all nutrients and the foods. Closed ones show calories only (C3, 26 Dec 2026). Whether people find the nutrients of a meal is tested with users before M2a is approved (`docs/release/v2-m2a-user-test.md`).
+- Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
 - Users then try the working preview (A3). Nothing merges without the product owner's approval.
 
 ### A8 — Additional Nutrients

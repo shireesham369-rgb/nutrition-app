@@ -58,7 +58,7 @@ test('Today, Nutrition details and Manage meals', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
   await page.evaluate(() => sessionStorage.clear());
   await page.goto(PREVIEW);
-  await expect(page.getByText(/^\d+ foods?$/).first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Meals', exact: true }).getByText(/kcal$/).first()).toBeVisible();
   await shot(page, 'today-3-with-food');
   await openMeals(page);
   await page.getByRole('button', { name: 'Additional nutrients' }).click();

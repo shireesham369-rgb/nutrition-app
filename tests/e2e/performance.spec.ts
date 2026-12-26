@@ -175,7 +175,7 @@ test('Today, a past day and Progress with 5 years of heavy use', async ({ page, 
   await throttle(context, page, false);
   record('homeWith5Years', await timed(async () => {
     await page.goto(BASE);
-    await expect(page.getByText(/^\d+ foods?$/).first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('region', { name: 'Meals', exact: true }).getByText(/^[\d,]+ kcal$/).first()).toBeVisible({ timeout: 30_000 });
   }));
   record('logWith5Years', await timed(async () => {
     await page.goto(BASE);

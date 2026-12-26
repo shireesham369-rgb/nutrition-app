@@ -1,4 +1,4 @@
-// Nutrition details uses Today's bar colours and outcome wording, so being below a target never looks like a warning.
+// Nutrition details uses Today's nutrient colours and outcome wording, so being below a target never looks like a warning.
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, screen, within } from '@testing-library/react';
 import { logFood, renderApp, setProfile, testDb, TODAY } from '../../app/testing/renderApp.tsx';
@@ -19,7 +19,7 @@ describe('Nutrition details', () => {
     await renderApp(db, '/nutrition');
     const card = await screen.findByRole('region', { name: 'Your nutrients' });
     const tones = [...card.querySelectorAll('[data-testid="ruler-progress"]')].map((e) => e.getAttribute('class'));
-    expect(tones).toEqual(['tone-calories', 'tone-default', 'tone-default', 'tone-default']);
+    expect(tones).toEqual(['tone-calories', 'tone-protein', 'tone-carbs', 'tone-fat']);
     // The outcome is worded only once it is settled: nothing is said about protein or carbs, still below.
     expect(within(card).getByText('Target reached')).toBeTruthy();
     expect(within(card).getByText('Above limit')).toBeTruthy();

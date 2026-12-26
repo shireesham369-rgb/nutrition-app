@@ -1,6 +1,7 @@
 // Option D1, kept for comparison: calories as a ring. The chosen arrangement (D2) is in the app's components.
 import { CalorieSummary } from '../../components/index.ts';
-import { Amount, Details, Missing, outcomeText, plotted, upperOf, type SummaryRow } from '../../components/DaySummary/DaySummary.tsx';
+import { Amount, Details, Missing, type SummaryRow } from '../../components/DaySummary/DaySummary.tsx';
+import { outcomeText, plotted, upperOf } from '../../components/shared/goalText.ts';
 import styles from './summary.module.css';
 
 // Ring geometry on a 128-unit square. A full ring is the target, the limit, or the top of the range.

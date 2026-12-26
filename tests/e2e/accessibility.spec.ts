@@ -141,6 +141,31 @@ test.describe('accessibility', () => {
     await fits('Delete meal confirmation');
   });
 
+  test('the date controls on Today are 44 px targets that never overlap, also on small screens and with large text', async ({ page }) => {
+    await skipOnboarding(page);
+    for (const [width, text] of [[393, '100%'], [360, '100%'], [320, '100%'], [393, '150%'], [393, '200%'], [320, '200%']] as const) {
+      await page.setViewportSize({ width, height: 852 });
+      await page.evaluate((size) => document.documentElement.style.setProperty('font-size', size, 'important'), text);
+      await page.waitForTimeout(100);
+      const boxes = await Promise.all(
+        ['Previous day', /choose a date$/, 'Next day', 'Profile', 'Calories details'].map((name) => page.getByRole('button', { name }).boundingBox()),
+      );
+      const what = `${width}px, ${text} text`;
+      for (const b of boxes) {
+        expect(Math.min(b!.width, b!.height), what).toBeGreaterThanOrEqual(43.5);
+        expect(b!.x, what).toBeGreaterThanOrEqual(0);
+        expect(b!.x + b!.width, what).toBeLessThanOrEqual(width);
+      }
+      boxes.forEach((a, i) =>
+        boxes.slice(i + 1).forEach((b) => {
+          const across = Math.min(a!.x + a!.width, b!.x + b!.width) - Math.max(a!.x, b!.x);
+          const down = Math.min(a!.y + a!.height, b!.y + b!.height) - Math.max(a!.y, b!.y);
+          expect(Math.min(across, down), `${what}: targets ${i} and later`).toBeLessThanOrEqual(0.5);
+        }),
+      );
+    }
+  });
+
   test('an error toast passes axe and is announced as an alert', async ({ page }) => {
     await skipOnboarding(page);
     await page.goto(`${BASE}log-food/food/${encodeURIComponent(RICE)}?meal=lunch`);
@@ -181,7 +206,7 @@ test.describe('accessibility', () => {
     await expectVisibleFocus(page, 'Done');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
-    await expect(page.getByText('1 food', { exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Meals', exact: true }).getByText(/^\d+ kcal$/).first()).toBeVisible();
   });
 
   test('a sheet keeps focus inside, closes with Escape and returns focus to its opener', async ({ page }) => {

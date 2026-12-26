@@ -1,0 +1,41 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.main {
+  min-width: 0;
+}
+
+.title {
+  composes: headingSection from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+/* 44 px targets around a 20 px line of text: the empty part above and below overlaps the title's line and
+   the section's padding, which hold no controls, so the header stays low. The first arrow's empty side
+   hangs into the page margin, which brings the arrow close to the title's left edge. */
+.dateNav {
+  display: flex;
+  align-items: center;
+  margin: calc(-1 * var(--brand-spacing-spacing-scale-8)) 0 calc(-1 * var(--brand-spacing-spacing-scale-12)) calc(-1 * var(--brand-spacing-spacing-scale-12));
+}
+
+.date {
+  min-width: 0;
+}
+
+.choose {
+  composes: bodySmall from '../../tokens/typography.module.css';
+  min-width: var(--size-touch-target);
+  min-height: var(--size-touch-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: transparent;
+  color: var(--text-emphasis);
+  text-align: center;
+}

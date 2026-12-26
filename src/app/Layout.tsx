@@ -3,7 +3,10 @@
 // windows (no wider layout is designed) and move focus to the screen's heading when it opens.
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router';
-import { ActionBar, APP_TABS, BottomNavTabs, type ActionBarProps } from '../components/index.ts';
+import { AddButton, APP_TABS, BottomNavTabs, type AddButtonProps } from '../components/index.ts';
+import { useAppData } from './AppData.tsx';
+import { mealForTime } from './meals.ts';
+import { useOpenSearch } from './useSession.ts';
 import styles from './Layout.module.css';
 
 const APP_NAME = 'Nutrition app';
@@ -93,18 +96,29 @@ export function useToastOffset() {
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-/** `action` stays within reach just above the tabs (Log food on Today). */
-export function TabScreen({ tab, title, action, children }: { tab: (typeof APP_TABS)[number]['label']; title: string; action?: ActionBarProps['action']; children: ReactNode }) {
+export interface TabScreenProps {
+  tab: (typeof APP_TABS)[number]['label'];
+  title: string;
+  /** What the Add button beside the tabs does. By default it logs food to today. */
+  add?: AddButtonProps;
+  /** The screen's sections reach the edges and set their own padding (Today's gradient). */
+  bleed?: boolean;
+  children: ReactNode;
+}
+
+export function TabScreen({ tab, title, add, bleed, children }: TabScreenProps) {
   const navigate = useNavigate();
   const root = useScreenFocus(title);
   const bar = useToastOffset();
+  const { settings, now } = useAppData();
+  const openSearch = useOpenSearch(tab === 'My Menu' ? 'menu' : 'today');
   const tabs = APP_TABS.map((t) => ({ ...t, href: `${base}${t.href}` }));
   return (
     <div ref={root} className={styles.screen}>
-      <main className={styles.content}>{children}</main>
+      <main className={bleed ? styles.bleed : styles.content}>{children}</main>
       <div ref={bar} className={styles.tabBar}>
-        {action && <ActionBar action={action} />}
         <BottomNavTabs tabs={tabs} active={tab} onNavigate={(t) => navigate(t.href.slice(base.length) || '/')} />
+        <AddButton {...(add ?? { label: 'Log food', onClick: () => openSearch({ meal: mealForTime(settings, now()) }, 'Log food') })} />
       </div>
     </div>
   );

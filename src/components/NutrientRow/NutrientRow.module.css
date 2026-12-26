@@ -70,19 +70,19 @@
 }
 
 .tone-calories {
-  --tone: var(--progress-calories);
+  --tone: var(--nutrient-calories);
 }
 
 .tone-protein {
-  --tone: var(--progress-protein);
+  --tone: var(--nutrient-protein);
 }
 
 .tone-carbs {
-  --tone: var(--progress-carbs);
+  --tone: var(--nutrient-carbs);
 }
 
 .tone-fat {
-  --tone: var(--progress-fat);
+  --tone: var(--nutrient-fat);
 }
 
 .bar,

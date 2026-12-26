@@ -44,4 +44,10 @@
   /* Decision 4: a field outline that identifies the control. border/subtle (1.26:1 on card) is
      replaced by the existing border/brand token (7.55:1) wherever the outline is the only boundary. */
   --border-control: var(--border-brand);
+
+  /* Today's nutrition section (layout C3, approved 26 Dec 2026): sage at the top, fading into the page.
+     The start is halfway between olive 100 and 200 (#DCE2CD); olive 200 would hide the calorie ring's track. */
+  --surface-nutrition-start: color-mix(in srgb, var(--alias-color-primary-soft), var(--alias-color-primary-muted));
+  --surface-nutrition-middle: var(--alias-color-primary-muted);
+  --surface-nutrition-end: var(--alias-color-primary-subtle);
 }

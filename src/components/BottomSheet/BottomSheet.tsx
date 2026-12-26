@@ -42,6 +42,15 @@ function removeStep(marker: string, idx: number | undefined) {
 }
 
 /**
+ * Runs `next` once a sheet that is being closed has taken its history step away. Opening another screen before
+ * that would leave the step behind it, and Back would then need an extra press.
+ */
+export function afterSheetStep(next: () => void) {
+  if ((window.history.state as { sheet?: string } | null)?.sheet) window.addEventListener('popstate', next, { once: true });
+  else next();
+}
+
+/**
  * A modal panel from the bottom of the screen (no Figma frame: built from Screen Header, the page
  * surface and Action Bar). Uses the native <dialog>, so focus stays inside while it is open and
  * Escape closes it. Focus returns to the control that opened it.

@@ -66,7 +66,7 @@ test.describe('logging session', () => {
     await expect(add).toBeFocused();
     await expect(add).toBeInViewport();
     await openMeals(page);
-    await expect(mealCard(page, 'Dinner').getByRole('button')).toHaveCount(6); // open or close, +, two foods, Save as meal, Repeat
+    await expect(mealCard(page, 'Dinner').getByRole('button')).toHaveCount(7); // open or close, +, View all nutrients, two foods, Save meal, Repeat
   });
 
   test('Today reopens at the last destination when food went to another day (decision 4), and is unchanged when nothing was added', async ({ page }) => {
@@ -106,7 +106,8 @@ test.describe('logging session', () => {
     await expect(counter(page)).toHaveText('1 added');
     await page.goBack();
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
-    await expect(page.getByText('1 food', { exact: true })).toBeVisible();
+    await openMeals(page);
+    await expect(page.getByRole('region', { name: 'Meals', exact: true }).getByRole('button', { name: /Rice, brown/ })).toBeVisible();
   });
 });
 
@@ -232,12 +233,43 @@ test.describe('saved meals and Repeat', () => {
     await openMeals(page);
     await page.getByRole('button', { name: /^Repeat Breakfast from/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Repeat', exact: true }).click();
-    await expect(mealCard(page, 'Breakfast').getByText('1 food', { exact: true })).toBeVisible();
+    await expect(mealCard(page, 'Breakfast').getByText(/^\d+ kcal$/).first()).toBeVisible();
     await openMeals(page);
     await expect(mealCard(page, 'Breakfast').getByText(/Egg, whole/)).toBeVisible();
     await page.getByRole('button', { name: 'Add food to Lunch' }).click();
     await page.getByRole('button', { name: /^Quick add Egg, whole/ }).click();
     await expect(counter(page)).toHaveText('1 added');
+  });
+});
+
+test.describe('Today (V2 plan A7)', () => {
+  test('one Back returns from a nutrient of one meal, with the meal still open', async ({ page }) => {
+    await skipOnboarding(page);
+    await logFood(page, RICE, 'lunch');
+    await page.goto(BASE);
+    await openMeals(page);
+    await page.getByRole('button', { name: 'View all nutrients in Lunch' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Zinc details' }).click();
+    await expect(page).toHaveURL(/\/nutrition\?nutrient=zinc/);
+    await page.goBack();
+    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+    await sheetGone(page);
+    await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown/ })).toBeVisible();
+  });
+
+  test('the Add button logs from every tab, and Done returns to that tab', async ({ page }) => {
+    await skipOnboarding(page);
+    await logFood(page, RICE, 'lunch', localDate(-1));
+    for (const [path, heading] of [['menu', 'My Menu'], ['progress', 'Progress']] as const) {
+      await page.goto(BASE);
+      await page.goto(`${BASE}${path}`);
+      await page.getByRole('button', { name: 'Log food', exact: true }).click();
+      await page.getByRole('searchbox').fill('brown rice cooked');
+      await page.getByRole('button', { name: /^(Quick add|Add) Rice, brown/ }).first().click();
+      await expect(counter(page)).toHaveText('1 added');
+      await page.getByRole('button', { name: 'Done' }).click();
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    }
   });
 });
 
@@ -283,7 +315,7 @@ test.describe('deleting a meal (V2 plan A11)', () => {
     await page.goto(`${BASE}?date=${localDate(-1)}`);
     await openMeals(page);
     const lunch = mealCard(page, 'Lunch');
-    await lunch.getByRole('button', { name: 'Save as meal' }).click();
+    await lunch.getByRole('button', { name: 'Save meal' }).click();
     await page.getByLabel('Meal name').fill('Rice lunch');
     await page.getByRole('button', { name: /^Save/ }).click();
     await expect(page.getByRole('status').getByText(/Rice lunch/)).toBeVisible();
@@ -345,7 +377,7 @@ test.describe('deleting a meal (V2 plan A11)', () => {
     await page.waitForTimeout(300);
     await expect(edit).toBeVisible();
     await edit.getByRole('button', { name: 'Save' }).click();
-    await expect(mealCard(page, 'Dinner').getByText('1 food', { exact: true })).toBeVisible();
+    await expect(mealCard(page, 'Dinner').getByText(/^[\d,]+ kcal$/).first()).toBeVisible();
   });
 });
 

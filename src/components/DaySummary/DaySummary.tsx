@@ -3,21 +3,12 @@
 // target that is not reached yet never looks like a warning.
 import type { DisplayValue, TargetOutcome } from '../../nutrition/index.ts';
 import type { NutrientGoal, NutrientRowProps } from '../NutrientRow/NutrientRow.tsx';
+import { outcomeText, plotted, upperOf } from '../shared/goalText.ts';
 import { isIncompleteZero, missingText, valueWords } from '../shared/nutrientText.ts';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.tsx';
 import styles from './DaySummary.module.css';
 
 export type SummaryRow = NutrientRowProps & { outcome: TargetOutcome };
-
-export const upperOf = (goal: NutrientGoal) => (goal.type === 'range' ? goal.max : goal.value);
-
-/** The outcome in words, only where the total settles it. "Not reached yet" is never said. */
-export function outcomeText(outcome: TargetOutcome, goal: NutrientGoal | undefined): string | null {
-  if (outcome === 'met') return 'Target reached';
-  if (outcome === 'above') return goal?.type === 'range' ? 'Above range' : 'Above limit';
-  if (outcome === 'within' && goal?.type === 'range') return 'In range';
-  return null;
-}
 
 export function Amount({ value, unit, size }: { value: DisplayValue | null; unit: string; size: 'sizeLarge' | 'sizeColumn' | 'sizeRing' }) {
   const words = valueWords(value);
@@ -47,8 +38,6 @@ export function Missing({ value, short }: { value: DisplayValue | null; short?: 
     </span>
   );
 }
-
-export const plotted = (value: DisplayValue | null) => (value && value.kind !== 'unknown' ? value.value : null);
 
 /** Where the goal, or a range's upper bound, sits on the bar: the Nutrient Row's ruler (77 of 96). */
 const GOAL_AT = 77 / 96;

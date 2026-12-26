@@ -9,7 +9,7 @@ afterEach(cleanup);
 const svgDir = join(import.meta.dirname, '..', '..', 'assets', 'icons');
 
 describe('Icon', () => {
-  it('has the 18 approved icons', () => expect(ICON_NAMES).toHaveLength(18));
+  it('has the 18 icons of the Figma frames and the 5 approved meal icons', () => expect(ICON_NAMES).toHaveLength(23));
 
   for (const name of Object.keys(ICONS) as (keyof typeof ICONS)[]) {
     it(`${name} matches its Lucide SVG file`, () => {

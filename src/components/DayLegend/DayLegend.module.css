@@ -45,8 +45,8 @@
   color: var(--text-secondary);
 }
 
-.tone-protein { --legend-colour: var(--progress-protein); }
-.tone-carbs { --legend-colour: var(--progress-carbs); }
-.tone-fat { --legend-colour: var(--progress-fat); }
-.tone-calories { --legend-colour: var(--progress-calories); }
+.tone-protein { --legend-colour: var(--nutrient-protein); }
+.tone-carbs { --legend-colour: var(--nutrient-carbs); }
+.tone-fat { --legend-colour: var(--nutrient-fat); }
+.tone-calories { --legend-colour: var(--nutrient-calories); }
 .tone-default { --legend-colour: var(--progress-fill); }

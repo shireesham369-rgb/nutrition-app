@@ -44,19 +44,19 @@
 }
 
 .tone-calories {
-  background: var(--progress-calories);
+  background: var(--nutrient-calories);
 }
 
 .tone-protein {
-  background: var(--progress-protein);
+  background: var(--nutrient-protein);
 }
 
 .tone-carbs {
-  background: var(--progress-carbs);
+  background: var(--nutrient-carbs);
 }
 
 .tone-fat {
-  background: var(--progress-fat);
+  background: var(--nutrient-fat);
 }
 
 .value {

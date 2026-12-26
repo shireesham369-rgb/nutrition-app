@@ -24,9 +24,10 @@ import { useAppData } from '../../app/AppData.tsx';
 import { dayWords } from '../../app/dates.ts';
 import { amountText, byMeal, dayNutrition, mealNutrition, nutritionOf } from '../../app/entries.ts';
 import { TabScreen } from '../../app/Layout.tsx';
-import { dayMealIds, mealName } from '../../app/meals.ts';
-import { dayTone, NUTRIENT_GROUPS, NUTRIENT_META, SHOWN_NUTRIENTS, statusRow, visiblePriorities } from '../../app/nutrients.ts';
+import { dayMealIds, mealIds, mealName } from '../../app/meals.ts';
+import { NUTRIENT_GROUPS, NUTRIENT_META, SHOWN_NUTRIENTS, statusRow, visiblePriorities } from '../../app/nutrients.ts';
 import { useDateParam, useQueryParam, useBack } from '../../app/params.ts';
+import { useOpenSearch } from '../../app/useSession.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import shared from '../screens.module.css';
 import styles from './NutritionDetails.module.css';
@@ -67,6 +68,7 @@ export function NutritionDetails() {
   const { db, goals, settings, showCalories, today } = useAppData();
   const navigate = useNavigate();
   const back = useBack('/');
+  const openSearch = useOpenSearch('today');
   const [date] = useDateParam(today);
   const [nutrientParam, setNutrient] = useQueryParam('nutrient');
   const entries = useLiveQuery(() => entriesForDate(db, date), [db, date]);
@@ -87,9 +89,11 @@ export function NutritionDetails() {
 
   const title = `Nutrition · ${dayWords(date, today)}`;
   const header = <ScreenHeader title={title} leading={{ kind: 'back', onClick: () => back() }} />;
+  // The Add button logs to the day these details are for.
+  const add = date === today ? undefined : { label: `Log food for ${dayWords(date, today)}`, onClick: () => openSearch({ meal: mealIds(settings)[0], date }, `Log food for ${dayWords(date, today)}`) };
   if (entries.status !== 'ready') {
     return (
-      <TabScreen tab="Today" title={title}>
+      <TabScreen tab="Today" title={title} add={add}>
         {header}
       </TabScreen>
     );
@@ -112,7 +116,7 @@ export function NutritionDetails() {
     .sort((a, b) => (b.n.value ?? -1) - (a.n.value ?? -1));
 
   return (
-    <TabScreen tab="Today" title={title}>
+    <TabScreen tab="Today" title={title} add={add}>
       {header}
       {note && <DataNote>{note}</DataNote>}
       <TodaysNutrition
@@ -143,7 +147,7 @@ export function NutritionDetails() {
             <h3 className={styles.groupLabel}>By meal · {valueText(displayValue(selected, total!), meta.unit)} total</h3>
             {/* Frame: meals ranked by what they gave, the same order in the bar; meals with nothing logged last. */}
             <MealShares
-              tone={dayTone(selected)}
+              tone={meta.tone}
               shares={mealOrder.map((m) => {
                 const t = meals(m).length ? mealNutrition(all, date, m).nutrition![selected] : null;
                 return t ? share(t, total!) : undefined;
@@ -159,7 +163,7 @@ export function NutritionDetails() {
                   name={mealName(settings, m)}
                   detail={count ? [pct(s), foods(count)].filter(Boolean).join(' · ') : 'Nothing logged'}
                   value={t ? valueText(displayValue(selected, t), meta.unit) : '—'}
-                  tone={dayTone(selected)}
+                  tone={meta.tone}
                 />
               );
             })}
@@ -167,7 +171,7 @@ export function NutritionDetails() {
             {foodRows.map(({ e, n }) => {
               const s = share(n, total!);
               const detail = [mealName(settings, e.meal), e.amount.estimated ? 'estimated' : amountText(e.amount), pct(s)].filter(Boolean).join(' · ');
-              return <ContributionRow key={e.id} name={e.snapshot.source.name} detail={detail} value={valueText(displayValue(selected, n), meta.unit)} tone={dayTone(selected)} />;
+              return <ContributionRow key={e.id} name={e.snapshot.source.name} detail={detail} value={valueText(displayValue(selected, n), meta.unit)} tone={meta.tone} />;
             })}
           </Card>
         )}
