@@ -21,15 +21,17 @@ no Figma frame for Today: all are built from the components of the Home and Log 
 | `c3-4-days-and-targets.png` | Historical date, custom meals, range and target reached, above limits |
 | `c3-5-text-and-sizes.png` | Larger text (150%), 360 px and 320 px wide |
 | `c3-6-background.png` | Warm white page, or neutral |
+| `c3-7-gradient-before-after.png` | The gradient before and after it was deepened |
 
 ### Proposed with C3, not approved
 
-**Gradient**, top to bottom behind the nutrition section. The stops are existing palette colours, so only the mapped names are new:
+**Gradient**, top to bottom behind the nutrition section. Deepened on 26 Dec 2026 at the product owner's request. The first stop is a mix of two palette colours, and the others are palette colours:
 
 | Stop | Color | Proposed token |
 |---|---|---|
-| 0% | olive 100, `#E7EBDC` | `--surface-nutrition-start` |
-| 55% | olive 50, `#F4F6EF` | `--surface-nutrition-middle` |
+| 0% | halfway between olive 100 and 200, `#DCE2CD` | `--surface-nutrition-start` |
+| 45% | olive 100, `#E7EBDC` | `--surface-nutrition-middle` |
+| 75% | olive 50, `#F4F6EF` | `--surface-nutrition-end` |
 | 100% | the page, `#FCF5F0` | `--surface-page` (exists) |
 
 **Nutrient colors:** the darker set. Carbs `#A3773A` on `#F2E9DA` (3.31:1), protein `#78864B` on `#E7EBDB` (3.25:1), fat `#AF6E56` on `#F4E5DE` (3.29:1).

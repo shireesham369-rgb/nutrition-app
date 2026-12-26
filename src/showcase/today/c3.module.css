@@ -1,9 +1,11 @@
 /* Option C3. Mapped tokens and named scales only, plus the proposals: nutrient colours (colours.ts) and the
    nutrition gradient, whose stops are existing palette colours. */
 .screen {
-  /* Proposed as --surface-nutrition-start, --surface-nutrition-middle and the page itself. */
-  --nutrition-start: var(--alias-color-primary-muted);
-  --nutrition-middle: var(--alias-color-primary-subtle);
+  /* Proposed as --surface-nutrition-start, -middle and -end, then the page itself. The start is halfway
+     between olive 100 and 200 (26 Dec 2026): olive 200 alone would hide the calorie ring's track. */
+  --nutrition-start: color-mix(in srgb, var(--alias-color-primary-soft), var(--alias-color-primary-muted));
+  --nutrition-middle: var(--alias-color-primary-muted);
+  --nutrition-end: var(--alias-color-primary-subtle);
   --page: var(--surface-page);
 
   display: flex;
@@ -29,7 +31,7 @@
   flex-direction: column;
   gap: var(--brand-spacing-spacing-scale-16);
   padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-16) 0;
-  background: linear-gradient(to bottom, var(--nutrition-start) 0%, var(--nutrition-middle) 55%, var(--page) 100%);
+  background: linear-gradient(to bottom, var(--nutrition-start) 0%, var(--nutrition-middle) 45%, var(--nutrition-end) 75%, var(--page) 100%);
 }
 
 .top {
