@@ -96,6 +96,8 @@ test('sheets and states match their approved baselines', async ({ page }) => {
   await openMeals(page);
   await page.getByRole('region', { name: 'Breakfast', exact: true }).getByRole('button', { name: /·|g\)/ }).first().click();
   await expect(page.getByRole('dialog', { name: 'Edit entry' })).toBeVisible();
+  // The screen behind the sheet, always at the same place.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await matches(page, 'sheet-entry-edit', false);
 });
 

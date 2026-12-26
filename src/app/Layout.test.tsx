@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { restoreScroll } from './Layout.tsx';
+import { restoreScroll, scrollKey } from './Layout.tsx';
 
 // Frames run by hand, on a page whose height the test sets.
 let frames: FrameRequestCallback[] = [];
@@ -20,6 +20,11 @@ afterEach(() => {
 describe('coming back to a screen', () => {
   it('leaves the scroll position to the app, not the browser', () => {
     if ('scrollRestoration' in window.history) expect(window.history.scrollRestoration).toBe('manual');
+  });
+
+  it('keeps the place of a first screen by its address, as its router key is always the same', () => {
+    expect(scrollKey({ key: 'default', pathname: '/nutrition', search: '?date=2026-12-25' })).toBe('default:/nutrition?date=2026-12-25');
+    expect(scrollKey({ key: 'abc', pathname: '/', search: '' })).toBe('abc');
   });
 
   it('waits for the page to be tall enough, then scrolls once', () => {

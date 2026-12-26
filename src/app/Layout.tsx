@@ -14,6 +14,15 @@ const APP_NAME = 'Nutrition app';
 const SCROLL_KEY = 'nutrition-app:scroll';
 const scrolls = new Map<string, number>(readScrolls());
 
+/**
+ * The first screen of every page load has the router key "default", so its place is kept by address, and is used
+ * only when that page is reloaded or gone back to. Opened afresh, it starts at the top.
+ */
+const FIRST = 'default';
+export const scrollKey = (l: { key: string; pathname: string; search: string }) => (l.key === FIRST ? `${FIRST}:${l.pathname}${l.search}` : l.key);
+const openedAfresh = () => (window.performance?.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'navigate';
+if (typeof window !== 'undefined' && openedAfresh()) for (const key of [...scrolls.keys()]) if (key.startsWith(FIRST)) scrolls.delete(key);
+
 function readScrolls(): [string, number][] {
   try {
     return Object.entries(JSON.parse(window.sessionStorage.getItem(SCROLL_KEY) ?? '{}') as Record<string, number>);
@@ -72,7 +81,7 @@ function useScreenFocus(title: string) {
     document.title = `${title} · ${APP_NAME}`;
   }, [title]);
   useEffect(() => {
-    const key = location.key;
+    const key = scrollKey(location);
     const saved = scrolls.get(key);
     if (navigation === 'POP' && saved) restoreScroll(saved);
     else window.scrollTo(0, 0);

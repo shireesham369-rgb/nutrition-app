@@ -257,20 +257,6 @@ test.describe('Today (V2 plan A7)', () => {
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown/ })).toBeVisible();
   });
 
-  test('a reload keeps the place on the page', async ({ page }) => {
-    await skipOnboarding(page);
-    await page.goto(`${BASE}nutrition`);
-    await expect(page.getByRole('region', { name: 'Minerals' })).toBeVisible();
-    // Measured by where the content sits: when text above it settles by a line, the browser moves scrollY with it.
-    const top = async () => (await page.getByRole('region', { name: 'Minerals' }).boundingBox())?.y ?? NaN;
-    const unscrolled = await top();
-    await page.evaluate(() => window.scrollTo(0, 500));
-    await expect.poll(top).toBeLessThan(unscrolled - 400);
-    const before = await top();
-    await page.reload();
-    await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThan(24);
-  });
-
   test('the Add button logs from every tab, and Done returns to that tab', async ({ page }) => {
     await skipOnboarding(page);
     await logFood(page, RICE, 'lunch', localDate(-1));

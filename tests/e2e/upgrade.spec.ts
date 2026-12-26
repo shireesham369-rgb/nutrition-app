@@ -3,7 +3,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { openMeals } from './today.ts';
+import { openMeals, sheetGone } from './today.ts';
 
 const BASE = '/nutrition-app/';
 const PREVIEW = '/nutrition-app/pr-preview/pr-1/';
@@ -214,6 +214,7 @@ test.describe('V1 data on this device', () => {
     await shot(page, '13-restore-v1-backup');
     await dialog.getByRole('button', { name: 'Replace all data' }).click();
     await expect(dialog).toBeHidden();
+    await sheetGone(page);
     await page.goto(`${PREVIEW}?date=2026-11-28`);
     await openMeals(page);
     await expect(page.locator('[data-meal="dinner"]')).toContainText('Family dal');
@@ -320,6 +321,7 @@ test.describe('V1 data on this device', () => {
     const dialog = page.getByRole('dialog', { name: 'Replace all data with this backup?' });
     await dialog.getByRole('button', { name: 'Replace all data' }).click();
     await expect(dialog).toBeHidden();
+    await sheetGone(page);
     await expectUpgraded(page);
   });
 });
