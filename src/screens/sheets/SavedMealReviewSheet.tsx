@@ -70,6 +70,7 @@ function Review({ meal, catalog, session, onClose }: { meal: MenuItemRecord; cat
       message: `Added ${meal.name} to ${mealName(settings, slot)} · ${items.length} ${items.length === 1 ? 'food' : 'foods'}`,
       undoneMessage: `Removed ${meal.name} (${items.length} ${items.length === 1 ? 'food' : 'foods'})`,
       sessionId: session?.id,
+      closesAfter: true,
     });
     if (result) onClose();
   };

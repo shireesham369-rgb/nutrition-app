@@ -74,6 +74,7 @@ function Review({ meal, date, source, sessionId, onClose, lines: initial, failed
       message: `Repeated ${label} · ${ready.length} ${ready.length === 1 ? 'food' : 'foods'}`,
       undoneMessage: `Removed ${ready.length} ${ready.length === 1 ? 'food' : 'foods'}`,
       sessionId,
+      closesAfter: true,
     });
     if (result) onClose();
   };
