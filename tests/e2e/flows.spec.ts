@@ -257,6 +257,16 @@ test.describe('Today (V2 plan A7)', () => {
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown/ })).toBeVisible();
   });
 
+  test('a reload keeps the place on the page', async ({ page }) => {
+    await skipOnboarding(page);
+    await page.goto(`${BASE}nutrition`);
+    await expect(page.getByRole('region', { name: 'Minerals' })).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(500);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(500);
+  });
+
   test('the Add button logs from every tab, and Done returns to that tab', async ({ page }) => {
     await skipOnboarding(page);
     await logFood(page, RICE, 'lunch', localDate(-1));

@@ -31,13 +31,31 @@ function saveScroll(key: string, y: number) {
   }
 }
 
-/** Scrolls to `y` once the page is tall enough (screen data arrives a frame or two after the screen). */
+// The app restores the scroll itself, below. The browser's own restoring runs late in Safari's engine: it can
+// move the page a moment after Back, between a finger going down and coming up, and the tap is then lost.
+if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
+const TOUCHES = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'input'] as const;
+
+/**
+ * Scrolls to `y` once the page is tall enough (screen data arrives a frame or two after the screen). It gives
+ * up as soon as the person does anything, so the page never moves under their finger.
+ */
 export function restoreScroll(y: number) {
   let tries = 0;
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+    for (const t of TOUCHES) window.removeEventListener(t, stop, true);
+  };
+  for (const t of TOUCHES) window.addEventListener(t, stop, { capture: true, passive: true });
   const step = () => {
+    if (stopped) return;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (max >= y || tries++ > 30) window.scrollTo(0, Math.min(y, Math.max(0, max)));
-    else requestAnimationFrame(step);
+    if (max >= y || tries++ > 30) {
+      stop();
+      window.scrollTo(0, Math.min(y, Math.max(0, max)));
+    } else requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
@@ -60,6 +78,9 @@ function useScreenFocus(title: string) {
     else window.scrollTo(0, 0);
     const onScroll = () => scrolls.set(key, window.scrollY);
     window.addEventListener('scroll', onScroll, { passive: true });
+    // A reload or closing the tab never reaches the cleanup below.
+    const onLeave = () => saveScroll(key, window.scrollY);
+    window.addEventListener('pagehide', onLeave);
     const heading = root.current?.querySelector<HTMLElement>('h1');
     if (heading && document.activeElement === document.body) {
       heading.tabIndex = -1;
@@ -67,6 +88,7 @@ function useScreenFocus(title: string) {
     }
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pagehide', onLeave);
       saveScroll(key, scrolls.get(key) ?? 0);
     };
     // On each new location only.

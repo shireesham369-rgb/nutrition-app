@@ -86,7 +86,7 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
     - **The Add button** is beside the tabs on every tab screen. It logs to the day being viewed on Today and Nutrition details, and to today elsewhere.
 - Progress marks are never red only because a target has not been reached yet.
 - Nutrition details uses the same bar colours and outcome wording as Today (24 Dec 2026).
-- Open meal cards show carbs, protein, fat and fiber, then View all nutrients and the foods. Closed ones show calories only (C3, 26 Dec 2026). Whether people find the nutrients of a meal is tested with users before M2a is approved (`docs/release/v2-m2a-user-test.md`).
+- Open meal cards show carbs, protein, fat and fiber, then View all nutrients and the foods. Closed ones show calories only (C3, 26 Dec 2026). Whether people find the nutrients of a meal is tested with users before M2a is approved (test script: https://claude.ai/artifact/4XYqPeQhstre8QxqK9KwGN).
 - Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
 - Users then try the working preview (A3). Nothing merges without the product owner's approval.
 
