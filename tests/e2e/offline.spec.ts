@@ -214,6 +214,8 @@ test.describe('storage limits', () => {
     await skipOnboarding(page);
     await page.goto(`${BASE}log-food/food/${encodeURIComponent('sr:169704')}?meal=lunch`);
     await expect(page.getByRole('button', { name: /^Add to / })).toBeEnabled();
+    // Caching finishes first, so its one-time notice does not appear, and move the button, during the click.
+    await waitReady(page);
     // Simulated: every engine's IndexedDB refuses new records as a full device would.
     await page.evaluate(() => {
       const full = () => {
