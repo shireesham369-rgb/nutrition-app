@@ -5,6 +5,12 @@
   gap: var(--brand-spacing-spacing-scale-8);
 }
 
+/* Above the page while the calendar is open: the arrows and the date still work. */
+.raised {
+  position: relative;
+  z-index: var(--layer-popover);
+}
+
 .main {
   min-width: 0;
 }
@@ -29,6 +35,9 @@
 
 .choose {
   composes: bodySmall from '../../tokens/typography.module.css';
+  display: flex;
+  gap: var(--brand-spacing-spacing-scale-4);
+  align-items: center;
   min-width: var(--size-touch-target);
   min-height: var(--size-touch-target);
   margin: 0;
@@ -38,4 +47,12 @@
   background: transparent;
   color: var(--text-emphasis);
   text-align: center;
+}
+
+.chevron {
+  flex: none;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
 }

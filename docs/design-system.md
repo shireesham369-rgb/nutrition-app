@@ -118,12 +118,13 @@ Rationale: the fills stay decorative. Each meaning has a boundary, marker or tex
 These come from approved V1 functionality without a Figma frame, and are built only from existing tokens:
 - `OptionRow`: an option row inside sheets (meal, unit and goal pickers);
 - `Switch`: calorie visibility in onboarding and Profile;
-- `MonthCalendar`: the month grid, reusing Day Cell (Progress month view and the date picker);
+- `MonthCalendar`: the month grid, reusing Day Cell (Progress month view and the date picker). In Today's calendar the chosen day has a ring, today a dot (`--size-today-dot`) and days with food the check badge;
 - `DayLegend`: Logged / No entries, plus the trend chart's At least and Unknown marks;
 - `TrendChart`: plain SVG; days with unknown values or no entries never draw as 0.
 
 Added with Today layout C3 (26 Dec 2026):
-- `DateHeader`: the title, the date between its two arrows as one group, and Profile. The date opens the calendar. The 44 px targets touch but never overlap;
+- `DateHeader`: the title, the date between its two arrows as one group, and Profile. The date, with a small chevron, opens the calendar right below it. The 44 px targets touch but never overlap;
+- `Popover`: a card right below the control that opened it, over the page and not dimmed. It closes on a tap outside, the control again, Escape, Back, or when Tab moves on, and hands over to a Bottom Sheet where it has too little room (under 360 px wide, above 150% text, or a low window);
 - `CalorieRing`: consumed, what remains, and the target or range. Without a target, the amount alone;
 - `MacroCards`: carbs, protein and fat, each with its own colour;
 - `InsightCard`: one insight in soft apricot, quieter than Focus card;

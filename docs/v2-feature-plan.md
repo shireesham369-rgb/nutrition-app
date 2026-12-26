@@ -79,6 +79,7 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
     - **Estimated insight percentages** say "about": "You've reached about 60% of your protein target." (product owner, 26 Dec 2026).
     - **Rounding:** a day's total may differ from its rounded meals by rounding alone. A difference of 1 kcal is accepted (26 Dec 2026).
     - **"limit" and "at least"** stay on macro cards where the numbers alone would mislead (26 Dec 2026).
+    - **The calendar opens right below the date** (product owner, 26 Dec 2026): over the page, not dimmed, with the chosen day, today and days with food marked, future dates off and Go to today on past days. It is a bottom sheet only on small screens or with large text. Other date pickers keep their sheet.
     - **Nothing logged** shows 0. A value that is not available says "unknown", and a partial total says "at least" with the number of foods that have unknown values.
     - **The insight** also shows for a past day, in the past tense.
     - **Date navigation** (final refinement): the title, and below it the date between its two arrows as one group, with no box around it. The date opens the calendar. Profile stays apart on the right.

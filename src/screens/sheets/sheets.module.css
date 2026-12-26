@@ -19,3 +19,18 @@
   composes: titleCard from '../../tokens/typography.module.css';
   font-weight: var(--brand-typography-font-weight-600);
 }
+
+/* The calendar of Today: in a sheet on a narrow phone it uses the side padding, so days keep 44 px each. */
+.dayPicker {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+dialog .dayPicker {
+  margin: 0 calc(-1 * var(--brand-spacing-spacing-scale-12));
+}
+
+.goToToday {
+  align-self: center;
+}

@@ -74,6 +74,10 @@ test('Today, Nutrition details and Manage meals', async ({ page }) => {
   await page.goto(`${PREVIEW}?date=${localDate(-1)}`);
   await expect(page.getByRole('button', { name: /^Log food for/ })).toBeVisible();
   await shot(page, 'today-7-past-day');
+  await page.getByRole('button', { name: /choose a date$/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Choose a date' }).getByRole('button', { name: /, today, Logged$/ })).toBeVisible();
+  await shot(page, 'today-9-calendar', false);
+  await page.keyboard.press('Escape');
   await page.goto(`${PREVIEW}nutrition?nutrient=magnesium`);
   await expect(page.getByRole('region', { name: 'Minerals' })).toBeVisible();
   await shot(page, 'nutrition-details-any-nutrient');

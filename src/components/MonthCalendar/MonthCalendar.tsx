@@ -1,5 +1,7 @@
 // Month Calendar (code-only, from the design-system candidates): a Monday-first grid of Day Cells for
 // the date picker and the Progress month view. Future days are disabled: nothing is logged ahead.
+import type { KeyboardEvent } from "react";
+import { cx } from "../shared/cx.ts";
 import { DayCell } from "../DayCell/DayCell.tsx";
 import styles from "./MonthCalendar.module.css";
 
@@ -22,6 +24,8 @@ export interface MonthCalendarProps {
   /** Monday = 0 … Sunday = 6, for the first day. */
   firstWeekday: number;
   selected?: string;
+  /** Marks today's date (date picker). */
+  today?: string;
   /** Makes each day a button (date picker). Without it the grid only shows Logged and No entries. */
   onSelect?: (date: string) => void;
 }
@@ -37,11 +41,26 @@ const WEEKDAY_NAMES = [
   "Sunday",
 ];
 
+const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+
+/** Arrow keys move between the days of the month that can be chosen. Tab still reaches every day. */
+function moveByArrows(e: KeyboardEvent<HTMLElement>) {
+  const step = STEPS[e.key];
+  if (!step) return;
+  const days = [...e.currentTarget.querySelectorAll("button")];
+  const at = days.indexOf(document.activeElement as HTMLButtonElement);
+  if (at < 0) return;
+  e.preventDefault();
+  const to = days[at + step];
+  if (to && !to.disabled) to.focus();
+}
+
 export function MonthCalendar({
   label,
   days,
   firstWeekday,
   selected,
+  today,
   onSelect,
 }: MonthCalendarProps) {
   return (
@@ -53,7 +72,7 @@ export function MonthCalendar({
           </span>
         ))}
       </div>
-      <div className={styles.grid}>
+      <div className={cx(styles.grid, onSelect && styles.picker)} onKeyDown={onSelect ? moveByArrows : undefined}>
         {Array.from({ length: firstWeekday }, (_, i) => (
           <span key={`pad-${i}`} aria-hidden="true" />
         ))}
@@ -71,6 +90,7 @@ export function MonthCalendar({
               state={d.logged ? "logged" : "not-logged"}
               future={d.future}
               selected={selected === d.date}
+              today={today === d.date}
               onSelect={onSelect ? () => onSelect(d.date) : undefined}
             />
           ),

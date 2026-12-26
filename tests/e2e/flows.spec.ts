@@ -257,6 +257,31 @@ test.describe('Today (V2 plan A7)', () => {
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown/ })).toBeVisible();
   });
 
+  // Safari's engine used to scroll the page by itself shortly after Back, in about a third of all returns, and a
+  // tap in that moment was lost (the Repeat failure of 24 Dec). Several returns, so that it would show.
+  test('the page never moves by itself after Back', async ({ page }) => {
+    await skipOnboarding(page);
+    await logFood(page, RICE, 'lunch', localDate(-1));
+    await page.goto(`${BASE}log-food?meal=lunch`);
+    await page.evaluate(() => {
+      const w = window as unknown as { __moved: number[] };
+      w.__moved = [];
+      window.addEventListener('popstate', () => (w.__moved = []), true);
+      window.addEventListener('scroll', () => window.scrollY && w.__moved.push(window.scrollY));
+    });
+    for (let i = 0; i < 6; i++) {
+      await page.getByRole('searchbox').fill('egg whole raw');
+      await page.getByRole('button', { name: /^(Quick add )?Egg, whole, raw/ }).first().waitFor();
+      await page.getByRole('button', { name: /Egg, whole, raw/ }).first().click();
+      await page.getByRole('button', { name: /^Add (again )?to Lunch/ }).click(); // scrolls Food details down to reach it
+      await page.getByRole('searchbox').fill('');
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => (window as unknown as { __moved: number[] }).__moved), `return ${i + 1}`).toEqual([]);
+    }
+    await page.getByRole('button', { name: /^Repeat Lunch from/ }).click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: /^(Repeat|Add again)$/ })).toBeVisible();
+  });
+
   test('the Add button logs from every tab, and Done returns to that tab', async ({ page }) => {
     await skipOnboarding(page);
     await logFood(page, RICE, 'lunch', localDate(-1));

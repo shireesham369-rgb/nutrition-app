@@ -99,6 +99,12 @@ test('sheets and states match their approved baselines', async ({ page }) => {
   // The screen behind the sheet, always at the same place.
   await page.evaluate(() => window.scrollTo(0, 0));
   await matches(page, 'sheet-entry-edit', false);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Previous day' }).click();
+  await page.getByRole('button', { name: /choose a date$/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Choose a date' }).getByRole('button', { name: /, today, Logged$/ })).toBeVisible();
+  await matches(page, 'today-calendar', false);
 });
 
 test('Profile matches its approved baseline (storage usage masked: it differs by device)', async ({ page }) => {

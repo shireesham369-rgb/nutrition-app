@@ -12,7 +12,7 @@ const all = process.env.PW_ENGINES === 'all';
 
 // Baseline for visual comparison with the 393 pt Figma frames.
 const baseline = { viewport: { width: 393, height: 852 }, deviceScaleFactor: 2 };
-const phoneTests = ['offline.spec.ts', 'flows.spec.ts', 'upgrade.spec.ts'];
+const phoneTests = ['calendar.spec.ts', 'offline.spec.ts', 'flows.spec.ts', 'upgrade.spec.ts'];
 
 export default defineConfig({
   testDir: 'tests/e2e',

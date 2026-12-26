@@ -20,7 +20,7 @@ import { useKept } from '../../app/useKept.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useOpenSearch, useSessionReturn } from '../../app/useSession.ts';
 import { EntryEditSheet } from '../sheets/EntryEditSheet.tsx';
-import { DatePickerSheet } from '../sheets/Pickers.tsx';
+import { DatePickerPopover } from '../sheets/Pickers.tsx';
 import { RepeatReviewSheet, repeatTitle } from '../sheets/RepeatReviewSheet.tsx';
 import shared from '../screens.module.css';
 import { AdditionalNutrients } from './AdditionalNutrients.tsx';
@@ -60,18 +60,22 @@ export function Today() {
   const dateQuery = isToday ? null : date;
   const openDay = (nutrient?: NutrientKey) => navigate(`/nutrition${query({ nutrient, date: dateQuery })}`);
   const header = (
-    <>
-      <DateHeader
-        dateLabel={longDate(date)}
-        title={title}
-        onPreviousDay={() => setDate(addDays(date, -1))}
-        onNextDay={() => setDate(addDays(date, 1))}
-        onChooseDate={() => setPicking(true)}
-        nextDisabled={date >= today}
-        onProfile={() => navigate('/profile')}
-      />
-      {picking && <DatePickerSheet open value={date} onChoose={setDate} onClose={() => setPicking(false)} />}
-    </>
+    <DateHeader
+      dateLabel={longDate(date)}
+      title={title}
+      onPreviousDay={() => setDate(addDays(date, -1))}
+      onNextDay={() => setDate(addDays(date, 1))}
+      onChooseDate={() => setPicking(!picking)}
+      calendarOpen={picking}
+      calendar={(anchor) => <DatePickerPopover anchor={anchor} value={date} onChoose={setDate} onClose={() => setPicking(false)} />}
+      nextDisabled={date >= today}
+      onProfile={() => {
+        setPicking(false);
+        // After an open calendar's own history step is gone, so one Back returns here.
+        if (picking) requestAnimationFrame(() => afterSheetStep(() => navigate('/profile')));
+        else navigate('/profile');
+      }}
+    />
   );
   const logLabel = isToday ? 'Log food' : `Log food for ${title === 'Yesterday' ? 'yesterday' : title}`;
   const add = { label: logLabel, onClick: () => openSearch({ meal: isToday ? mealForTime(settings, now()) : mealIds(settings)[0], date: dateQuery }, logLabel) };
