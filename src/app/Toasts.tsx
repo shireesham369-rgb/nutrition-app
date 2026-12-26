@@ -171,11 +171,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<{ message: string; onShown?: () => void } | null>(null);
   const showNotice = useCallback((message: string, onShown?: () => void) => setNotice({ message, onShown }), []);
   useEffect(() => {
-    if (!notice || toasts.length > 0) return;
-    setNotice(null);
-    setToasts([{ id: `toast-${++counter}`, message: notice.message }]);
-    notice.onShown?.();
-  }, [notice, toasts.length]);
+    if (!notice) return;
+    const id = `notice:${notice.message}`;
+    if (toasts.some((t) => t.id === id)) {
+      // On screen: only now is its turn over.
+      setNotice(null);
+      notice.onShown?.();
+    } else if (toasts.length === 0) {
+      // Checked again against the latest list: an error or Undo can arrive after this render and before
+      // this effect. It must stay, and the notice keeps waiting.
+      setToasts((t) => (t.length > 0 ? t : [{ id, message: notice.message }]));
+    }
+  }, [notice, toasts]);
   const value = useMemo(() => ({ show, dismiss, showError, showUndo, showNotice }), [show, dismiss, showError, showUndo, showNotice]);
   return (
     <Context.Provider value={value}>
