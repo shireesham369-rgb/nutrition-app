@@ -296,7 +296,11 @@ test.describe('option c3, the calmer c2', () => {
     await expect(button(page, 'Breakfast')).toHaveAttribute('aria-expanded', 'true');
     await button(page, 'View all nutrients for the day').click();
     await expect(page.getByRole('status')).toContainText('complete list');
+    await expect(page.getByRole('region', { name: 'Insight' })).toContainText("You've reached about 60% of your protein target.");
+    await open(page, 'c3', 'partial');
+    await expect(page.getByRole('region', { name: 'Insight' })).toContainText("You've reached 12% of your protein target.");
     await open(page, 'c3', 'past');
+    await expect(page.getByRole('region', { name: 'Insight' })).toContainText('You reached about 9');
     await expect(page.getByRole('region', { name: 'Insight' })).toContainText('that day');
     await expect(page.getByRole('region', { name: 'Insight' })).not.toContainText(/today|so far/i);
   });

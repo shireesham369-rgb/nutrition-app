@@ -33,6 +33,12 @@ interface TodayC3Props {
 const withoutEstimates = (total: Nutrition | null): Nutrition | null =>
   total && (Object.fromEntries(Object.entries(total).map(([k, v]) => [k, { ...v, estimated: false }])) as unknown as Nutrition);
 
+/** "about 60%" already says it is an estimate, so the reason is left to the details (26 Dec 2026). */
+const plainInsight = (insight: ReturnType<typeof insightFor>) => ({
+  ...insight,
+  support: insight.support?.replace(', based on estimated amounts', '').replace(/% of your daily (.+) target/, '% of your $1 target'),
+});
+
 const foods = (n: number) => `${n} ${n === 1 ? 'food' : 'foods'}`;
 
 export function TodayC3({ day, openMeal, nutrientsOpen, onNutrientsOpen, showCalories, targets, page, say, onDay }: TodayC3Props) {
@@ -48,7 +54,7 @@ export function TodayC3({ day, openMeal, nutrientsOpen, onNutrientsOpen, showCal
   });
   const core = (['energy', 'carbs', 'protein', 'fat'] as const).filter((k) => showCalories || k !== 'energy');
   const incomplete = entries.filter((e) => core.some((k) => e.nutrition[k].value === null)).length;
-  const insight = insightFor({ day, total, targets, showCalories });
+  const insight = plainInsight(insightFor({ day, total: totalOf(entries), targets, showCalories }));
   const logLabel = day.isToday ? 'Log food' : `Log food for ${day.title}`;
 
   return (

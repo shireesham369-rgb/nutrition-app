@@ -76,6 +76,9 @@ Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claud
     - **Order of information.** First view: date, calories left, carbs, protein and fat. One tap: fiber and the chosen vitamins and minerals; a meal's carbs, protein, fat, fiber and foods. Two taps: every nutrient of the day or of one meal, and each food.
     - **Collapsed meal cards** show the icon, name, calories, expand mark and Add only (the number of foods when calories are hidden). To be validated with users, because earlier testing showed demand for meal-level nutrients.
     - **Estimates** are not marked in Today's summary or on collapsed meals. Open meals, Nutrition details and foods keep the mark. This narrows the rule that estimates are always visibly distinct.
+    - **Estimated insight percentages** say "about": "You've reached about 60% of your protein target." (product owner, 26 Dec 2026).
+    - **Rounding:** a day's total may differ from its rounded meals by rounding alone. A difference of 1 kcal is accepted (26 Dec 2026).
+    - **"limit" and "at least"** stay on macro cards where the numbers alone would mislead (26 Dec 2026).
     - **Nothing logged** shows 0. A value that is not available says "unknown", and a partial total says "at least" with the number of foods that have unknown values.
     - **The insight** also shows for a past day, in the past tense.
 - Progress marks are never red only because a target has not been reached yet.
