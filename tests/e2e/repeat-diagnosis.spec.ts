@@ -24,9 +24,13 @@ test('the Repeat row opens its review', async ({ page }) => {
     const log: string[] = [];
     (window as unknown as { __log: string[] }).__log = log;
     const t0 = Date.now();
-    const add = (...a: unknown[]) => log.push(`${Date.now() - t0} [y ${window.scrollY} h ${document.documentElement?.scrollHeight}] ${a.join(' ')}`);
+    const add = (...a: unknown[]) => log.push(`${Date.now() - t0} ${a.join(' ')}`);
     for (const k of ['popstate', 'mousedown', 'mouseup', 'click', 'pointercancel', 'scroll'])
       window.addEventListener(k, (e) => add(k, k === 'popstate' ? JSON.stringify(history.state) : `${(e as MouseEvent).clientX},${(e as MouseEvent).clientY} ${(e.target as HTMLElement).tagName} ${((e.target as HTMLElement).textContent ?? '').slice(0, 30)}`), true);
+    const after: number[] = [];
+    (window as unknown as { __after: number[] }).__after = after;
+    window.addEventListener('popstate', () => { after.length = 0; }, true);
+    window.addEventListener('scroll', () => after.push(window.scrollY), true);
     const wrap = (o: object, k: string) => {
       const host = o as Record<string, (...a: unknown[]) => unknown>;
       const f = host[k];
@@ -36,24 +40,8 @@ test('the Repeat row opens its review', async ({ page }) => {
       };
     };
     for (const k of ['pushState', 'replaceState', 'go', 'back']) wrap(History.prototype, k);
-    wrap(window, 'scrollTo');
-    for (const k of ['scrollIntoView', 'scrollIntoViewIfNeeded', 'focus']) if (k in HTMLElement.prototype) wrap(HTMLElement.prototype, k);
-    window.addEventListener('input', (e) => add('input', (e.target as HTMLInputElement).value), true);
-    let last = '';
-    const frame = () => {
-      const row = [...document.querySelectorAll('button')].find((b) => /Repeat Lunch from/.test(b.textContent ?? ''));
-      const now = `${window.scrollY} row ${row ? Math.round(row.getBoundingClientRect().top) : '-'}`;
-      if (now !== last) add('frame', now);
-      last = now;
-      requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
     for (const k of ['showModal', 'close']) wrap(HTMLDialogElement.prototype, k);
   });
-  if (process.env.REPEAT_DIAGNOSIS === 'before') {
-    // As the app was: the browser restores the scroll itself.
-    await page.addInitScript(() => Object.defineProperty(History.prototype, 'scrollRestoration', { get: () => 'auto', set: () => {} }));
-  }
   await page.goto(BASE);
   await page.getByRole('button', { name: 'Skip for now' }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
@@ -66,5 +54,7 @@ test('the Repeat row opens its review', async ({ page }) => {
   await page.getByRole('searchbox').fill('');
   await page.getByRole('button', { name: /^Repeat Lunch from/ }).click();
   const open = await page.getByRole('dialog').getByRole('button', { name: 'Repeat', exact: true }).waitFor({ timeout: 6000 }).then(() => true, () => false);
-  if (!open || process.env.REPEAT_DIAGNOSIS === 'show') throw new Error(`NOT OPEN\n${(await page.evaluate(() => (window as unknown as { __log: string[] }).__log)).join('\n')}`);
+  // One line per run, read only once the run is over: where the page was scrolled to after Back.
+  console.log(`SCROLLED ${open ? 'opened' : 'LOST'} ${JSON.stringify(await page.evaluate(() => (window as unknown as { __after: number[] }).__after))}`);
+  if (!open) throw new Error(`NOT OPEN\n${(await page.evaluate(() => (window as unknown as { __log: string[] }).__log)).join('\n')}`);
 });
