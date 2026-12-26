@@ -161,6 +161,89 @@ test.describe('duplicates and Undo', () => {
   });
 });
 
+test.describe('missed taps and double logging', () => {
+  /** Taps a control without pause for as long as it is on screen, including after the save and before it goes. */
+  const tapUntilGone = (page: Page, name: RegExp) =>
+    page.evaluate(
+      async ([source]) => {
+        const label = new RegExp(source);
+        const button = [...document.querySelectorAll<HTMLButtonElement>('button')].filter((b) => label.test(b.textContent ?? '')).at(-1)!;
+        let taps = 0;
+        const end = performance.now() + 5000;
+        while (button.isConnected && performance.now() < end) {
+          button.click();
+          taps++;
+          await new Promise((r) => {
+            const c = new MessageChannel();
+            c.port1.onmessage = r;
+            c.port2.postMessage(0);
+          });
+        }
+        return button.isConnected ? 0 : taps;
+      },
+      [name.source],
+    );
+  /** Every nutrient value on Nutrition details for a day, calories included. */
+  const totals = async (page: Page, date: string) => {
+    await page.goto(`${BASE}nutrition?date=${date}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('main')).toContainText(/\d+ kcal/);
+    return (await page.getByRole('main').innerText()).match(/[\d,.]+ (kcal|g|mg|mcg)\b/g);
+  };
+
+  test('taps without pause on Add and Repeat log each food once, and the day adds up to one of each', async ({ page }) => {
+    await skipOnboarding(page);
+    await page.goto(`${BASE}log-food/food/${encodeURIComponent(RICE)}?meal=lunch&date=${localDate(-1)}`);
+    await expect(page.getByRole('button', { name: 'Add to Lunch' })).toBeEnabled();
+    expect(await tapUntilGone(page, /^Add to Lunch$/)).toBeGreaterThan(1);
+    await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
+    await logFood(page, CHICKEN, 'lunch', localDate(-1));
+
+    await page.goto(`${BASE}log-food?meal=lunch`);
+    await page.getByRole('button', { name: /^Repeat Lunch from/ }).click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Repeat', exact: true })).toBeEnabled();
+    expect(await tapUntilGone(page, /^Repeat$/)).toBeGreaterThan(1);
+    await expect(counter(page)).toHaveText('2 added');
+    for (const date of [localDate(-1), localDate()]) {
+      await page.goto(`${BASE}log?date=${date}`);
+      await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown/ })).toHaveCount(1);
+      await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Chicken/ })).toHaveCount(1);
+    }
+    const today = await totals(page, localDate());
+    expect(today?.length).toBeGreaterThan(3);
+    expect(today).toEqual(await totals(page, localDate(-1)));
+  });
+
+  test('coming back to search, the page never moves under a finger, so the first tap on Repeat opens it', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 500 }); // short, so that search scrolls
+    await skipOnboarding(page);
+    for (const id of [RICE, CHICKEN, EGG, AVOCADO]) await logFood(page, id, 'lunch', localDate(-1));
+    await page.goto(`${BASE}log-food?meal=lunch`);
+    const row = page.getByRole('button', { name: /^Repeat Lunch from/ });
+    await expect(row).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 60));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(60);
+    await page.getByRole('button', { name: /^Avocados/ }).first().click();
+    await expect(page.getByRole('button', { name: /^Add to Lunch/ })).toBeEnabled();
+    expect(await page.evaluate(() => window.history.scrollRestoration)).toBe('manual');
+    await page.evaluate(() => {
+      const w = window as unknown as { moved: number };
+      w.moved = 0;
+      window.addEventListener('pointerdown', () => window.addEventListener('scroll', () => w.moved++), { once: true, capture: true });
+    });
+    await page.goBack();
+    // Pressed as soon as the row is there, held as a finger is, then let go.
+    await row.waitFor();
+    const box = (await row.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(700); // longer than the app or the browser takes to restore the scroll
+    await page.mouse.up();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Repeat', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { moved: number }).moved)).toBe(0);
+  });
+});
+
 test.describe('saved meals and Repeat', () => {
   test('a saved meal logs in its saved order, and repeating it keeps that order (M6-1)', async ({ page }) => {
     await skipOnboarding(page);

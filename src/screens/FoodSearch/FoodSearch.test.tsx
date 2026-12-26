@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-libra
 import { createMenuItem, entriesForDate, entriesForMeal, readState, type NutritionDb } from '../../storage/index.ts';
 import { clearSessionsForTests } from '../../app/session.ts';
 import { REPEAT_GUARD_MS } from '../../app/useLogAction.ts';
+import { dayNutrition } from '../../app/entries.ts';
 import { logFood, renderApp, setProfile, testDb, TODAY } from '../../app/testing/renderApp.tsx';
 
 afterEach(() => {
@@ -194,6 +195,90 @@ describe('quick add in a session', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
     await waitFor(() => expect(screen.queryByText('1 added')).toBeNull());
     expect(await screen.findByText(/can no longer be undone/)).toBeTruthy();
+  });
+});
+
+describe('a control that goes away after adding', () => {
+  /** Taps for as long as the control is on screen, so a tap also lands after the write and before it leaves. */
+  async function tapUntilGone(button: HTMLElement) {
+    for (let i = 0; i < 400 && button.isConnected; i++) {
+      fireEvent.click(button);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(button.isConnected).toBe(false);
+  }
+
+  it('Repeat adds the earlier meal once', async () => {
+    const { db } = await setup();
+    await renderApp(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await screen.findByRole('button', { name: /^Repeat Lunch from/ }));
+    const repeat = await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Repeat' });
+    await waitFor(() => expect((repeat as HTMLButtonElement).disabled).toBe(false));
+    await tapUntilGone(repeat);
+    expect(await lunchToday(db)).toHaveLength(1);
+  });
+
+  it('Add on Food details adds once', async () => {
+    const { db } = await setup();
+    await renderApp(db, `/log-food/food/${encodeURIComponent(RICE)}?meal=lunch`);
+    const add = await screen.findByRole('button', { name: 'Add to Lunch' });
+    await waitFor(() => expect((add as HTMLButtonElement).disabled).toBe(false));
+    await tapUntilGone(add);
+    expect(await lunchToday(db)).toHaveLength(1);
+  });
+
+  it('Add on a saved meal adds once', async () => {
+    const { db, ctx } = await setup();
+    await createMenuItem(db, ctx, 'menu:meal-1', { kind: 'meal', name: 'Rice bowl', data: { tags: [], items: [{ ref: RICE, amount: grams(100) }] } });
+    await renderApp(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await screen.findByRole('radio', { name: 'My Menu' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Log Rice bowl' }));
+    await tapUntilGone(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Add to Lunch' }));
+    expect(await lunchToday(db)).toHaveLength(1);
+  });
+
+  it('rapid taps on Repeat leave every daily nutrient total as one repeat makes it', async () => {
+    const { db, ctx } = await setup();
+    await logFood(db, ctx, CHICKEN, grams(120), 'lunch', '2026-12-16');
+    const once = dayNutrition(await entriesForMeal(db, '2026-12-16', 'lunch'), '2026-12-16').nutrition!;
+    await renderApp(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await screen.findByRole('button', { name: /^Repeat Lunch from/ }));
+    const repeat = await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Repeat' });
+    await waitFor(() => expect((repeat as HTMLButtonElement).disabled).toBe(false));
+    await tapUntilGone(repeat);
+    const day = await entriesForDate(db, TODAY);
+    expect(day.map((e) => e.foodKey).sort()).toEqual([CHICKEN, RICE].sort());
+    expect(new Set(day.map((e) => e.actionId)).size).toBe(1);
+    expect(once.energy.value).toBeGreaterThan(0);
+    expect(dayNutrition(day, TODAY).nutrition).toEqual(once);
+    expect(await screen.findByText('2 added')).toBeTruthy();
+  });
+
+  it('opened again on purpose, Repeat adds again', async () => {
+    const { db } = await setup();
+    await renderApp(db, '/log-food?meal=lunch&from=home');
+    for (const name of ['Repeat', 'Add again']) {
+      fireEvent.click(await screen.findByRole('button', { name: /^Repeat Lunch from/ }));
+      const button = await within(await screen.findByRole('dialog')).findByRole('button', { name });
+      await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+      await tapUntilGone(button);
+    }
+    expect(await lunchToday(db)).toHaveLength(2);
+  });
+
+  it('after a failed save the sheet stays, and Repeat works again', async () => {
+    const { db } = await setup();
+    await renderApp(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await screen.findByRole('button', { name: /^Repeat Lunch from/ }));
+    const repeat = await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Repeat' });
+    await waitFor(() => expect((repeat as HTMLButtonElement).disabled).toBe(false));
+    vi.spyOn(crypto.subtle, 'digest').mockRejectedValueOnce(new Error('disk busy'));
+    fireEvent.click(repeat);
+    await screen.findByRole('button', { name: 'Try again' });
+    expect(repeat.isConnected).toBe(true);
+    expect(await lunchToday(db)).toHaveLength(0);
+    await tapUntilGone(repeat);
+    expect(await lunchToday(db)).toHaveLength(1);
   });
 });
 

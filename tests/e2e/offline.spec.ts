@@ -49,6 +49,26 @@ async function reconnect(context: BrowserContext) {
 }
 
 test.describe('offline use', () => {
+  test('a reload keeps the place on the page, and opening it afresh starts at the top', async ({ page }) => {
+    await skipOnboarding(page);
+    // Until then, GitHub Pages sends a reload through its 404 page, which counts as opening the page afresh.
+    await waitReady(page);
+    await page.goto(`${BASE}profile`);
+    await expect(page.getByRole('heading', { name: 'Data on this device' })).toBeVisible();
+    // Measured by where the content sits: when text above it settles by a line, the browser moves scrollY with it.
+    const top = async () => (await page.getByRole('heading', { name: 'Data on this device' }).boundingBox())?.y ?? NaN;
+    const unscrolled = await top();
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await expect.poll(top).toBeLessThan(unscrolled - 400);
+    const before = await top();
+    await page.reload();
+    await expect.poll(async () => Math.abs((await top()) - before)).toBeLessThan(24);
+    await page.goto(BASE);
+    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+    await page.goto(`${BASE}profile`);
+    await expect.poll(async () => Math.abs((await top()) - unscrolled)).toBeLessThan(24);
+  });
+
   test('after one online visit everything works with the network off, including search never opened online', async ({ page, context, browserName }) => {
     const requests: string[] = [];
     context.on('request', (r) => requests.push(r.url()));

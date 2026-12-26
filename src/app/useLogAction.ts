@@ -4,6 +4,8 @@
 // - Quick add only (owner decision, 20 Dec): a repeat tap on the same quick-add control within
 //   REPEAT_GUARD_MS of the last accepted tap does nothing, even if that write already finished, so a
 //   double tap on a fast phone adds once. Other foods, and the same food after the window, add normally.
+// - A control that goes away after adding (Add on Food details and on a saved meal, Repeat) adds once: a
+//   second tap can land after the write and before the sheet or screen has gone. Opening it again adds again.
 // - Try again (on the error toast) resends the stored action unchanged: the same action id, payload,
 //   meal and date, even if the header changed since. Storage returns the first result if it committed.
 // - Each successful action is recorded in the session once, whether it was new or a returned duplicate.
@@ -29,6 +31,8 @@ export interface LogRequest {
   sessionId?: string | null;
   /** Quick add: ignore a repeat tap on this key within REPEAT_GUARD_MS of the last accepted one. */
   repeatGuard?: boolean;
+  /** The sheet or screen with this control closes after a successful add: ignore every later tap on it. */
+  closesAfter?: boolean;
 }
 
 export const REPEAT_GUARD_MS = 500;
@@ -43,6 +47,8 @@ export function useLogAction() {
   const inFlight = useRef(new Set<string>());
   // Quick add: when each key's last tap was accepted (performance.now(), a clock that never jumps).
   const lastTap = useRef(new Map<string, number>());
+  // Controls that have added and are on their way out.
+  const leaving = useRef(new Set<string>());
 
   const setBusy = (key: string, busy: boolean) => {
     if (busy) inFlight.current.add(key);
@@ -77,15 +83,17 @@ export function useLogAction() {
 
   /** A new tap: makes the action id once, then writes. Returns null when nothing was saved. */
   const log = useCallback(
-    (request: LogRequest) => {
-      if (inFlight.current.has(request.key)) return Promise.resolve(null);
+    async (request: LogRequest) => {
+      if (inFlight.current.has(request.key) || leaving.current.has(request.key)) return null;
       if (request.repeatGuard) {
         const t = performance.now();
         const last = lastTap.current.get(request.key);
-        if (last !== undefined && t - last < REPEAT_GUARD_MS) return Promise.resolve(null);
+        if (last !== undefined && t - last < REPEAT_GUARD_MS) return null;
         lastTap.current.set(request.key, t);
       }
-      return attempt(request, newTap(now()));
+      const result = await attempt(request, newTap(now()));
+      if (result && request.closesAfter) leaving.current.add(request.key);
+      return result;
     },
     [attempt, now],
   );
