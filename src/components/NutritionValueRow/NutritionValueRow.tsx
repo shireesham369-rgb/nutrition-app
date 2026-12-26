@@ -20,6 +20,8 @@ export interface NutritionValueRowProps {
   showCalories?: boolean;
   /** compact: "Row · Protein" on Food details and Create meal; detailed: name and value with a completeness line. */
   size?: 'compact' | 'detailed';
+  /** Opens this nutrient's details. The whole row is then one 44 px target. */
+  onSelect?: () => void;
 }
 
 /** Figma frames "Row · Protein" and similar: a nutrient name and its value. */
@@ -33,12 +35,13 @@ export function NutritionValueRow({
   missingNoun = 'food',
   showCalories = true,
   size = 'compact',
+  onSelect,
 }: NutritionValueRowProps) {
   if (!showCalories && nutrient === 'energy') return null;
   const words = valueWords(value);
   const line = completeness ?? (value?.kind === 'at-least' ? cap(missingText(value.missing, missingNoun)) : undefined);
   return (
-    <div className={cx(styles.row, styles[size])}>
+    <div className={cx(styles.row, styles[size], onSelect && styles.selectable)}>
       <span className={styles.label}>
         <span className={styles.name}>{name}</span>
         {detail && <span className={styles.detail}>{detail}</span>}
@@ -49,6 +52,7 @@ export function NutritionValueRow({
         </span>
         {line && <span className={styles.completeness}>{line}</span>}
       </span>
+      {onSelect && <button type="button" className={styles.select} aria-label={`${name} details`} onClick={onSelect} />}
     </div>
   );
 }

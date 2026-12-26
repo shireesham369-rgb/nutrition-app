@@ -46,9 +46,9 @@ for (const { name, base } of bases) {
       await page.reload();
       await expect(page.getByTestId('not-found-path')).toHaveText('/some/deep/link');
 
-      await page.getByRole('link', { name: 'Go to home' }).click();
-      // The router drops the trailing slash; a refresh there must still work.
-      await expect(page).toHaveURL(new RegExp(`${base.replace(/\/$/, '')}/?$`));
+      await page.getByRole('link', { name: 'Go to Today' }).click();
+      // The slash stays, so the address is one the service worker serves offline.
+      await expect(page).toHaveURL(new RegExp(`${base}$`));
       await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
       await page.reload();
       await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();

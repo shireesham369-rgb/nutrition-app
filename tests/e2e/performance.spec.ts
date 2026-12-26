@@ -5,6 +5,7 @@
 // Set PERF_ENFORCE=1 to fail on a missed budget; by default a miss is reported, not hidden.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { openMeals } from './today.ts';
 
 test.use({ serviceWorkers: 'allow' });
 test.skip(({ browserName }) => browserName !== 'chromium', 'CPU and network throttling need Chromium');
@@ -161,7 +162,7 @@ test('first visit, repeat and offline launch, search', async ({ page, context })
   await context.setOffline(false);
 });
 
-test('Home, Log and Progress with 5 years of heavy use', async ({ page, context }) => {
+test('Today, a past day and Progress with 5 years of heavy use', async ({ page, context }) => {
   test.setTimeout(300_000);
   await page.goto(BASE);
   await page.getByRole('button', { name: 'Skip for now' }).first().click();
@@ -174,10 +175,11 @@ test('Home, Log and Progress with 5 years of heavy use', async ({ page, context 
   await throttle(context, page, false);
   record('homeWith5Years', await timed(async () => {
     await page.goto(BASE);
-    await expect(page.getByText(/foods? logged/)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/^\d+ foods?$/).first()).toBeVisible({ timeout: 30_000 });
   }));
   record('logWith5Years', await timed(async () => {
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await expect(page.getByRole('button', { name: /Rice, brown/ }).first()).toBeVisible({ timeout: 30_000 });
   }));
   record('progressWeekWith5Years', await timed(async () => {

@@ -1,0 +1,22 @@
+.values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(3 * var(--brand-typography-font-size-16)), 1fr));
+  align-items: end;
+  gap: var(--brand-spacing-spacing-scale-4);
+}
+
+.value {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.number {
+  composes: labelButton from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.label {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}

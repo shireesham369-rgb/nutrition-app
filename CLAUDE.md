@@ -3,7 +3,7 @@
 An offline-first PWA that helps people see how everyday food choices relate to their own nutrition goals. Principle: **track once, reuse effortlessly.**
 
 ## Sources of truth (in priority order)
-1. `docs/v2-feature-plan.md`, the approved V2 requirements with the later additions at its top, built in the milestones of the approved plan (https://claude.ai/artifact/38F6492WtVXV89McEcYkKE).
+1. `docs/v2-feature-plan.md`, the approved V2 requirements with the later additions at its top, built in the milestones of the approved roadmap (https://claude.ai/artifact/NkMoNcnjUsp1ftMgi2b5R4).
 2. `docs/v1-implementation-spec.md`, for everything the V2 plan does not change (source: https://claude.ai/artifact/FZTJGnregxsQTcSyzSRe7y)
 3. **Frozen Figma**, the Version 1 UI page (9 screens): https://www.figma.com/design/zEDSkpAGFwn7aFvlqrjY87/Nutrition-App?node-id=1972-208. Figma wins on layout and style; the spec wins where Figma shows superseded behaviour.
 4. `docs/v1-technical-plan.md` (source: https://claude.ai/artifact/3rq5Z7pSzXwNWJoXUFkQ3L)
@@ -13,8 +13,8 @@ The `docs/` files are Markdown copies of the approved sources. If a copy and its
 
 ### V1 rules the V2 plan replaces
 Each applies from the milestone that builds it; until then the screens keep V1 behaviour.
-- **Four tabs** (Home, My Menu, Log, Progress) become Today, My Menu and Progress (milestone 2). This is the preferred direction (additions A3 to A5): design review and user validation come first, before any implementation.
-- **Fixed meal slots** become categories the person can add, rename, reorder, hide, archive and restore. Storage supports this from milestone 1.
+- **Four tabs** (Home, My Menu, Log, Progress) become Today (`/`), My Menu and Progress (milestone 2a, built on its branch). Additions A3 to A5, A7 and A8: Today stays in a preview until users have tried it and the product owner approves the merge.
+- **Fixed meal slots** become categories the person can add, rename, reorder, hide, archive, restore and delete (addition A11). Milestone 2a adds the Manage meals screen (`/meals`). A deleted category stays in storage as `deleted`, so past days keep its name.
 - **"The app never generates a target":** the app may suggest targets only from a method the product owner has approved, and saves one only after the person reviews and accepts it (milestone 3). Until then targets are entered by the person.
 - **Averages over every logged day** leave out days where the nutrient is entirely unknown, and show coverage (milestone 2, addition A2).
 - V2 screens without a Figma frame are built from the existing components and tokens. No wireframes or new Figma work.
@@ -31,12 +31,12 @@ Each applies from the milestone that builds it; until then the screens keep V1 b
 - Targets are optional. The app never sets one without the person's review and acceptance (see above for suggestions).
 - Log today or past dates only, never future dates.
 - Editing or archiving a My Menu item never changes past entries (entries store nutrition snapshots).
-- My Menu is optional. Meal tags never restrict logging. No unnecessary confirmations: use Undo.
+- My Menu is optional. Meal tags never restrict logging. No unnecessary confirmations: use Undo. Deleting a meal category asks first (addition A11).
 - Calorie visibility off hides calories in every user-facing view; the data is still stored.
 - Out of V1: barcode, photo, voice and natural-language logging; AI coaching; meal planning; check-ins; nested recipes; automatic tags.
 
 ## Approved architecture
-- React + TypeScript + Vite, as a PWA (`vite-plugin-pwa`). React Router for four tabs: Home, My Menu, Log, Progress. No extra state library.
+- React + TypeScript + Vite, as a PWA (`vite-plugin-pwa`). React Router for three tabs: Today, My Menu, Progress. No extra state library.
 - **Dexie** (IndexedDB) tables: `entries`, `menuItems`, `goals`, `settings`, `meta`. Indexes by date+meal and by food+last-logged.
 - **MiniSearch** with a prebuilt index. Ranking: relevance first, then recent and frequent use, then curated common foods. History never lifts a poor match above a better one.
 - A pure **nutrition module** (no UI imports) follows spec rule 3. Store full precision; round only on screen.
@@ -58,7 +58,7 @@ Each applies from the milestone that builds it; until then the screens keep V1 b
 - Small commits with plain-language messages.
 
 ## Milestone workflow
-V1 milestones 0 to 7 and V2 milestone 1 (foundations) are complete (`docs/release/v2-m1-results.md`). V2 follows the milestones of the approved V2 plan. Milestone 2 waits for approval of the roadmap. One at a time:
+V1 milestones 0 to 7 and V2 milestone 1 (foundations) are complete (`docs/release/v2-m1-results.md`). V2 follows the milestones of the approved V2 plan. The roadmap is approved. Milestone 2a (Today): layout D2 is approved and the full screen is built in the pull request's preview. It waits for user testing and the product owner's approval to merge. One at a time:
 1. **Plan** what will be built and how it will be checked. Wait for the product owner's approval.
 2. Work on a branch, in small steps.
 3. Run every check the milestone requires (type check, unit tests, end-to-end tests, build).

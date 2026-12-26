@@ -14,13 +14,18 @@
   overflow-x: auto;
 }
 
+/* One group in the complete list. */
+.group {
+  padding-top: var(--brand-spacing-spacing-scale-8);
+}
+
 .groupLabel {
   composes: captionMedium from '../../tokens/typography.module.css';
   padding-top: var(--brand-spacing-spacing-scale-4);
   color: var(--text-secondary);
 }
 
-/* Frame: an 8 px bar, one segment per meal in the nutrient's colour at falling strengths. */
+/* Frame: an 8 px bar, one segment per meal at falling strengths, in the same colours as Today's bars. */
 .shares {
   display: flex;
   height: var(--size-contribution-bar-height);
@@ -34,9 +39,6 @@
   background: var(--share-colour);
 }
 
-.tone-protein { --share-colour: var(--progress-protein); }
-.tone-carbs { --share-colour: var(--progress-carbs); }
-.tone-fat { --share-colour: var(--progress-fat); }
 .tone-calories { --share-colour: var(--progress-calories); }
 .tone-default { --share-colour: var(--progress-fill); }
 

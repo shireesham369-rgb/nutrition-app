@@ -32,12 +32,12 @@ function useSessionRecord(id: string | null): LoggingSession | null {
 }
 
 function fallbackOrigin(kind: OriginKind, date: string | null): SessionOrigin {
-  const path = kind === 'log' ? `/log${query({ date })}` : kind === 'menu' ? '/menu' : `/${query({ date })}`;
+  const path = kind === 'menu' ? '/menu' : `/${query({ date })}`;
   return { kind, path, key: null, opener: null };
 }
 
 function originKind(from: string | null): OriginKind {
-  return from === 'log' || from === 'menu' ? from : 'home';
+  return from === 'menu' ? 'menu' : 'today';
 }
 
 /**
@@ -83,12 +83,12 @@ export function useSessionEntries(session: LoggingSession | null): { count: numb
   }, [entries]);
 }
 
-/** Where leaving the session goes: the origin, or for Log the last destination that still has entries. */
+/** Where leaving the session goes: the origin, or for Today the last destination that still has entries. */
 export function returnPath(session: LoggingSession, live: ReadonlySet<string>, today: string): string {
-  if (session.origin.kind !== 'log') return session.origin.path;
+  if (session.origin.kind !== 'today') return session.origin.path;
   const dest = lastDestination(session, live);
   if (!dest) return session.origin.path;
-  return `/log${query({ date: dest.date === today ? null : dest.date })}`;
+  return `/${query({ date: dest.date === today ? null : dest.date })}`;
 }
 
 /** Done and X: back to the origin entry when it is right behind search, else to the origin's path. */
@@ -112,7 +112,7 @@ function focusOpener(label: string | null) {
 
 /**
  * On an origin screen: when the person comes back from a session (Done, X, Back or swipe), return
- * focus to the control that opened search (the scroll position comes back with Back, in Layout). For Log, if the session added food somewhere else, open the last
+ * focus to the control that opened search (the scroll position comes back with Back, in Layout). For Today, if the session added food somewhere else, open the last
  * destination instead (decision 4). `ready` is true once the screen's data has rendered.
  */
 export function useSessionReturn(kind: OriginKind, ready: boolean, scrollToMeal?: (meal: MealSlot) => void) {
@@ -134,9 +134,9 @@ export function useSessionReturn(kind: OriginKind, ready: boolean, scrollToMeal?
     const ids = session.actions.map((a) => a.actionId);
     void (ids.length ? db.entries.where('actionId').anyOf(ids).toArray() : Promise.resolve([] as EntryRecord[])).then((entries) => {
       const live = new Set(entries.map((e) => e.actionId));
-      const dest = kind === 'log' ? lastDestination(session, live) : null;
+      const dest = kind === 'today' ? lastDestination(session, live) : null;
       if (dest && scrollToMeal) {
-        const target = `/log${query({ date: dest.date === today ? null : dest.date })}`;
+        const target = `/${query({ date: dest.date === today ? null : dest.date })}`;
         if (target !== here(location)) navigate(target, { replace: true, state: { scrollToMeal: dest.meal } });
         else scrollToMeal(dest.meal);
       }

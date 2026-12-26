@@ -1,5 +1,5 @@
 // Nutrition Details (Figma: Home / Nutrition details — protein selected). Estimated-data note, tracked
-// nutrients, where a nutrient came from by meal and by food, and More nutrients. "See [nutrient] by
+// nutrients, where a nutrient came from by meal and by food, and the complete list (V2 plan A5). "See [nutrient] by
 // food" opens here with ?nutrient=, on that nutrient's section.
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
@@ -14,9 +14,10 @@ import {
   ScreenHeader,
   TodaysNutrition,
   type NutrientRowProps,
+  type NutrientTone,
 } from '../../components/index.ts';
 import { valueText } from '../../components/shared/nutrientText.ts';
-import { displayValue, type NutrientAmount } from '../../nutrition/index.ts';
+import { displayValue, NUTRIENT_KEYS, type NutrientAmount } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
 import { entriesForDate, type EntryRecord, type MealSlot } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
@@ -24,7 +25,7 @@ import { dayWords } from '../../app/dates.ts';
 import { amountText, byMeal, dayNutrition, mealNutrition, nutritionOf } from '../../app/entries.ts';
 import { TabScreen } from '../../app/Layout.tsx';
 import { dayMealIds, mealName } from '../../app/meals.ts';
-import { NUTRIENT_META, nutrientRow, otherNutrients, SHOWN_NUTRIENTS, visiblePriorities } from '../../app/nutrients.ts';
+import { dayTone, NUTRIENT_GROUPS, NUTRIENT_META, SHOWN_NUTRIENTS, statusRow, visiblePriorities } from '../../app/nutrients.ts';
 import { useDateParam, useQueryParam, useBack } from '../../app/params.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import shared from '../screens.module.css';
@@ -72,21 +73,23 @@ export function NutritionDetails() {
   const section = useRef<HTMLDivElement>(null);
 
   const priorities = visiblePriorities(goals.nutrients, showCalories);
-  const choices = priorities.length ? priorities : SHOWN_NUTRIENTS.filter((k) => showCalories || k !== 'energy');
-  const selected = (choices as string[]).includes(nutrientParam ?? '') ? (nutrientParam as NutrientKey) : choices[0];
+  const listed = SHOWN_NUTRIENTS.filter((k) => showCalories || k !== 'energy');
+  const followed = priorities.length ? priorities : listed;
+  // Any nutrient can be opened from Today or from the list below, whether it is followed or not.
+  const opened = NUTRIENT_KEYS.find((k) => k === nutrientParam && (showCalories || k !== 'energy'));
+  const choices = opened && !followed.includes(opened) ? [opened, ...followed] : followed;
+  const selected = opened ?? choices[0];
 
-  // "See protein by food" lands on that nutrient's section.
+  // "See protein by food", or a nutrient chosen in the list, lands on that nutrient's section.
   useEffect(() => {
     if (nutrientParam && entries.status === 'ready') section.current?.scrollIntoView({ block: 'start' });
-    // Only when the screen first has its data.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries.status]);
+  }, [entries.status, nutrientParam]);
 
   const title = `Nutrition · ${dayWords(date, today)}`;
   const header = <ScreenHeader title={title} leading={{ kind: 'back', onClick: () => back() }} />;
   if (entries.status !== 'ready') {
     return (
-      <TabScreen tab="Home" title={title}>
+      <TabScreen tab="Today" title={title}>
         {header}
       </TabScreen>
     );
@@ -97,11 +100,10 @@ export function NutritionDetails() {
   const meals = byMeal(all);
   const mealValue = (m: MealSlot) => (meals(m).length && selected ? (mealNutrition(all, date, m).nutrition?.[selected].value ?? 0) : -1);
   const mealOrder = dayMealIds(settings, all).sort((a, b) => mealValue(b) - mealValue(a));
-  const rows: NutrientRowProps[] = priorities.filter((k) => k !== 'energy').map((k) => nutrientRow(k, day, goals.targets[k]));
-  const calories = priorities.includes('energy') ? nutrientRow('energy', day, goals.targets.energy) : undefined;
+  const rows: NutrientRowProps[] = priorities.filter((k) => k !== 'energy').map((k) => statusRow(k, day, goals.targets[k]));
+  const calories = priorities.includes('energy') ? statusRow('energy', day, goals.targets.energy) : undefined;
   const allMacros = rows.length > 0 && priorities.filter((k) => k !== 'energy').every((k) => MACROS.has(k));
-  const more = priorities.length ? otherNutrients(priorities, showCalories) : choices;
-  const note = day ? dataNote(all, [...priorities, ...more], day) : null;
+  const note = day ? dataNote(all, [...new Set([...choices, ...listed])], day) : null;
   const meta = NUTRIENT_META[selected];
   const total = day?.[selected];
 
@@ -110,7 +112,7 @@ export function NutritionDetails() {
     .sort((a, b) => (b.n.value ?? -1) - (a.n.value ?? -1));
 
   return (
-    <TabScreen tab="Home" title={title}>
+    <TabScreen tab="Today" title={title}>
       {header}
       {note && <DataNote>{note}</DataNote>}
       <TodaysNutrition
@@ -141,7 +143,7 @@ export function NutritionDetails() {
             <h3 className={styles.groupLabel}>By meal · {valueText(displayValue(selected, total!), meta.unit)} total</h3>
             {/* Frame: meals ranked by what they gave, the same order in the bar; meals with nothing logged last. */}
             <MealShares
-              tone={meta.tone}
+              tone={dayTone(selected)}
               shares={mealOrder.map((m) => {
                 const t = meals(m).length ? mealNutrition(all, date, m).nutrition![selected] : null;
                 return t ? share(t, total!) : undefined;
@@ -157,7 +159,7 @@ export function NutritionDetails() {
                   name={mealName(settings, m)}
                   detail={count ? [pct(s), foods(count)].filter(Boolean).join(' · ') : 'Nothing logged'}
                   value={t ? valueText(displayValue(selected, t), meta.unit) : '—'}
-                  tone={meta.tone}
+                  tone={dayTone(selected)}
                 />
               );
             })}
@@ -165,41 +167,45 @@ export function NutritionDetails() {
             {foodRows.map(({ e, n }) => {
               const s = share(n, total!);
               const detail = [mealName(settings, e.meal), e.amount.estimated ? 'estimated' : amountText(e.amount), pct(s)].filter(Boolean).join(' · ');
-              return <ContributionRow key={e.id} name={e.snapshot.source.name} detail={detail} value={valueText(displayValue(selected, n), meta.unit)} tone={meta.tone} />;
+              return <ContributionRow key={e.id} name={e.snapshot.source.name} detail={detail} value={valueText(displayValue(selected, n), meta.unit)} tone={dayTone(selected)} />;
             })}
           </Card>
         )}
       </div>
 
-      {more.length > 0 && (
-        <Card padding="rows" gap={0} aria-labelledby="more-title">
-          <h2 id="more-title" className={shared.cardTitle}>
-            More nutrients
-          </h2>
-          <p className={shared.cardMeta}>{priorities.length ? 'Not part of your goal. Shown as recorded.' : 'Every nutrient, shown as recorded.'}</p>
-          {more.map((k) => {
-            const a = day?.[k];
-            return (
-              <NutritionValueRow
-                key={k}
-                nutrient={k}
-                name={NUTRIENT_META[k].name}
-                value={a ? displayValue(k, a) : null}
-                unit={NUTRIENT_META[k].unit}
-                size="detailed"
-                showCalories={showCalories}
-                completeness={k === 'addedSugar' && a && a.missing > 0 ? `Not available for ${foods(a.missing)}` : undefined}
-              />
-            );
-          })}
-        </Card>
-      )}
+      <Card padding="rows" gap={0} aria-labelledby="more-title">
+        <h2 id="more-title" className={shared.cardTitle}>
+          All nutrients
+        </h2>
+        <p className={shared.cardMeta}>Every nutrient, shown as recorded. Choose one to see where it came from.</p>
+        {NUTRIENT_GROUPS.map((g) => (
+          <section key={g.name} className={styles.group} aria-label={g.name}>
+            <h3 className={styles.groupLabel}>{g.name}</h3>
+            {g.keys.map((k) => {
+              const a = day?.[k];
+              return (
+                <NutritionValueRow
+                  key={k}
+                  nutrient={k}
+                  name={NUTRIENT_META[k].name}
+                  value={a ? displayValue(k, a) : null}
+                  unit={NUTRIENT_META[k].unit}
+                  size="detailed"
+                  showCalories={showCalories}
+                  completeness={k === 'addedSugar' && a && a.missing > 0 ? `Not available for ${foods(a.missing)}` : undefined}
+                  onSelect={() => setNutrient(k)}
+                />
+              );
+            })}
+          </section>
+        ))}
+      </Card>
     </TabScreen>
   );
 }
 
 /** The By meal share bar from the frame: one segment per meal, in meal order. Decorative; the rows carry the values. */
-function MealShares({ shares, tone }: { shares: (number | undefined)[]; tone: string }) {
+function MealShares({ shares, tone }: { shares: (number | undefined)[]; tone: NutrientTone }) {
   if (shares.every((s) => s === undefined)) return null;
   return (
     <div className={`${styles.shares} ${styles[`tone-${tone}`]}`} aria-hidden="true">

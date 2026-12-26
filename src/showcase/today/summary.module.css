@@ -1,0 +1,76 @@
+/* Option D1. Mapped tokens and named scales only. */
+.ringRow {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-8) var(--brand-spacing-spacing-scale-16);
+}
+
+/* 128 px, or wider when large text needs it. */
+.ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: max(calc(2 * var(--brand-spacing-spacing-scale-64)), calc(8 * var(--brand-typography-font-size-16)));
+  aspect-ratio: 1;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ringTrack,
+.ringRange,
+.ringFill {
+  fill: none;
+  stroke-width: 8;
+}
+
+.ringTrack {
+  stroke: var(--progress-track);
+}
+
+.ringRange {
+  stroke: var(--progress-range);
+}
+
+.ringFill {
+  stroke: var(--progress-calories);
+}
+
+.ringMark {
+  stroke: var(--progress-goal-mark);
+  stroke-width: 2;
+}
+
+.ringHollow {
+  fill: var(--surface-card);
+  stroke: var(--progress-calories);
+  stroke-width: 3;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  composes: labelButton from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.goal {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.note {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-emphasis);
+}

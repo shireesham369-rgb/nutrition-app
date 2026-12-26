@@ -18,8 +18,11 @@ export const MEAL_SLOTS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
 /** The permanent id of a meal category: a built-in one, or `cat-<uuid>` for one the person added. */
 export type MealSlot = string;
 
-export type CategoryStatus = 'active' | 'hidden' | 'archived';
-/** One meal category. The list order is the person's order. Categories are archived, never deleted. */
+export type CategoryStatus = 'active' | 'hidden' | 'archived' | 'deleted';
+/**
+ * One meal category. The list order is the person's order. A deleted category stays in the list only as
+ * a marker, so past days keep its name and foods; it is never offered again (addition A11).
+ */
 export interface CategoryRecord {
   id: MealSlot;
   name: string;
@@ -159,6 +162,11 @@ export interface SettingsRecord {
   calorieVisibility: boolean;
   /** Meal categories in the person's order, including hidden and archived ones. */
   categories: CategoryRecord[];
+  /**
+   * The nutrients the person chose for Additional nutrients on Today, in order (addition A8). Absent until
+   * they change the starting selection.
+   */
+  additionalNutrients?: NutrientKey[];
   /** How the person enters height and weight. Values are always stored in metric. */
   units: 'metric' | 'imperial';
   /** Only what the person chose to give; null when nothing was given. */
@@ -267,6 +275,8 @@ const MENU_ID = /^menu:[A-Za-z0-9-]+$/;
 export const CATEGORY_ID = /^(breakfast|lunch|dinner|snacks|cat-[A-Za-z0-9-]{8,80})$/;
 export const CATEGORY_NAME_MAX = 40;
 export const CATEGORY_LIMIT = 50;
+/** With the markers of deleted categories. */
+export const CATEGORY_RECORD_LIMIT = 1000;
 const ID = /^[A-Za-z0-9-]{8,80}$/;
 const id = (v: unknown, path: string, p: Problems, pattern = ID) => {
   if (typeof v !== 'string' || !pattern.test(v)) p.add(path, 'is not a valid id');
@@ -558,7 +568,8 @@ export function sameTargets(a: object, b: object): boolean {
 
 function categories(v: unknown, path: string, p: Problems) {
   if (!Array.isArray(v)) return p.add(path, 'must be a list');
-  if (v.length > CATEGORY_LIMIT) p.add(path, `must list at most ${CATEGORY_LIMIT} categories`);
+  if (v.filter((c) => !isObj(c) || c.status !== 'deleted').length > CATEGORY_LIMIT) p.add(path, `must list at most ${CATEGORY_LIMIT} categories`);
+  if (v.length > CATEGORY_RECORD_LIMIT) p.add(path, `must hold at most ${CATEGORY_RECORD_LIMIT} categories, with deleted ones`);
   const seen = new Set<unknown>();
   v.forEach((c, i) => {
     const cp = `${path}[${i}]`;
@@ -568,7 +579,7 @@ function categories(v: unknown, path: string, p: Problems) {
     seen.add(c.id);
     str(c.name, `${cp}.name`, p, CATEGORY_NAME_MAX);
     if (c.time !== null && (typeof c.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time))) p.add(`${cp}.time`, 'must be HH:MM or empty');
-    oneOf(c.status, `${cp}.status`, p, ['active', 'hidden', 'archived'] as const);
+    oneOf(c.status, `${cp}.status`, p, ['active', 'hidden', 'archived', 'deleted'] as const);
   });
   for (const m of MEAL_SLOTS) if (!seen.has(m)) p.add(path, `is missing the built-in category ${m}`);
   if (!v.some((c) => isObj(c) && c.status === 'active')) p.add(path, 'needs at least one active category');
@@ -588,11 +599,18 @@ function personal(v: unknown, path: string, p: Problems) {
 }
 
 export function validateSettings(v: unknown, path = 'settings', p = new Problems()): Problems {
-  if (!shape(v, path, p, ['id', 'calorieVisibility', 'categories', 'units', 'personal', 'onboardingComplete', 'updatedAt', 'rev'])) return p;
+  if (!shape(v, path, p, ['id', 'calorieVisibility', 'categories', 'units', 'personal', 'onboardingComplete', 'updatedAt', 'rev'], ['additionalNutrients'])) return p;
   if (v.id !== 'current') p.add(`${path}.id`, 'must be "current"');
   bool(v.calorieVisibility, `${path}.calorieVisibility`, p);
   bool(v.onboardingComplete, `${path}.onboardingComplete`, p);
   categories(v.categories, `${path}.categories`, p);
+  if (v.additionalNutrients !== undefined) {
+    if (!Array.isArray(v.additionalNutrients)) p.add(`${path}.additionalNutrients`, 'must be a list');
+    else {
+      v.additionalNutrients.forEach((k, i) => oneOf(k, `${path}.additionalNutrients[${i}]`, p, NUTRIENT_KEYS));
+      if (new Set(v.additionalNutrients).size !== v.additionalNutrients.length) p.add(`${path}.additionalNutrients`, 'lists a nutrient twice');
+    }
+  }
   oneOf(v.units, `${path}.units`, p, ['metric', 'imperial'] as const);
   if (v.personal !== null) personal(v.personal, `${path}.personal`, p);
   timestamp(v.updatedAt, `${path}.updatedAt`, p);

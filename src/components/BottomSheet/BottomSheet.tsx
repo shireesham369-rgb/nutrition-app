@@ -14,6 +14,33 @@ export interface BottomSheetProps {
   footer?: ReactNode;
 }
 
+// Sheets that close together (a question and the sheet under it) take their history steps away in one move:
+// Safari runs only one of two history.back() calls made at the same moment, which would leave a step behind.
+let closing: string[] = [];
+function removeStep(marker: string, idx: number | undefined) {
+  closing.push(marker);
+  if (closing.length > 1) return;
+  queueMicrotask(() => {
+    const markers = closing;
+    closing = [];
+    const now = window.history.state as { idx?: number; sheet?: string } | null;
+    if (!now || now.idx !== idx) return;
+    if (!now.sheet || !markers.includes(now.sheet)) {
+      // Replaced in place: step back, then put the new address on the entry underneath.
+      const url = window.location.href;
+      window.addEventListener(
+        'popstate',
+        () => {
+          window.history.replaceState(window.history.state, '', url);
+          window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+        },
+        { once: true },
+      );
+    }
+    window.history.go(-markers.length);
+  });
+}
+
 /**
  * A modal panel from the bottom of the screen (no Figma frame: built from Screen Header, the page
  * surface and Action Bar). Uses the native <dialog>, so focus stays inside while it is open and
@@ -69,6 +96,8 @@ export function BottomSheet({ open, onClose, title, closeKind = 'close', childre
     window.history.pushState({ ...base, sheet: marker }, '');
     let popped = false;
     const onPop = () => {
+      // A sheet opened on top of this one was closed: this sheet's own step is current again, so it stays.
+      if ((window.history.state as { sheet?: string } | null)?.sheet === marker) return;
       popped = true;
       close.current();
     };
@@ -76,22 +105,7 @@ export function BottomSheet({ open, onClose, title, closeKind = 'close', childre
     return () => {
       window.removeEventListener('popstate', onPop);
       if (popped) return;
-      const now = window.history.state as { idx?: number; sheet?: string } | null;
-      if (now?.sheet === marker) {
-        window.history.back();
-      } else if (now && now.idx === base?.idx) {
-        // Replaced in place: step back, then put the new address on the entry underneath.
-        const url = window.location.href;
-        window.addEventListener(
-          'popstate',
-          () => {
-            window.history.replaceState(window.history.state, '', url);
-            window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
-          },
-          { once: true },
-        );
-        window.history.back();
-      }
+      removeStep(marker, base?.idx);
     };
   }, [open, titleId]);
 

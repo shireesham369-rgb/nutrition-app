@@ -136,3 +136,18 @@
 .status {
   composes: captionStrong from '../../tokens/typography.module.css';
 }
+
+.selectable {
+  position: relative;
+  min-height: var(--size-touch-target);
+}
+
+.select {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: transparent;
+}

@@ -2,6 +2,7 @@
 // and reloads, Done back to the exact origin (approved decision 4), duplicates, Undo, Repeat, saved
 // meal order and toast timing. Each test gets a fresh browser context, so a fresh on-device database.
 import { expect, test, type Page } from '@playwright/test';
+import { openMeals, sheetGone } from './today.ts';
 
 const BASE = '/nutrition-app/';
 const RICE = 'sr:169704';
@@ -35,10 +36,11 @@ const mealCard = (page: Page, meal: string) => page.getByRole('region', { name: 
 const counter = (page: Page) => page.getByText(/^\d+ added$/);
 
 test.describe('logging session', () => {
-  test('counter and search survive Food details and a reload; Done returns to the Log meal with focus', async ({ page }) => {
+  test('counter and search survive Food details and a reload; Done returns to the Today meal with focus', async ({ page }) => {
     await skipOnboarding(page);
     await logFood(page, RICE, 'dinner', localDate(-1));
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await mealCard(page, 'Dinner').scrollIntoViewIfNeeded();
     await page.getByRole('button', { name: 'Add food to Dinner' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
@@ -57,25 +59,27 @@ test.describe('logging session', () => {
     await expect(page.getByRole('searchbox')).toHaveValue('chicken breast roasted');
 
     await page.getByRole('button', { name: 'Done' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Log' })).toBeVisible();
-    await expect(mealCard(page, 'Dinner').getByRole('button')).toHaveCount(4); // header +, two foods, Save as meal
-    // Back at the Dinner meal: its add button has focus and is on screen. (Log brings the last
+    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+    // Back at the Dinner meal: its add button has focus and is on screen. (Today brings the last
     // destination meal into view, so on a short phone screen the page can sit lower than before.)
     const add = page.getByRole('button', { name: 'Add food to Dinner' });
     await expect(add).toBeFocused();
     await expect(add).toBeInViewport();
+    await openMeals(page);
+    await expect(mealCard(page, 'Dinner').getByRole('button')).toHaveCount(6); // open or close, +, two foods, Save as meal, Repeat
   });
 
-  test('Log reopens at the last destination when food went to another day (decision 4), and is unchanged when nothing was added', async ({ page }) => {
+  test('Today reopens at the last destination when food went to another day (decision 4), and is unchanged when nothing was added', async ({ page }) => {
     test.skip(new Date().getDate() === 1, 'yesterday is in the previous month view');
     await skipOnboarding(page);
     await logFood(page, RICE, 'lunch', localDate(-3));
-    await page.goto(`${BASE}log`);
-    // Nothing added: back to the same Log, same day.
+    await page.goto(BASE);
+    await openMeals(page);
+    // Nothing added: back to the same screen, same day.
     await page.getByRole('button', { name: 'Add food to Snacks' }).click();
     await page.getByRole('button', { name: 'Close' }).click();
-    await expect(page).toHaveURL(/\/log$/);
-    // Food added to yesterday's dinner: Log opens on yesterday.
+    await expect(page).toHaveURL(/\/nutrition-app\/$/);
+    // Food added to yesterday's dinner: Today opens on yesterday.
     await page.getByRole('button', { name: 'Add food to Lunch' }).click();
     await page.getByRole('button', { name: /^Meal/ }).click();
     await page.getByRole('dialog').getByText('Dinner', { exact: true }).click();
@@ -88,11 +92,12 @@ test.describe('logging session', () => {
     await page.getByRole('button', { name: /^Quick add Rice, brown/ }).click();
     await expect(counter(page)).toHaveText('1 added');
     await page.getByRole('button', { name: 'Done' }).click();
-    await expect(page).toHaveURL(new RegExp(`/log\\?date=${localDate(-1)}`));
+    await expect(page).toHaveURL(new RegExp(`/nutrition-app/\\?date=${localDate(-1)}`));
+    await openMeals(page);
     await expect(mealCard(page, 'Dinner').getByText(/Rice, brown/)).toBeVisible();
   });
 
-  test('Back from search keeps every addition and returns to Home', async ({ page }) => {
+  test('Back from search keeps every addition and returns to Today', async ({ page }) => {
     await skipOnboarding(page);
     await logFood(page, RICE, 'lunch', localDate(-1));
     await page.goto(BASE);
@@ -101,7 +106,7 @@ test.describe('logging session', () => {
     await expect(counter(page)).toHaveText('1 added');
     await page.goBack();
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
-    await expect(page.getByText('1 food logged')).toBeVisible();
+    await expect(page.getByText('1 food', { exact: true })).toBeVisible();
   });
 });
 
@@ -127,7 +132,8 @@ test.describe('duplicates and Undo', () => {
     await expect(page.getByText(/Already logged in Lunch/).first()).toBeVisible();
     await page.getByRole('button', { name: /^Add Rice, brown.* again/ }).click();
     await expect(counter(page)).toHaveText('5 added');
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown/ })).toHaveCount(3);
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Chicken/ })).toHaveCount(1);
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Egg, whole/ })).toHaveCount(1);
@@ -155,7 +161,8 @@ test.describe('duplicates and Undo', () => {
     await page.mouse.move(0, 0); // a toast under the pointer waits (paused while hovered)
     await page.clock.fastForward(11_000);
     await expect(page.getByRole('status').getByText('Removed 2 foods')).toBeHidden();
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Egg, whole/ })).toHaveCount(1);
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown|Chicken/ })).toHaveCount(0);
   });
@@ -186,14 +193,17 @@ test.describe('saved meals and Repeat', () => {
     await page.getByRole('dialog').getByRole('button', { name: /^Add to Dinner/ }).click();
     await expect(counter(page)).toHaveText('4 added');
     const names = async (date: string) => {
-      await page.goto(`${BASE}log${date ? `?date=${date}` : ''}`);
+      await sheetGone(page);
+      await page.goto(`${BASE}${date ? `?date=${date}` : ''}`);
+      await openMeals(page);
       const rows = mealCard(page, 'Dinner').getByRole('button', { name: /Avocados|Chicken|Egg|Rice/ });
       await expect(rows).toHaveCount(4);
       return rows.allTextContents();
     };
     const order = (await names(localDate(-1))).map((t) => t.split(/\s/)[0]);
     expect(order).toEqual(['AAvocados,', 'CChicken', 'EEgg,', 'RRice,']); // initial, then name
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await page.getByRole('button', { name: /^Repeat Dinner from/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Repeat', exact: true }).click();
     await expect(page.getByRole('status').getByText(/Repeated Dinner · 4 foods/)).toBeVisible();
@@ -206,7 +216,8 @@ test.describe('saved meals and Repeat', () => {
     await page.goto(`${BASE}profile`);
     await page.getByText('Show calories', { exact: true }).click();
     await expect(page.getByRole('switch', { name: /Show calories/ })).not.toBeChecked();
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await page.getByRole('button', { name: /^Repeat Snacks from/ }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(page.getByRole('dialog')).not.toContainText(/kcal|calorie/i);
@@ -217,9 +228,12 @@ test.describe('saved meals and Repeat', () => {
   test('every flow but saved meals works with an empty My Menu (spec 10)', async ({ page }) => {
     await skipOnboarding(page);
     await logFood(page, EGG, 'breakfast', localDate(-1));
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await page.getByRole('button', { name: /^Repeat Breakfast from/ }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Repeat', exact: true }).click();
+    await expect(mealCard(page, 'Breakfast').getByText('1 food', { exact: true })).toBeVisible();
+    await openMeals(page);
     await expect(mealCard(page, 'Breakfast').getByText(/Egg, whole/)).toBeVisible();
     await page.getByRole('button', { name: 'Add food to Lunch' }).click();
     await page.getByRole('button', { name: /^Quick add Egg, whole/ }).click();
@@ -260,6 +274,81 @@ test.describe('new M6 states: layout and accessibility (preview sample)', () => 
   });
 });
 
+test.describe('deleting a meal (V2 plan A11)', () => {
+  test('asks first, then keeps past days, saved meals and repeating working once Undo is gone', async ({ page }) => {
+    await skipOnboarding(page);
+    await logFood(page, RICE, 'lunch', localDate(-1));
+    await logFood(page, CHICKEN, 'dinner', localDate(-1));
+    // Save yesterday's lunch as a meal; it is tagged Lunch.
+    await page.goto(`${BASE}?date=${localDate(-1)}`);
+    await openMeals(page);
+    const lunch = mealCard(page, 'Lunch');
+    await lunch.getByRole('button', { name: 'Save as meal' }).click();
+    await page.getByLabel('Meal name').fill('Rice lunch');
+    await page.getByRole('button', { name: /^Save/ }).click();
+    await expect(page.getByRole('status').getByText(/Rice lunch/)).toBeVisible();
+    await page.goto(`${BASE}?date=${localDate(-1)}`);
+    await openMeals(page);
+    const summary = page.getByRole('region', { name: 'Nutrition', exact: true });
+    const before = { lunch: await lunch.getByRole('button', { name: /Rice, brown/ }).textContent(), summary: await summary.textContent() };
+
+    await page.goto(`${BASE}meals`);
+    await page.getByRole('button', { name: 'Edit Lunch' }).click();
+    await page.getByRole('button', { name: 'Delete meal' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete Lunch?' });
+    await expect(confirm).toBeVisible();
+    // The phone's Back button closes the question only.
+    await page.goBack();
+    await expect(confirm).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Edit meal' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete meal' }).click();
+    await confirm.getByRole('button', { name: 'Delete meal' }).click();
+    await sheetGone(page);
+    await expect(page).toHaveURL(/\/meals$/);
+    await page.getByRole('status').getByRole('button', { name: 'Dismiss' }).click();
+    await expect(page.getByRole('button', { name: 'Edit Lunch' })).toHaveCount(0);
+    // Both sheets took their history steps with them: one Back leaves Manage meals.
+    await page.goBack();
+    await expect(page).toHaveURL(/\?date=/);
+
+    // The past day has the same name, food, portion and totals.
+    await page.goto(`${BASE}?date=${localDate(-1)}`);
+    await openMeals(page);
+    await expect(lunch.getByRole('button', { name: /Rice, brown/ })).toBeVisible();
+    expect(await lunch.getByRole('button', { name: /Rice, brown/ }).textContent()).toBe(before.lunch);
+    expect(await summary.textContent()).toBe(before.summary);
+    // Today no longer has it, and the other meals still repeat.
+    await page.goto(BASE);
+    await expect(mealCard(page, 'Dinner')).toBeVisible();
+    await expect(lunch).toHaveCount(0);
+    await page.getByRole('button', { name: /^Repeat Dinner from/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Repeat', exact: true }).click();
+    await expect(page.getByRole('status').getByText(/Repeated Dinner/)).toBeVisible();
+    // The saved meal still logs, to a meal that exists.
+    await sheetGone(page);
+    await page.goto(`${BASE}log-food?meal=dinner`);
+    await page.getByRole('radio', { name: 'My Menu' }).check();
+    await page.getByRole('button', { name: 'Log Rice lunch' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /^Add to Dinner/ }).click();
+    await expect(counter(page)).toHaveText('1 added');
+  });
+
+  test('choosing a meal while editing an entry keeps the edit open', async ({ page }) => {
+    await skipOnboarding(page);
+    await logFood(page, RICE, 'lunch');
+    await page.goto(BASE);
+    await openMeals(page);
+    await mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown/ }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit entry' });
+    await edit.getByRole('button', { name: /^Meal/ }).click();
+    await page.getByRole('dialog').last().getByText('Dinner', { exact: true }).click();
+    await page.waitForTimeout(300);
+    await expect(edit).toBeVisible();
+    await edit.getByRole('button', { name: 'Save' }).click();
+    await expect(mealCard(page, 'Dinner').getByText('1 food', { exact: true })).toBeVisible();
+  });
+});
+
 test.describe('Undo after a reload (M6 review, 19 Dec)', () => {
   test('the latest Undo comes back after a reload and removes exactly that action', async ({ page }) => {
     await skipOnboarding(page);
@@ -278,12 +367,13 @@ test.describe('Undo after a reload (M6 review, 19 Dec)', () => {
     await undo.click();
     await expect(page.getByRole('status').getByText('Removed 2 foods')).toBeVisible();
     await expect(counter(page)).toHaveText('1 added');
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Rice, brown/ })).toHaveCount(1);
     await expect(mealCard(page, 'Lunch').getByRole('button', { name: /Chicken/ })).toHaveCount(0);
     // Used: a further reload offers no Undo.
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: 'Log' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
     await page.waitForTimeout(300);
     await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
   });

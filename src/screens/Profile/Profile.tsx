@@ -1,10 +1,10 @@
 // Profile and settings (flow K, no Figma frame; built from the Create meal form pattern): goal,
-// nutrients and order, optional targets, calorie visibility, meal names and times, and the data on this
+// nutrients and order, optional targets, calorie visibility, the way to Manage meals, and the data on this
 // device (storage limits, export, restore, delete all). Restore and Delete all are the only
 // confirmations in V1; everything else saves at once or uses Undo.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { ActionBar, BottomSheet, Button, Card, ConfirmSheet, DataNote, ScreenHeader, Switch, TextField } from '../../components/index.ts';
+import { ActionBar, BottomSheet, Button, Card, ConfirmSheet, DataNote, ScreenHeader, Switch } from '../../components/index.ts';
 import { localDateKey, type Target } from '../../nutrition/index.ts';
 import type { NutrientKey } from '../../nutrition/foodRecord.ts';
 import {
@@ -22,7 +22,6 @@ import {
   validateBackup,
   type DataStamp,
   type Goal,
-  type SettingsRecord,
   type StorageStatus,
   type ValidatedBackup,
 } from '../../storage/index.ts';
@@ -40,6 +39,7 @@ import { useOfflineStatus } from '../../app/OfflineStatus.tsx';
 import type { OfflineStatus } from '../../app/offline.ts';
 import { currentPlatform, hasInstallPrompt, installKind, isApple, promptInstall, subscribeInstall, usesSafariStorageRules } from '../../app/install.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
+import { CORE_NUTRIENTS } from '../../app/nutrients.ts';
 import { APP_VERSION } from '../../app/version.ts';
 import shared from '../screens.module.css';
 import { draftOf, GoalChooser, NutrientChooser, TargetEditor, targetOf, type TargetDraft } from './GoalParts.tsx';
@@ -57,7 +57,7 @@ export function Profile() {
       <NutrientSection />
       <TargetSection />
       <CalorieSection />
-      <MealSlotSection />
+      <MealSection />
       <DataSection />
       {__PREVIEW_BUILD__ && isPreviewBuild(BASE) && <SampleSection />}
     </TaskScreen>
@@ -103,7 +103,7 @@ function NutrientSection() {
       <h2 id="profile-nutrients" className={shared.cardTitle}>
         Nutrients you follow
       </h2>
-      <p className={shared.cardMeta}>Every nutrient is still recorded. These appear on Home, food rows and Progress.</p>
+      <p className={shared.cardMeta}>Every nutrient is still recorded. These appear on food rows and Progress, and the first one in the insight on Today.</p>
       <Card padding="panel" gap={8}>
         <NutrientChooser value={goals.nutrients} onChange={(nutrients) => void save({ nutrients })} showCalories={showCalories} />
       </Card>
@@ -112,19 +112,20 @@ function NutrientSection() {
 }
 
 function TargetSection() {
-  const { goals } = useAppData();
+  const { goals, showCalories } = useAppData();
   const toasts = useToasts();
   const save = useSaveGoals();
   const [drafts, setDrafts] = useState<Partial<Record<NutrientKey, TargetDraft>>>({});
   const [showErrors, setShowErrors] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Today always shows the core nutrients, so their targets are here whatever the person follows, as is any target already set.
+  const nutrients = [...new Set<NutrientKey>([...goals.nutrients, ...CORE_NUTRIENTS.filter((k) => showCalories || k !== 'energy'), ...(Object.keys(goals.targets) as NutrientKey[]).filter((k) => showCalories || k !== 'energy')])];
   const draft = (k: NutrientKey) => drafts[k] ?? draftOf(goals.targets[k]);
-  const changed = goals.nutrients.some((k) => drafts[k] !== undefined);
+  const changed = nutrients.some((k) => drafts[k] !== undefined);
 
   const submit = async () => {
-    // Targets of nutrients no longer followed are kept, so following one again brings its target back.
     const targets: Partial<Record<NutrientKey, Target>> = { ...goals.targets };
-    for (const k of goals.nutrients) {
+    for (const k of nutrients) {
       const r = targetOf(draft(k));
       if ('error' in r) return setShowErrors(true);
       if (r.target.type === 'none') delete targets[k];
@@ -145,20 +146,14 @@ function TargetSection() {
         Targets
       </h2>
       <p className={shared.cardMeta}>Optional. Add one only if you have one in mind; the app never sets one for you. Past days are checked against your current targets.</p>
-      {goals.nutrients.length === 0 ? (
-        <p className={shared.cardMeta}>Choose nutrients above to add targets for them.</p>
-      ) : (
-        <>
-          {goals.nutrients.map((k) => (
-            <Card key={k} padding="panel" gap={8}>
-              <TargetEditor nutrient={k} draft={draft(k)} onChange={(d) => setDrafts({ ...drafts, [k]: d })} showError={showErrors} />
-            </Card>
-          ))}
-          <div>
-            <Button styleVariant="outline" label="Save targets" onClick={() => void submit()} busy={busy} disabled={!changed} />
-          </div>
-        </>
-      )}
+      {nutrients.map((k) => (
+        <Card key={k} padding="panel" gap={8}>
+          <TargetEditor nutrient={k} draft={draft(k)} onChange={(d) => setDrafts({ ...drafts, [k]: d })} showError={showErrors} />
+        </Card>
+      ))}
+      <div>
+        <Button styleVariant="outline" label="Save targets" onClick={() => void submit()} busy={busy} disabled={!changed} />
+      </div>
     </section>
   );
 }
@@ -183,52 +178,16 @@ function CalorieSection() {
   );
 }
 
-type SlotDraft = SettingsRecord['categories'];
-
-function MealSlotSection() {
-  const { db, settings, writeContext } = useAppData();
-  const toasts = useToasts();
-  const [draft, setDraft] = useState<SlotDraft | null>(null);
-  const [showErrors, setShowErrors] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const slots = draft ?? settings.categories;
-  const set = (i: number, change: Partial<SlotDraft[number]>) => setDraft(slots.map((s, j) => (j === i ? { ...s, ...change } : s)));
-  const nameError = (n: string) => (n.trim() ? undefined : 'Enter a name.');
-
-  const submit = async () => {
-    if (slots.some((s) => nameError(s.name))) return setShowErrors(true);
-    setBusy(true);
-    try {
-      await updateSettings(db, writeContext(), settings.rev, { categories: slots.map((s) => ({ ...s, name: s.name.trim(), time: s.time || null })) });
-      setDraft(null);
-      setShowErrors(false);
-      toasts.show({ message: 'Meals saved' });
-    } catch (e) {
-      toasts.showError(e);
-    }
-    setBusy(false);
-  };
-
+function MealSection() {
+  const navigate = useNavigate();
   return (
     <section className={shared.stackTight} aria-labelledby="profile-meals">
       <h2 id="profile-meals" className={shared.cardTitle}>
         Meals
       </h2>
-      <p className={shared.cardMeta}>Names appear across the app. The start time picks the meal when you tap Log food; you can always choose another.</p>
-      <Card padding="panel" gap={12}>
-        {slots.map((s, i) => (
-          <div key={s.id} className={shared.row}>
-            <div className={shared.half}>
-              <TextField label="Name" value={s.name} maxLength={40} onChange={(name) => set(i, { name })} error={showErrors ? nameError(s.name) : undefined} />
-            </div>
-            <div className={shared.half}>
-              <TextField label={`${s.name.trim() || 'Meal'} starts at`} type="time" value={s.time ?? ''} onChange={(time) => set(i, { time: time || null })} />
-            </div>
-          </div>
-        ))}
-      </Card>
+      <p className={shared.cardMeta}>Add, rename, reorder, hide, archive or delete your meals, and set when each one starts.</p>
       <div>
-        <Button styleVariant="outline" label="Save meals" onClick={() => void submit()} busy={busy} disabled={!draft} />
+        <Button styleVariant="outline" label="Manage meals" onClick={() => navigate('/meals')} />
       </div>
     </section>
   );

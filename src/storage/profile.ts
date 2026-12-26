@@ -17,7 +17,7 @@ export async function getSettings(db: NutritionDb): Promise<SettingsRecord> {
 }
 
 type GoalsChanges = Partial<Pick<GoalsRecord, 'goal' | 'additionalGoal' | 'customText' | 'nutrients' | 'targets'>>;
-type SettingsChanges = Partial<Pick<SettingsRecord, 'calorieVisibility' | 'categories' | 'units' | 'personal' | 'onboardingComplete'>>;
+type SettingsChanges = Partial<Pick<SettingsRecord, 'calorieVisibility' | 'categories' | 'additionalNutrients' | 'units' | 'personal' | 'onboardingComplete'>>;
 
 /** The history after saving `targets` on `today`: a change on the same day replaces that day's targets. */
 function historyWith(current: GoalsRecord, targets: GoalsRecord['targets'], today: string): GoalsRecord['targetHistory'] {

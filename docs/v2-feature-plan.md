@@ -46,7 +46,8 @@ Preferred information architecture:
 
 ### A4 — Core nutrition is always shown
 
-- Core nutrient totals (F03: calories, protein, carbohydrates, fat, fiber) show even when the person has chosen no priority nutrients.
+- **Changed by the product owner on 24 Dec 2026:** the core nutrients in Today's nutrition are calories, carbohydrates, protein and fat, in that order. Fiber moves to Additional Nutrients (A8) and has no permanent row in the summary. This replaces "fiber" as a core nutrient in the Today overview below (F03).
+- Core nutrient totals (calories, carbohydrates, protein, fat) show even when the person has chosen no priority nutrients.
 - Calorie visibility is respected: when it is off, calories are left out here too.
 - Personalization highlights relevant nutrients. It never hides other nutrition information.
 
@@ -60,6 +61,70 @@ Preferred information architecture:
 - Candidate found: the UK's Composition of Foods Integrated Dataset. Details and open checks are in `data/NUTRIENT_MAPPING.md`.
 
 The same review confirmed A1 (damaged data recovery before launch) and A2 (incomplete coverage in averages and insights).
+
+Approved by the product owner on 23 Dec 2026, with the V2 roadmap (https://claude.ai/artifact/NkMoNcnjUsp1ftMgi2b5R4). These settle the open points above and win over them where they differ.
+
+### A7 — Today is validated in a preview
+
+- Today is built in a preview only. **Layouts are reviewed first**, and the full screen is not built until the product owner has approved one. **Option D2 was approved for the full build, in preview only, on 24 Dec 2026.** The options were:
+  - Option A: core nutrition, Additional Nutrients, meal cards.
+  - Option B: core nutrition, meal cards, Additional Nutrients.
+  - Option C (grouping approved as the preferred structure, 23 Dec 2026; the full screen is not approved): one Today's nutrition card holds core nutrition, the All nutrients link, a subtle divider and a compact Additional Nutrients section. Meal cards, Manage meals and the supportive insight follow.
+  - Options D1 and D2: Option C's structure with a clearer nutrition summary. D1 shows calories as a ring, D2 as a large number over a bar. Both put protein, carbs and fat side by side and show meal card values in columns. **D2 is preferred (24 Dec 2026)**, with fiber in Additional Nutrients. The full build was approved from its updated preview.
+  - Option C2 (**for review**, 24 Dec 2026): a refined Option C asked for by the product owner. One olive header holds the date, a calorie gauge with what remains, three macro cards and Additional Nutrients; compact meal cards with icons follow. It is a layout only, in the showcase. The working Today screen stays on D2, and nothing is built from C2 until it is approved. Its nutrient colours, icons and Add button are proposals too (`docs/review/v2-m2a-layouts/README.md`).
+  - Option C3 (**for review**, 24 Dec 2026): a calmer C2, asked for by the product owner. Layout only. If approved, it changes these points:
+    - **Order of information.** First view: date, calories left, carbs, protein and fat. One tap: fiber and the chosen vitamins and minerals; a meal's carbs, protein, fat, fiber and foods. Two taps: every nutrient of the day or of one meal, and each food.
+    - **Collapsed meal cards** show the icon, name, calories, expand mark and Add only (the number of foods when calories are hidden). To be validated with users, because earlier testing showed demand for meal-level nutrients.
+    - **Estimates** are not marked in Today's summary or on collapsed meals. Open meals, Nutrition details and foods keep the mark. This narrows the rule that estimates are always visibly distinct.
+    - **Estimated insight percentages** say "about": "You've reached about 60% of your protein target." (product owner, 26 Dec 2026).
+    - **Rounding:** a day's total may differ from its rounded meals by rounding alone. A difference of 1 kcal is accepted (26 Dec 2026).
+    - **"limit" and "at least"** stay on macro cards where the numbers alone would mislead (26 Dec 2026).
+    - **Nothing logged** shows 0. A value that is not available says "unknown", and a partial total says "at least" with the number of foods that have unknown values.
+    - **The insight** also shows for a past day, in the past tense.
+- Progress marks are never red only because a target has not been reached yet.
+- Nutrition details uses the same bar colours and outcome wording as Today (24 Dec 2026).
+- Meal cards show calories, protein, carbs and fat, like the summary (decided 24 Dec 2026). The product owner has since asked to keep fiber in meal summaries: C2 shows calories, carbs, protein, fat and fiber.
+- In Options C, D1 and D2, Additional Nutrients is closed at first, each nutrient can be opened, and opening or closing the section never changes the meal cards. Calorie visibility and the unknown, partly known and estimated markers apply as everywhere else.
+- Users then try the working preview (A3). Nothing merges without the product owner's approval.
+
+### A8 — Additional Nutrients
+
+- A named section on Today. Its default selection is fiber (added 24 Dec 2026), vitamin C, vitamin D, calcium, iron, magnesium and potassium.
+- **People can choose which nutrients appear in it.**
+- Goal-relevant nutrients come first, once the product owner has approved which nutrients each goal highlights and the evidence for them.
+- The full nutrient list is always reachable, and nutrient details never need Settings.
+- Core nutrients stay visible even when no priority nutrients are selected (A4).
+
+### A9 — Trends and insights
+
+- The three-day trend minimum counts only days with a known or partly known value. Entirely unknown days are left out.
+- Partly known values are clearly distinguished, and data coverage is shown.
+- Incomplete data never produces a deficiency or insufficient-intake insight.
+- Supportive insights also appear on Progress, not only on Today.
+
+### A10 — Goals
+
+- Losing, maintaining and gaining weight exclude each other. Every other pair is allowed, including building muscle while losing weight.
+- A custom goal never produces nutritional recommendations that have no support.
+
+### A11 — Deleting
+
+- **My Menu:** a deleted item leaves My Menu. Past entries stay, and saved meals and recipes that use it keep working.
+- **Meal categories can be deleted safely**, as well as created, renamed, reordered, hidden, archived and restored (F05). Past entries are never moved or removed.
+- **Approved by the product owner on 24 Dec 2026:** a deleted category is removed for good from future meal lists once Undo is gone, with these safeguards. Archive and Hide keep a category to bring back later.
+  - A clear confirmation comes before deletion, and explains that Hide is the reversible alternative.
+  - Past days keep the category's name, food entries, portions and nutrient totals.
+  - The last active category cannot be deleted.
+  - Saved meals and repeating a meal keep working.
+
+### A12 — Review tools stay in the showcase
+
+Added by the product owner on 24 Dec 2026, for the full Today build.
+
+- Layout comparison controls, demo state switches and simulation settings exist only in the design showcase. They never appear on the actual Today screen or in the production app.
+- The actual Today screen shows its populated, empty, historical and incomplete-data states by itself, from the person's own data.
+
+**Acceptance:** the app never imports the showcase; the production build contains no showcase page, control or demo state; each state is tested on the actual screen from stored entries.
 
 ---
 

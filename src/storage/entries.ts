@@ -133,7 +133,7 @@ export async function addEntries(db: NutritionDb, ctx: WriteContext, action: Add
 /** The current name of a category, inside a transaction that includes `settings`. Unknown ids are refused. */
 async function categoryLabel(db: NutritionDb, meal: MealSlot): Promise<string> {
   const category = (await db.settings.get('current'))?.categories.find((c) => c.id === meal);
-  if (!category) throw new StorageError('InvalidRecord', 'Unknown meal', [String(meal)]);
+  if (!category || category.status === 'deleted') throw new StorageError('InvalidRecord', 'Unknown meal', [String(meal)]);
   return category.name;
 }
 

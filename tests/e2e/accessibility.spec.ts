@@ -4,6 +4,7 @@
 // 200% text and onboarding are covered in screens.spec.ts.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { openMeals } from './today.ts';
 
 const BASE = '/nutrition-app/';
 const RICE = 'sr:169704';
@@ -79,7 +80,8 @@ test.describe('accessibility', () => {
     await axe(page, 'meal picker');
     await page.keyboard.press('Escape');
     // Entry edit sheet.
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     await page.getByRole('button', { name: /Rice, brown/ }).click();
     await expect(page.getByRole('dialog', { name: 'Edit entry' })).toBeVisible();
     await axe(page, 'entry edit sheet');
@@ -99,6 +101,46 @@ test.describe('accessibility', () => {
     await axe(page, 'restore refused sheet');
   });
 
+  test('Today with everything open, its nutrient sheet and Manage meals pass axe, fit 320 px and 200% text, and keep 44 px targets', async ({ page }) => {
+    await skipOnboarding(page);
+    await logRice(page);
+    await page.goto(`${BASE}log-food/food/${encodeURIComponent('fndds:14110050')}?meal=lunch`); // no measured values
+    await page.getByRole('button', { name: /^Add to / }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Log food' })).toBeVisible();
+    const fits = async (what: string) => {
+      await axe(page, what);
+      const small = await page.evaluate(() => {
+        const root = document.querySelector('dialog[open]') ?? document.querySelector('main')!;
+        return [...root.querySelectorAll('button, a')].flatMap((el) => {
+          const own = el.getBoundingClientRect();
+          // A control may be extended by its ::after, as the meal header is.
+          const after = getComputedStyle(el, '::after');
+          const height = Math.max(own.height, after.content === 'none' ? 0 : parseFloat(after.height) || 0);
+          return own.width && height < 43.5 ? [`${el.getAttribute('aria-label') ?? el.textContent}: ${height}`] : [];
+        });
+      });
+      expect(small, `${what}: targets`).toEqual([]);
+      for (const [width, text] of [[320, '100%'], [393, '200%'], [393, '100%']] as const) {
+        await page.setViewportSize({ width, height: 852 });
+        await page.evaluate((size) => document.documentElement.style.setProperty('font-size', size, 'important'), text);
+        await page.waitForTimeout(150);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${what} at ${width}px, ${text} text`).toBeLessThanOrEqual(0);
+      }
+    };
+    await page.goto(BASE);
+    await openMeals(page);
+    await page.getByRole('button', { name: 'Additional nutrients' }).click();
+    await fits('Today, everything open');
+    await page.getByRole('button', { name: 'Choose nutrients' }).click();
+    await fits('Additional nutrients sheet');
+    await page.goto(`${BASE}meals`);
+    await fits('Manage meals');
+    await page.getByRole('button', { name: /^Edit Lunch/ }).click();
+    await fits('Edit meal');
+    await page.getByRole('button', { name: 'Delete meal' }).click();
+    await fits('Delete meal confirmation');
+  });
+
   test('an error toast passes axe and is announced as an alert', async ({ page }) => {
     await skipOnboarding(page);
     await page.goto(`${BASE}log-food/food/${encodeURIComponent(RICE)}?meal=lunch`);
@@ -116,7 +158,7 @@ test.describe('accessibility', () => {
 
   test('log a food with the keyboard alone, with visible focus at every stop', async ({ page }) => {
     await skipOnboarding(page);
-    // Home: Log food.
+    // Today: Log food.
     await tabTo(page, (el) => el.name === 'Log food');
     await expectVisibleFocus(page, 'Log food');
     await page.keyboard.press('Enter');
@@ -139,13 +181,14 @@ test.describe('accessibility', () => {
     await expectVisibleFocus(page, 'Done');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
-    await expect(page.getByText('1 food logged')).toBeVisible();
+    await expect(page.getByText('1 food', { exact: true })).toBeVisible();
   });
 
   test('a sheet keeps focus inside, closes with Escape and returns focus to its opener', async ({ page }) => {
     await skipOnboarding(page);
     await logRice(page);
-    await page.goto(`${BASE}log`);
+    await page.goto(BASE);
+    await openMeals(page);
     const entry = page.getByRole('button', { name: /Rice, brown/ });
     await entry.focus();
     await page.keyboard.press('Enter');

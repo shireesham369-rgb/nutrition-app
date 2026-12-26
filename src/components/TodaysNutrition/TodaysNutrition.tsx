@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Icon } from '../Icon/Icon.tsx';
 import { NutrientRow, type NutrientRowProps } from '../NutrientRow/NutrientRow.tsx';
 import styles from './TodaysNutrition.module.css';
@@ -17,6 +17,10 @@ export interface TodaysNutritionProps {
   rows: readonly NutrientRowProps[];
   /** Label above the rows, e.g. "Macros". */
   rowsLabel?: string;
+  /** More nutrients in the same card, under a divider (V2 Today). */
+  more?: ReactNode;
+  /** Another arrangement of the nutrients, in place of the calorie row and the rows. */
+  children?: ReactNode;
 }
 
 /** Figma component "Today's Nutrition". */
@@ -28,6 +32,8 @@ export function TodaysNutrition({
   showCalories = true,
   rows,
   rowsLabel,
+  more,
+  children,
 }: TodaysNutritionProps) {
   const titleId = useId();
   return (
@@ -45,8 +51,9 @@ export function TodaysNutrition({
       </div>
       <div className={styles.body}>
         {emptyNote && <p className={styles.emptyNote}>{emptyNote}</p>}
-        {showCalories && calories && <NutrientRow {...calories} />}
-        {rows.length > 0 && (
+        {children}
+        {!children && showCalories && calories && <NutrientRow {...calories} />}
+        {!children && rows.length > 0 && (
           <div className={styles.group}>
             {rowsLabel && <p className={styles.groupLabel}>{rowsLabel}</p>}
             {rows.map((r) => (
@@ -55,6 +62,7 @@ export function TodaysNutrition({
           </div>
         )}
       </div>
+      {more && <div className={styles.more}>{more}</div>}
     </section>
   );
 }
