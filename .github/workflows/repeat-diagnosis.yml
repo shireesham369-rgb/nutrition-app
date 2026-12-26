@@ -9,6 +9,11 @@ jobs:
   repeat:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [before, after]
+        part: [1, 2]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -18,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npm run build && npm run build:pr-sim && npm run build:update-sim && npm run build:harness
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test repeat-diagnosis --project=webkit --repeat-each=400 --workers=3 --reporter=dot
+      - run: npx playwright test repeat-diagnosis --project=webkit --repeat-each=600 --workers=3 --reporter=dot
         env:
           PW_ENGINES: all
-          REPEAT_DIAGNOSIS: '1'
+          REPEAT_DIAGNOSIS: ${{ matrix.mode }}
