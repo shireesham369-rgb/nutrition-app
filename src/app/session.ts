@@ -6,11 +6,11 @@
 // (the entries that still exist for the session's action ids), never counted here.
 import type { MealSlot } from '../storage/index.ts';
 
-export type OriginKind = 'home' | 'log' | 'menu';
+export type OriginKind = 'today' | 'menu';
 
 export interface SessionOrigin {
   kind: OriginKind;
-  /** The origin's path and query, inside the app ("/log?date=2026-12-16"). */
+  /** The origin's path and query, inside the app ("/?date=2026-12-16"). */
   path: string;
   /** react-router's key for the origin's history entry; null when search was opened from a link. */
   key: string | null;
@@ -171,7 +171,7 @@ export function sessionForOrigin(key: string): LoggingSession | null {
 }
 
 /**
- * Where Log returns to (approved 19 Dec, decision 4): the last destination whose entries still exist,
+ * Where Today returns to (approved 19 Dec, decision 4): the last destination whose entries still exist,
  * else the origin's own date and meal. `live` is the set of the session's action ids that still have
  * entries in storage.
  */

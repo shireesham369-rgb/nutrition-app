@@ -5,6 +5,67 @@
   min-height: var(--size-control-height);
 }
 
+.main {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--brand-spacing-spacing-scale-8);
+  min-width: 0;
+  min-height: var(--size-touch-target);
+}
+
+.pressable {
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+}
+
+@media (hover: hover) {
+  .pressable:hover {
+    background: var(--surface-card-hover);
+  }
+}
+
+.pressable:active {
+  background: var(--surface-card-pressed);
+}
+
+.toggle {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+
+.toggle::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  content: '';
+}
+
+.toggle:focus-visible {
+  outline: none;
+}
+
+.toggle:focus-visible::after {
+  outline: var(--border-width-focus) solid var(--border-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.chevron {
+  flex: none;
+  color: var(--icon-brand);
+  transition: transform var(--motion-duration-fast) ease-out;
+}
+
+.open {
+  transform: rotate(180deg);
+}
+
 .text {
   display: flex;
   flex: 1 1 0;
@@ -20,4 +81,15 @@
 .summary {
   composes: bodySmall from '../../tokens/typography.module.css';
   color: var(--text-secondary);
+}
+
+.part {
+  display: inline-block;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--brand-spacing-spacing-scale-8);
 }

@@ -37,7 +37,7 @@ describe('Focus card', () => {
 
   it('a percentage of estimated amounts is approximate', () => {
     const f = focusContent({ ...base, day: day({ protein: known(80, true) }), meals: [], targets: { protein: { type: 'minimum', min: 140 } } });
-    expect(f.support).toBe("You've reached about 57% of your daily protein target, based on estimated amounts.");
+    expect(f.support).toBe("You've reached about 57% of your protein target.");
   });
 
   it('names the biggest meal only when every value is known and one meal leads', () => {
@@ -47,7 +47,7 @@ describe('Focus card', () => {
     ];
     const f = focusContent({ ...base, day: day({ protein: known(79) }), meals, targets: { protein: { type: 'minimum', min: 140 } } });
     expect(f.observation).toBe('Lunch has been your biggest source of protein so far.');
-    expect(f.support).toBe("You've reached 56% of your daily protein target.");
+    expect(f.support).toBe("You've reached 56% of your protein target.");
     expect(f.action).toEqual({ kind: 'details', nutrient: 'protein', label: 'See protein by food' });
 
     const tie = focusContent({ ...base, day: day({ protein: known(50) }), meals: meals.map((m) => ({ ...m, nutrition: day({ protein: known(25) }) })) });
@@ -106,5 +106,22 @@ describe('Focus card', () => {
     expect(f.observation).toBe('1,420 kcal so far today.');
     expect(f.support).toBe('1,420 kcal so far of your 2,400 kcal daily limit.');
     expect(focusContent({ ...base, priorities: ['energy'] }).observation).toBe('Log your first meal to see where your calories come from.');
+  });
+
+  it('speaks of a past day in the past tense', () => {
+    const past = { ...base, past: true, day: day({ protein: known(79) }) };
+    const target = { protein: { type: 'minimum' as const, min: 140 } };
+    const meals = [
+      { slot: 'breakfast' as const, name: 'Breakfast', nutrition: day({ protein: known(25) }) },
+      { slot: 'lunch' as const, name: 'Lunch', nutrition: day({ protein: known(54) }) },
+    ];
+    expect(focusContent({ ...past, meals, targets: target })).toMatchObject({ observation: 'Lunch was your biggest source of protein.', support: 'You reached 56% of your protein target.' });
+    expect(focusContent(past).observation).toBe('79 g protein that day.');
+    expect(focusContent({ ...past, targets: { protein: { type: 'maximum', max: 60 } } }).support).toBe('79 g, above your 60 g daily limit.');
+    expect(focusContent({ ...past, day: day({ protein: unknown() }) }).observation).toBe('Protein is unknown for the foods logged that day.');
+    for (const type of ['minimum', 'maximum', 'range'] as const) {
+      const t = { type, min: 70, max: 90 } as never;
+      expect(JSON.stringify(focusContent({ ...past, meals, targets: { protein: t } }))).not.toMatch(/so far|today|You've|has been/);
+    }
   });
 });

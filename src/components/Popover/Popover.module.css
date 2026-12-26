@@ -1,0 +1,19 @@
+/* Popover: a card right below the control that opened it, over the page. Its parent is the positioned header. */
+.panel {
+  position: absolute;
+  top: calc(100% + var(--brand-spacing-spacing-scale-12));
+  right: 0;
+  left: 0;
+  padding: var(--brand-spacing-spacing-scale-8);
+  border: var(--border-width-hairline) solid var(--border-subtle);
+  border-radius: var(--brand-corner-radius-radius-scale-16);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-high);
+}
+
+/* Not dimmed. Behind the header's own controls, over the rest of the page. */
+.outside {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}

@@ -15,6 +15,16 @@
   background: transparent;
 }
 
+/* As a button, the circle sits in the middle of a 44 px target. */
+.button {
+  justify-content: center;
+  min-height: var(--size-touch-target);
+}
+
+.button .day:empty {
+  display: none;
+}
+
 .day {
   composes: captionMedium from '../../tokens/typography.module.css';
   color: var(--text-secondary);
@@ -44,6 +54,16 @@
 .notLogged {
   border: var(--border-width-day-marker) dashed var(--border-subtle);
   color: var(--text-tertiary);
+}
+
+/* Under the number, in its colour, so it shows on every state. */
+.today {
+  position: absolute;
+  bottom: var(--brand-spacing-spacing-scale-4);
+  width: var(--size-today-dot);
+  height: var(--size-today-dot);
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--action-primary);
 }
 
 /* Decision 4: a check badge in action/primary (7.55:1 on the card) marks Logged without relying on the fill. */

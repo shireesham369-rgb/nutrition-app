@@ -8,7 +8,7 @@ import { parseCustomProperties } from '../tokens/resolve.ts';
 const root = import.meta.dirname;
 const tokens = join(root, '..', 'tokens');
 const defined = parseCustomProperties(
-  ['brand.css', 'alias.css', 'mapped.css', 'extensions.css', 'sizes.css'].map((f) => readFileSync(join(tokens, f), 'utf8')).join('\n'),
+  ['brand.css', 'alias.css', 'mapped.css', 'extensions.css', 'nutrients.css', 'sizes.css'].map((f) => readFileSync(join(tokens, f), 'utf8')).join('\n'),
 );
 
 // Components, and the screens and app shell built from them (Milestone 5), follow the same rule.

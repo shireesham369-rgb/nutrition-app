@@ -70,3 +70,9 @@
   composes: captionMedium from '../../tokens/typography.module.css';
   color: var(--text-secondary);
 }
+
+/* The divider and the card's own 8 px gap are the only separation: same card, same group. */
+.more {
+  padding-top: var(--brand-spacing-spacing-scale-8);
+  border-top: var(--border-width-hairline) solid var(--border-subtle);
+}

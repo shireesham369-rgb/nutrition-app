@@ -1,8 +1,9 @@
 // How each nutrient is named on screen (Figma wording), with their units and bar tones.
 // Calorie visibility is applied here once, so every screen hides calories the same way.
-import type { NutrientRowProps } from '../components/index.ts';
+import { outcomeText, type NutrientRowProps } from '../components/index.ts';
+import { goalNumber } from '../components/shared/goalText.ts';
 import type { NutrientPart } from '../components/shared/nutrientText.ts';
-import { displayValue, NUTRIENT_KEYS, type NutrientAmount, type Nutrition, type RecipeResult, type Target } from '../nutrition/index.ts';
+import { displayValue, evaluateTarget, NUTRIENT_KEYS, type NutrientAmount, type Nutrition, type RecipeResult, type Target } from '../nutrition/index.ts';
 import { V1_NUTRIENT_COUNT, type NutrientKey } from '../nutrition/foodRecord.ts';
 
 export interface NutrientMeta {
@@ -48,10 +49,24 @@ export const NUTRIENT_META: Readonly<Record<NutrientKey, NutrientMeta>> = {
 };
 
 /**
- * The nutrients the screens list: the eight V1 ones until the all-nutrients page (V2 milestone 2). The others
+ * The nutrients that can be followed: the eight V1 ones. The complete list (NUTRIENT_GROUPS) has the others, which
  * are already in the food data and saved with every entry, so nothing logged before then is lost.
  */
 export const SHOWN_NUTRIENTS: readonly NutrientKey[] = NUTRIENT_KEYS.slice(0, V1_NUTRIENT_COUNT);
+
+/** The core nutrients of Today's nutrition: always shown, whatever the person follows (addition A4). */
+export const CORE_NUTRIENTS = ['energy', 'protein', 'carbs', 'fat'] as const satisfies readonly NutrientKey[];
+
+/** The starting selection of Additional nutrients on Today (addition A8). */
+export const DEFAULT_ADDITIONAL = ['fiber', 'vitaminC', 'vitaminD', 'calcium', 'iron', 'magnesium', 'potassium'] as const satisfies readonly NutrientKey[];
+
+/** Every nutrient, grouped as the complete list shows them. */
+export const NUTRIENT_GROUPS: readonly { name: string; keys: readonly NutrientKey[] }[] = [
+  { name: 'Energy and macros', keys: ['energy', 'protein', 'carbs', 'fat', 'fiber'] },
+  { name: 'Fats and sugars', keys: ['sugar', 'addedSugar', 'saturatedFat', 'omega3'] },
+  { name: 'Vitamins', keys: ['vitaminA', 'vitaminC', 'vitaminD', 'vitaminE', 'vitaminK', 'thiamin', 'riboflavin', 'niacin', 'vitaminB6', 'folate', 'vitaminB12'] },
+  { name: 'Minerals', keys: ['calcium', 'iron', 'magnesium', 'phosphorus', 'potassium', 'sodium', 'zinc', 'copper', 'selenium'] },
+];
 
 /** The ingredients of a recipe that lack data for a nutrient the screens list, by name. */
 export function ingredientsMissingData(recipe: Pick<RecipeResult, 'missingData'>): string[] {
@@ -74,11 +89,6 @@ export function visiblePriorities(nutrients: readonly NutrientKey[], showCalorie
   return nutrients.filter((k) => showCalories || k !== 'energy');
 }
 
-/** Every listed nutrient not among the priorities (shown under More nutrients), calories hidden when off. */
-export function otherNutrients(priorities: readonly NutrientKey[], showCalories: boolean): NutrientKey[] {
-  return SHOWN_NUTRIENTS.filter((k) => !priorities.includes(k) && (showCalories || k !== 'energy'));
-}
-
 /** A compact value part for rows and cards, e.g. "25 g protein". */
 export function nutrientPart(key: NutrientKey, amount: NutrientAmount | null): NutrientPart {
   const m = NUTRIENT_META[key];
@@ -92,12 +102,8 @@ export function rowParts(nutrition: Nutrition | null, priorities: readonly Nutri
     .map((k) => nutrientPart(k, nutrition ? nutrition[k] : null));
 }
 
-const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
-
 /** "1,420", "7.5": a target value as the person entered it. */
-export function formatTargetNumber(n: number): string {
-  return NUMBER.format(n);
-}
+export const formatTargetNumber = goalNumber;
 
 /** The Nutrient Row goal and its label: "Target 140 g", "Range 250–320 g", "Limit 80 g". */
 export function goalFor(key: NutrientKey, target: Target | undefined): Pick<NutrientRowProps, 'goal' | 'goalText'> {
@@ -116,7 +122,14 @@ export function goalFor(key: NutrientKey, target: Target | undefined): Pick<Nutr
   }
 }
 
-/** A Nutrient Row for a total (null = nothing logged). */
+/** A Nutrient Row for a total (null = nothing logged). Its status is said only once the total settles it. */
+export function statusRow(key: NutrientKey, total: Nutrition | null, target: Target | undefined): NutrientRowProps {
+  const row = nutrientRow(key, total, target);
+  const status = outcomeText(evaluateTarget(total?.[key] ?? null, target ?? { type: 'none' }).outcome, row.goal);
+  return status ? { ...row, status } : row;
+}
+
+/** The same without a status, for a layout that words the outcome itself. */
 export function nutrientRow(key: NutrientKey, total: Nutrition | null, target: Target | undefined): NutrientRowProps {
   const m = NUTRIENT_META[key];
   return {

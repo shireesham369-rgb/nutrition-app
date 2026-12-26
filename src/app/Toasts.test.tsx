@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
+import { useEffect, useState } from 'react';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { StorageError } from '../storage/index.ts';
 import { TestAppData, type AppData } from './AppData.tsx';
@@ -48,4 +49,35 @@ it('keeps every Try again: each one retries its own food', () => {
   expect(buttons).toHaveLength(2);
   for (const b of buttons) show(() => b.click());
   expect(retried).toEqual(['rice', 'dal']);
+});
+
+it('a waiting notice never replaces an error that arrives at the same moment', () => {
+  // The error is raised in an effect of the very render in which the notice would appear.
+  function Both() {
+    const { showNotice, showError } = useToasts();
+    const [failed, setFailed] = useState(false);
+    useEffect(() => {
+      if (failed) showError(null, 'Not saved.');
+    }, [failed, showError]);
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          showNotice('Ready offline.');
+          setFailed(true);
+        }}
+      >
+        Go
+      </button>
+    );
+  }
+  render(
+    <TestAppData value={{ db: {}, epoch: undefined, writeContext: () => ({}) } as unknown as AppData}>
+      <ToastProvider>
+        <Both />
+      </ToastProvider>
+    </TestAppData>,
+  );
+  show(() => screen.getByRole('button', { name: 'Go' }).click());
+  expect(texts()).toContain('Not saved.');
 });

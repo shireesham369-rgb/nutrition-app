@@ -20,6 +20,15 @@
   padding-bottom: calc(var(--brand-spacing-spacing-scale-24) + var(--toast-space, 0px));
 }
 
+/* Today: 24 between sections, which carry their own side padding. */
+.bleed {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-24);
+  padding-bottom: calc(var(--brand-spacing-spacing-scale-32) + var(--toast-space, 0px));
+}
+
 .header {
   position: sticky;
   top: 0;
@@ -33,6 +42,11 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
+}
+
+/* The tabs, then the Add button. */
+.tabBar {
+  display: flex;
 }
 
 .message {

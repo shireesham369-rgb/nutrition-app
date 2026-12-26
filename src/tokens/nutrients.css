@@ -1,0 +1,30 @@
+/* Code-only nutrient colours, approved with Today's layout C3 (product owner, 26 Dec 2026). Figma is frozen and
+   has no gold for carbs, so these are the only colour values that are not in the Figma snapshot. They keep the
+   Brand → Alias → Mapped layers, and are listed in docs/design-system.md for later reconciliation with Figma.
+   Each fill is at least 3:1 on its own track (contrast.test.ts). */
+
+:root {
+  --brand-color-nutrient-gold-500: #a3773a;
+  --brand-color-nutrient-gold-100: #f2e9da;
+  --brand-color-nutrient-sage-500: #78864b;
+  --brand-color-nutrient-sage-100: #e7ebdb;
+  --brand-color-nutrient-clay-500: #af6e56;
+  --brand-color-nutrient-clay-100: #f4e5de;
+
+  --alias-color-nutrient-carbs-default: var(--brand-color-nutrient-gold-500);
+  --alias-color-nutrient-carbs-muted: var(--brand-color-nutrient-gold-100);
+  --alias-color-nutrient-protein-default: var(--brand-color-nutrient-sage-500);
+  --alias-color-nutrient-protein-muted: var(--brand-color-nutrient-sage-100);
+  --alias-color-nutrient-fat-default: var(--brand-color-nutrient-clay-500);
+  --alias-color-nutrient-fat-muted: var(--brand-color-nutrient-clay-100);
+
+  /* Used in place of the Figma --progress-calories, -carbs, -protein and -fat on every screen. */
+  --nutrient-calories: var(--alias-color-primary-default);
+  --nutrient-calories-track: var(--alias-color-primary-soft);
+  --nutrient-carbs: var(--alias-color-nutrient-carbs-default);
+  --nutrient-carbs-track: var(--alias-color-nutrient-carbs-muted);
+  --nutrient-protein: var(--alias-color-nutrient-protein-default);
+  --nutrient-protein-track: var(--alias-color-nutrient-protein-muted);
+  --nutrient-fat: var(--alias-color-nutrient-fat-default);
+  --nutrient-fat-track: var(--alias-color-nutrient-fat-muted);
+}

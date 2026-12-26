@@ -37,7 +37,6 @@ const RECENT_LIMIT = 20;
 /** Where X goes back to when there is no earlier page in this tab. */
 export function originPath(from: string | null, date: string, today: string): string {
   const d = date === today ? null : date;
-  if (from === 'log') return `/log${query({ date: d })}`;
   if (from === 'menu') return '/menu';
   return `/${query({ date: d })}`;
 }

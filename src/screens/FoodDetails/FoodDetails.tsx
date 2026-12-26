@@ -120,6 +120,7 @@ function Details({ resolved, catalog, title, header, session }: { resolved: Reso
       message: `Added ${item.name} · ${amountText(amount)}`,
       undoneMessage: `Removed ${item.name}`,
       sessionId: session.sid,
+      closesAfter: true,
     });
     if (!result) return; // Not saved: the screen stays, with the error toast, and Add works again.
     returnToSearch(session.meal, session.dateQuery);

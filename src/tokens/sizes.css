@@ -29,6 +29,7 @@
   --size-contribution-bar-width: 80px;
   --size-contribution-bar-height: 8px;
   --size-contribution-value-width: 56px;
+  --size-today-dot: 4px; /* Day Cell: today's date in a date picker (code-only) */
   --size-logged-badge: 16px; /* Decision 4: Day Cell logged check badge (code-only) */
   --size-screen-max: 393px; /* Figma mobile baseline; wider layouts are not designed yet */
   --size-sheet-max-height: 90dvh;
@@ -48,6 +49,7 @@
   --motion-duration-medium: 200ms;
   --motion-duration-spin: 800ms; /* busy spinner; replaced by a still ring under reduced motion */
 
+  --layer-popover: 50;
   --layer-sheet: 100;
   --layer-toast: 200;
 }

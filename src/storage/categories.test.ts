@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { generateBackup, validateBackup } from './backup.ts';
 import { activeCategories, addCategory, moveCategory, renameCategory, setCategoryStatus } from './categories.ts';
 import { addEntries, entriesForDate, updateEntry } from './entries.ts';
 import { getSettings, updateSettings } from './profile.ts';
@@ -64,5 +65,34 @@ describe('meal categories', () => {
     expect(moved).toMatchObject({ meal: 'lunch', mealLabel: 'Lunch' });
     await expect(addEntries(db, ctx, action(2, 'cat-99999999'))).rejects.toMatchObject({ code: 'InvalidRecord' });
     await expect(updateEntry(db, ctx, first.id, moved.rev, { meal: 'brunch' })).rejects.toMatchObject({ code: 'InvalidRecord' });
+  });
+
+  it('deletes a category but keeps past entries and their name, and frees the name for a new one', async () => {
+    const { db, ctx } = await freshDb();
+    const save = async (categories: CategoryRecord[]) => updateSettings(db, ctx, (await getSettings(db)).rev, { categories });
+    const action = (n: number, meal: string) => ({ actionId: `action-000${n}`, createdAt: NOW.toISOString(), date: TODAY, meal, items: [riceItem()] });
+    const { entries } = await addEntries(db, ctx, action(1, 'lunch'));
+    const deleted = setCategoryStatus((await getSettings(db)).categories, 'lunch', 'deleted');
+    await save(deleted);
+    expect(await entriesForDate(db, TODAY)).toEqual(entries);
+    expect(activeCategories(deleted).map((c) => c.id)).toEqual(['breakfast', 'dinner', 'snacks']);
+    expect(addCategory(deleted, 'Lunch', () => '00000001').filter((c) => c.name === 'Lunch').map((c) => c.status)).toEqual(['deleted', 'active']);
+    expect(() => renameCategory(deleted, 'lunch', 'Brunch')).toThrow(/no longer exists/);
+    await expect(addEntries(db, ctx, action(2, 'lunch'))).rejects.toMatchObject({ code: 'InvalidRecord' });
+    // An amount can still be corrected on the past entry.
+    expect((await updateEntry(db, ctx, entries[0].id, entries[0].rev, { quantity: 2 })).meal).toBe('lunch');
+    const last = list().map((c) => (c.id === 'lunch' ? c : { ...c, status: 'hidden' as const }));
+    expect(() => setCategoryStatus(last, 'lunch', 'deleted')).toThrow(/at least one/);
+    // The deleted category goes into a backup with its entries, and restores.
+    const { text } = await generateBackup(db, NOW, 'test');
+    expect(validateBackup(text, NOW)).toMatchObject({ ok: true });
+  });
+
+  it('stores the chosen Additional nutrients, once each and only real ones', () => {
+    const check = (additionalNutrients: unknown) => validateSettings({ ...defaultSettings(NOW), additionalNutrients }).list;
+    expect(check(['fiber', 'zinc'])).toEqual([]);
+    expect(check([])).toEqual([]);
+    expect(check(['fiber', 'fiber'])).toHaveLength(1);
+    expect(check(['sunshine'])).toHaveLength(1);
   });
 });

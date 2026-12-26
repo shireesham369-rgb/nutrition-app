@@ -60,7 +60,7 @@ createServer(async (req, res) => {
     req.socket.destroy();
     return;
   }
-  const { pathname, searchParams } = new URL(req.url ?? '/', 'http://localhost');
+  const { pathname, search, searchParams } = new URL(req.url ?? '/', 'http://localhost');
   if (pathname === '/__test__/blank') {
     res.writeHead(200, { 'Content-Type': types['.html'] }).end('<!doctype html><title>blank</title>');
     return;
@@ -73,7 +73,7 @@ createServer(async (req, res) => {
   const buildB = deployedB;
   // Like Pages, a folder address without its trailing slash redirects to it.
   if (!pathname.endsWith('/') && (await fileFor(`${pathname}/`, buildB))) {
-    res.writeHead(301, { Location: `${pathname}/` }).end();
+    res.writeHead(301, { Location: `${pathname}/${search}` }).end();
     return;
   }
   const file = await fileFor(pathname, buildB);

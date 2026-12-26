@@ -1,0 +1,123 @@
+/* A container, so the sides move under the ring when the text is large. */
+.container {
+  container-type: inline-size;
+}
+
+.small {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.calories {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.side {
+  display: flex;
+  flex: 1 1 calc(3.5 * var(--brand-typography-font-size-16));
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.sideNumber {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.ring {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(10 * var(--brand-typography-font-size-16));
+  max-width: 100%;
+  aspect-ratio: 160 / 142;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.track,
+.fill {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+.track {
+  stroke: var(--nutrient-calories-track);
+}
+
+.fill {
+  stroke: var(--nutrient-calories);
+}
+
+.mark {
+  stroke: var(--progress-goal-mark);
+  stroke-width: 2;
+}
+
+.openEnd {
+  fill: var(--surface-card);
+  stroke: var(--nutrient-calories);
+  stroke-width: 3;
+}
+
+.middle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--brand-spacing-spacing-scale-8);
+  text-align: center;
+}
+
+.focal {
+  composes: displayM from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.noTarget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--brand-spacing-spacing-scale-8) 0;
+  text-align: center;
+}
+
+.select {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: transparent;
+}
+
+/* Large text: the ring takes a row of its own, with the two sides under it. */
+@container (max-width: 17rem) {
+  .calories {
+    gap: 0 var(--brand-spacing-spacing-scale-8);
+  }
+
+  .ring {
+    order: -1;
+    margin: 0 var(--brand-spacing-spacing-scale-24);
+  }
+
+  .side {
+    flex-basis: 40%;
+  }
+}

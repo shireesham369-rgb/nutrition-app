@@ -31,6 +31,6 @@ export function mealSummary(meal: MenuItemRecord, catalog: Catalog, priorities: 
   const { total, names } = mealTotalOf(meal, catalog);
   const calories: NutrientPart | undefined = total ? nutrientPart('energy', total.energy) : undefined;
   const nutrients = priorities.filter((k) => k !== 'energy').slice(0, 2).map((k) => nutrientPart(k, total ? total[k] : null));
-  const tags = meal.kind === 'meal' ? meal.data.tags.map((t) => mealName(settings, t)) : [];
+  const tags = meal.kind === 'meal' ? meal.data.tags.filter((t) => settings.categories.some((c) => c.id === t && c.status !== 'deleted')).map((t) => mealName(settings, t)) : [];
   return { foods: names.join(', '), calories, nutrients, tags };
 }

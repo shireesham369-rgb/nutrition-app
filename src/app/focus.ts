@@ -1,4 +1,4 @@
-// The Home Focus card: factual sentences about the person's own first priority and target
+// The insight on Today (V1's Home Focus card): factual sentences about the person's own first priority and target
 // (approved 19 Dec). No praise, scores or advice. No percentage and no "biggest source" meal unless
 // the data supports it, and never calories when calorie visibility is off. Pure: no UI or storage.
 import { displayValue, evaluateTarget, type NutrientAmount, type Nutrition, type Target } from '../nutrition/index.ts';
@@ -21,9 +21,11 @@ export interface FocusInput {
   priorities: readonly NutrientKey[];
   targets: Partial<Record<NutrientKey, Target>>;
   showCalories: boolean;
-  /** Today's total, or null when nothing is logged. */
+  /** A past day is spoken of in the past tense. */
+  past?: boolean;
+  /** The day's total, or null when nothing is logged. */
   day: Nutrition | null;
-  /** Totals of the meals that have entries today, with the person's meal names. */
+  /** Totals of the meals that have entries that day, with the person's meal names. */
   meals: readonly { slot: MealSlot; name: string; nutrition: Nutrition }[];
 }
 
@@ -67,21 +69,21 @@ function targetStatement(key: NutrientKey, t: Exclude<Target, { type: 'none' }>)
   return `Your daily ${noun(key)} ${kind} is ${targetWords(key, t)}.`;
 }
 
-function supportLine(key: NutrientKey, total: NutrientAmount, t: Exclude<Target, { type: 'none' }>): string {
+function supportLine(key: NutrientKey, total: NutrientAmount, t: Exclude<Target, { type: 'none' }>, past: boolean): string {
   const r = evaluateTarget(total, t);
   const words = targetWords(key, t);
   const partial = total.status === 'partial';
-  const sofar = `${partial ? 'At least ' : ''}${amount(key, total)} so far`;
+  const sofar = `${partial ? 'At least ' : ''}${amount(key, total)}${past ? '' : ' so far'}`;
+  const reached = past ? 'You reached' : "You've reached";
   const unknownFor = `while ${foods(total.missing)} ${total.missing === 1 ? 'is' : 'are'} unknown`;
   switch (t.type) {
     case 'minimum':
-      if (r.outcome === 'met') return `You've reached your daily ${noun(key)} target of ${words}${partial ? ` (at least ${amount(key, total)})` : ''}.`;
+      if (r.outcome === 'met') return `${reached} your daily ${noun(key)} target of ${words}${partial ? ` (at least ${amount(key, total)})` : ''}.`;
       if (r.outcome === 'below') {
         // Rounded down, so the share is never overstated.
         const pct = Math.floor(((total.value ?? 0) / t.min) * 100);
-        // A share of estimated amounts is approximate, and says so (M5 review).
-        if (total.estimated) return `You've reached about ${pct}% of your daily ${noun(key)} target, based on estimated amounts.`;
-        return `You've reached ${pct}% of your daily ${noun(key)} target.`;
+        // A share of estimated amounts is approximate, and "about" says so (product owner, 26 Dec 2026).
+        return `${reached} ${total.estimated ? 'about ' : ''}${pct}% of your ${noun(key)} target.`;
       }
       return `Your ${words} target can't be confirmed ${unknownFor}.`;
     case 'maximum':
@@ -112,6 +114,7 @@ export function focusContent(input: FocusInput): FocusContent {
   }
   const target = input.targets[key];
   const t = target && target.type !== 'none' ? target : null;
+  const past = input.past ?? false;
   if (!input.day) {
     return {
       eyebrow,
@@ -122,14 +125,16 @@ export function focusContent(input: FocusInput): FocusContent {
   const total = input.day[key];
   if (total.status === 'unknown') {
     const name = key === 'energy' ? 'Calories' : NUTRIENT_META[key].name;
-    return { eyebrow, observation: `${name} ${PLURAL.has(key) ? 'are' : 'is'} unknown for the foods logged today.` };
+    return { eyebrow, observation: `${name} ${PLURAL.has(key) ? 'are' : 'is'} unknown for the foods logged ${past ? 'that day' : 'today'}.` };
   }
   const leader = biggestMeal(key, total, input.meals);
   const observation = leader
-    ? `${leader} has been your biggest source of ${noun(key)} so far.`
-    : `${total.status === 'partial' ? 'At least ' : ''}${amountOf(key, total)} so far today.`;
+    ? past
+      ? `${leader} was your biggest source of ${noun(key)}.`
+      : `${leader} has been your biggest source of ${noun(key)} so far.`
+    : `${total.status === 'partial' ? 'At least ' : ''}${amountOf(key, total)} ${past ? 'that day' : 'so far today'}.`;
   const support = t
-    ? supportLine(key, total, t)
+    ? supportLine(key, total, t, past)
     : total.status === 'partial'
       ? `Unknown for ${foods(total.missing)}, so this is a lower bound.`
       : undefined;

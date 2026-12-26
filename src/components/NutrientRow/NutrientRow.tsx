@@ -35,6 +35,8 @@ export interface NutrientRowProps {
    * soft fills and adds visible bound labels under the ruler. Defaults to the Figma ruler.
    */
   treatment?: 'figma' | 'labelled';
+  /** Opens this nutrient's details. The whole row is then one 44 px target. */
+  onSelect?: () => void;
 }
 
 // Ruler geometry from Figma (a 96 × 16 scale): the goal (or a range's upper bound) sits at x = 77.
@@ -86,12 +88,13 @@ export function NutrientRow({
   status,
   showValueMarker = true,
   treatment = 'figma',
+  onSelect,
 }: NutrientRowProps) {
   const words = valueWords(value);
   const data = value?.kind === 'at-least' ? 'incomplete' : value?.kind === 'unknown' ? 'unknown' : value ? 'complete' : 'none';
   const plotted = value && value.kind !== 'unknown' ? value.value : null;
   return (
-    <div className={styles.row} data-data={data}>
+    <div className={cx(styles.row, onSelect && styles.selectable)} data-data={data}>
       <div className={styles.info}>
         <span className={styles.name}>{name}</span>
         {goalText && <span className={styles.goal}>{goalText}</span>}
@@ -115,6 +118,7 @@ export function NutrientRow({
         {value?.kind === 'at-least' && <span className={styles.missing} aria-hidden="true">{capitalise(missingText(value.missing, missingNoun))}</span>}
         {status && <span className={styles.status}>{status}</span>}
       </div>
+      {onSelect && <button type="button" className={styles.select} aria-label={`${name} details`} onClick={onSelect} />}
     </div>
   );
 }

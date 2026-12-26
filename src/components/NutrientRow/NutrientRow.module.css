@@ -70,19 +70,19 @@
 }
 
 .tone-calories {
-  --tone: var(--progress-calories);
+  --tone: var(--nutrient-calories);
 }
 
 .tone-protein {
-  --tone: var(--progress-protein);
+  --tone: var(--nutrient-protein);
 }
 
 .tone-carbs {
-  --tone: var(--progress-carbs);
+  --tone: var(--nutrient-carbs);
 }
 
 .tone-fat {
-  --tone: var(--progress-fat);
+  --tone: var(--nutrient-fat);
 }
 
 .bar,
@@ -135,4 +135,19 @@
 
 .status {
   composes: captionStrong from '../../tokens/typography.module.css';
+}
+
+.selectable {
+  position: relative;
+  min-height: var(--size-touch-target);
+}
+
+.select {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: transparent;
 }

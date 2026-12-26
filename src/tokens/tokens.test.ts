@@ -10,7 +10,7 @@ import { parseCustomProperties, resolveVar } from './resolve.ts';
 const dir = import.meta.dirname;
 const read = (f: string) => readFileSync(join(dir, f), 'utf8');
 const snap = JSON.parse(read('figma-variables.json')) as FigmaSnapshot;
-const all = parseCustomProperties(['brand.css', 'alias.css', 'mapped.css', 'extensions.css', 'sizes.css'].map(read).join('\n'));
+const all = parseCustomProperties(['brand.css', 'alias.css', 'mapped.css', 'extensions.css', 'nutrients.css', 'sizes.css'].map(read).join('\n'));
 const collection = (name: string) => snap.collections.find((c) => c.name === name)!;
 
 describe('generated token files', () => {

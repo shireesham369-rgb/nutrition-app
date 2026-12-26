@@ -57,9 +57,9 @@ export function useDateParam(today: string): [string, (date: string) => void] {
   return [date, (d: string) => set(d === today ? null : d)];
 }
 
-/** A meal category from a link, or null when there is no such category. */
+/** A meal category from a link, or null when there is no such category (any more). */
 export function mealParam(value: string | null, settings: Pick<SettingsRecord, 'categories'>): MealSlot | null {
-  return settings.categories.find((c) => c.id === value)?.id ?? null;
+  return settings.categories.find((c) => c.id === value && c.status !== 'deleted')?.id ?? null;
 }
 
 /** "?meal=lunch&date=2026-12-16" for links into search and details. */

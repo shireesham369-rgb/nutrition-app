@@ -13,6 +13,8 @@ export interface DayCellProps {
   state: 'logged' | 'not-logged';
   /** The selected day (month view, date picker). Shown with a ring, and announced. */
   selected?: boolean;
+  /** Today's date in a date picker: a dot under the number, and announced. */
+  today?: boolean;
   /** A future day: cannot be chosen, because nothing can be logged in the future. */
   future?: boolean;
   /** Makes the cell a button (date picker, month view). */
@@ -25,9 +27,9 @@ export interface DayCellProps {
 }
 
 /** Figma component "Day Cell" (State Logged / Not logged). */
-export function DayCell({ day, date, fullDate, state, selected, future, onSelect, treatment = 'check' }: DayCellProps) {
+export function DayCell({ day, date, fullDate, state, selected, today, future, onSelect, treatment = 'check' }: DayCellProps) {
   const logged = state === 'logged';
-  const name = `${fullDate}, ${future ? 'future date' : logged ? 'Logged' : 'No entries'}`;
+  const name = `${fullDate}${today ? ', today' : ''}, ${future ? 'future date' : logged ? 'Logged' : 'No entries'}`;
   const content = (
     <>
       <span className={styles.day} aria-hidden="true">
@@ -35,6 +37,7 @@ export function DayCell({ day, date, fullDate, state, selected, future, onSelect
       </span>
       <span className={cx(styles.marker, logged ? styles.logged : styles.notLogged, selected && styles.selected)} aria-hidden="true">
         <span className={styles.date}>{date}</span>
+        {today && <span className={styles.today} data-testid="today-dot" />}
         {logged && treatment === 'check' && (
           <span className={styles.badge} data-testid="logged-badge">
             <Icon name="check" size="sm" className={styles.badgeIcon} />

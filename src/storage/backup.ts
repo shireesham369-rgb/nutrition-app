@@ -231,7 +231,7 @@ export function validateBackupData(raw: unknown, now: Date, schema: SchemaDefini
     data: { entries: entries as unknown as EntryRecord[], menuItems: menuItems as unknown as MenuItemRecord[], goals: goals as unknown as GoalsRecord, settings: settings as unknown as SettingsRecord },
   };
 
-  // Categories are archived, never deleted, so an entry or tag with an unlisted one would never be shown.
+  // A deleted category stays in the list as a marker, so an entry or tag with an unlisted one would never be shown.
   const categoryIds = new Set(backup.data.settings.categories.map((c) => c.id));
   backup.data.entries.forEach((e, i) => {
     if (!categoryIds.has(e.meal)) p.add(`entries[${i}].meal`, 'is not one of the meal categories in this backup');

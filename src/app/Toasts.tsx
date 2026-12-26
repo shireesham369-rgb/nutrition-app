@@ -178,7 +178,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!notice || toasts.length > 0) return;
     setNotice(null);
-    setToasts([{ id: `toast-${++counter}`, message: notice.message }]);
+    const id = `toast-${++counter}`;
+    // Added, never put in place of the list: an error can arrive after this render and before this effect.
+    setToasts((t) => [...t, { id, message: notice.message }]);
     notice.onShown?.();
   }, [notice, toasts.length]);
   const value = useMemo(() => ({ show, dismiss, showError, showUndo, showNotice }), [show, dismiss, showError, showUndo, showNotice]);

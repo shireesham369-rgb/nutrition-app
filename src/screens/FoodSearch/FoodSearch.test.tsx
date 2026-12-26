@@ -197,6 +197,46 @@ describe('quick add in a session', () => {
   });
 });
 
+describe('a control that goes away after adding', () => {
+  /** Taps for as long as the control is on screen, so a tap also lands after the write and before it leaves. */
+  async function tapUntilGone(button: HTMLElement) {
+    for (let i = 0; i < 400 && button.isConnected; i++) {
+      fireEvent.click(button);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(button.isConnected).toBe(false);
+  }
+
+  it('Repeat adds the earlier meal once', async () => {
+    const { db } = await setup();
+    await renderApp(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await screen.findByRole('button', { name: /^Repeat Lunch from/ }));
+    const repeat = await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Repeat' });
+    await waitFor(() => expect((repeat as HTMLButtonElement).disabled).toBe(false));
+    await tapUntilGone(repeat);
+    expect(await lunchToday(db)).toHaveLength(1);
+  });
+
+  it('Add on Food details adds once', async () => {
+    const { db } = await setup();
+    await renderApp(db, `/log-food/food/${encodeURIComponent(RICE)}?meal=lunch`);
+    const add = await screen.findByRole('button', { name: 'Add to Lunch' });
+    await waitFor(() => expect((add as HTMLButtonElement).disabled).toBe(false));
+    await tapUntilGone(add);
+    expect(await lunchToday(db)).toHaveLength(1);
+  });
+
+  it('Add on a saved meal adds once', async () => {
+    const { db, ctx } = await setup();
+    await createMenuItem(db, ctx, 'menu:meal-1', { kind: 'meal', name: 'Rice bowl', data: { tags: [], items: [{ ref: RICE, amount: grams(100) }] } });
+    await renderApp(db, '/log-food?meal=lunch&from=home');
+    fireEvent.click(await screen.findByRole('radio', { name: 'My Menu' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Log Rice bowl' }));
+    await tapUntilGone(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Add to Lunch' }));
+    expect(await lunchToday(db)).toHaveLength(1);
+  });
+});
+
 describe('history ordering', () => {
   it('lists Recent in [Meal] before Recent, following the session meal', async () => {
     const { db } = await setup();

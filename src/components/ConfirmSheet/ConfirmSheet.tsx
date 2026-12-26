@@ -17,7 +17,7 @@ export interface ConfirmSheetProps {
 }
 
 /**
- * The only confirmations in V1 (Delete all data and Restore): a BottomSheet with a primary and a
+ * The only confirmations (Delete all data, Restore and, in V2, deleting a meal): a BottomSheet with a primary and a
  * secondary action. Everything else uses Undo instead of a confirmation.
  */
 export function ConfirmSheet({ open, title, children, confirmLabel, onConfirm, busy, cancelLabel = 'Cancel', onCancel }: ConfirmSheetProps) {

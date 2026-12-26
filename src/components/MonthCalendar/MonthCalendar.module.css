@@ -16,6 +16,11 @@
   row-gap: var(--brand-spacing-spacing-scale-4);
 }
 
+/* 44 px targets need no gap: the circles inside them stay 8 px apart. */
+.picker {
+  row-gap: 0;
+}
+
 .weekday {
   composes: captionMedium from '../../tokens/typography.module.css';
   color: var(--text-secondary);

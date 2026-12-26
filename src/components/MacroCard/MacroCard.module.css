@@ -1,0 +1,130 @@
+.container {
+  container-type: inline-size;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--brand-spacing-spacing-scale-8);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-spacing-spacing-scale-4);
+  min-width: 0;
+  padding: var(--brand-spacing-spacing-scale-12) var(--brand-spacing-spacing-scale-8);
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: var(--surface-card);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.name {
+  composes: labelButton from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.number {
+  composes: titleCard from '../../tokens/typography.module.css';
+  color: var(--text-primary);
+}
+
+.above {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-emphasis);
+}
+
+.bar {
+  position: relative;
+  height: var(--size-nutrient-bar);
+  /* At the bottom, so the three bars line up. */
+  margin-top: auto;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--track);
+}
+
+.carbs {
+  --fill: var(--nutrient-carbs);
+  --track: var(--nutrient-carbs-track);
+}
+
+.protein {
+  --fill: var(--nutrient-protein);
+  --track: var(--nutrient-protein-track);
+}
+
+.fat {
+  --fill: var(--nutrient-fat);
+  --track: var(--nutrient-fat-track);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--brand-corner-radius-radius-scale-full);
+  background: var(--fill);
+}
+
+/* A partial total: an open end, as the hollow marker elsewhere. */
+.partial {
+  border: var(--border-width-hairline) solid var(--fill);
+  background: var(--surface-card);
+}
+
+.mark {
+  position: absolute;
+  top: calc(-1 * var(--border-width-marker));
+  bottom: calc(-1 * var(--border-width-marker));
+  width: var(--border-width-marker);
+  background: var(--progress-goal-mark);
+}
+
+.small {
+  composes: captionDefault from '../../tokens/typography.module.css';
+  color: var(--text-secondary);
+}
+
+.select {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--brand-corner-radius-radius-scale-12);
+  background: transparent;
+}
+
+/* Large text: each card takes a row, name left and amount right. */
+@container (max-width: 17rem) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: var(--brand-spacing-spacing-scale-12);
+  }
+
+  .head {
+    gap: 0 var(--brand-spacing-spacing-scale-8);
+  }
+
+  .bar {
+    flex: 0 0 100%;
+  }
+}

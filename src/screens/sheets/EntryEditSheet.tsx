@@ -1,13 +1,15 @@
-// Entry edit sheet (flow H): quantity, unit, Weighed or Estimated, meal and date (never a future day),
+// Entry edit sheet (flow H): the food's nutrition at this amount, then quantity, unit, Weighed or Estimated, meal and date (never a future day),
 // or Delete with Undo. Changes rescale the entry's own snapshot; the source item is never needed.
-import { useEffect, useState } from 'react';
-import { ActionBar, BottomSheet, Button, PortionStepper, SegmentedControl, SelectPill } from '../../components/index.ts';
-import { resolveAmount } from '../../nutrition/amount.ts';
+import { useEffect, useId, useState } from 'react';
+import { ActionBar, BottomSheet, Button, MealCardHeader, MealValues, NutritionValueRow, PortionStepper, SegmentedControl, SelectPill } from '../../components/index.ts';
+import { resolveAmount, type ResolvedAmount } from '../../nutrition/amount.ts';
+import { displayValue, entryNutrition } from '../../nutrition/index.ts';
 import { deleteEntries, updateEntry, type EntryRecord, type MealSlot } from '../../storage/index.ts';
 import { useAppData } from '../../app/AppData.tsx';
 import { pillDate } from '../../app/dates.ts';
 import { amountText } from '../../app/entries.ts';
 import { mealName } from '../../app/meals.ts';
+import { CORE_NUTRIENTS, NUTRIENT_GROUPS, NUTRIENT_META, nutrientPart } from '../../app/nutrients.ts';
 import { useToasts } from '../../app/Toasts.tsx';
 import { choiceFor, itemFromEntry, unitKey, unitOptions, unitPillLabel } from '../../app/units.ts';
 import shared from '../screens.module.css';
@@ -82,6 +84,7 @@ function EntryEditor({ entry, onClose }: { entry: EntryRecord; onClose: () => vo
           <p className={shared.sectionHeading}>{entry.snapshot.source.name}</p>
           <p className={shared.cardMeta}>{amountText(amount)}</p>
         </div>
+        <EntryNutrition entry={entry} amount={amount} />
         <div className={shared.stackTight}>
           <p className={shared.fieldLabel}>Portion</p>
           <div className={shared.row}>
@@ -122,5 +125,25 @@ function EntryEditor({ entry, onClose }: { entry: EntryRecord; onClose: () => vo
       {picker === 'date' && <DatePickerSheet open value={date} onChoose={setDate} onClose={() => setPicker(null)} />}
       <UnitPickerSheet open={picker === 'unit'} options={options} value={unit} onChoose={setUnit} onClose={() => setPicker(null)} />
     </BottomSheet>
+  );
+}
+
+/** What this food gives at the amount shown, from its own snapshot. The complete list opens on request. */
+function EntryNutrition({ entry, amount }: { entry: EntryRecord; amount: ResolvedAmount }) {
+  const { showCalories } = useAppData();
+  const [open, setOpen] = useState(false);
+  const panel = useId();
+  const nutrition = entryNutrition(entry.snapshot, amount);
+  const core = CORE_NUTRIENTS.filter((k) => showCalories || k !== 'energy');
+  return (
+    <div>
+      <MealValues values={core.map((k) => nutrientPart(k, nutrition[k]))} />
+      <MealCardHeader title="All nutrients" headingLevel={3} toggle={{ expanded: open, controls: panel, onToggle: () => setOpen(!open) }} />
+      <div id={panel} hidden={!open}>
+        {NUTRIENT_GROUPS.flatMap((g) => g.keys).map((k) => (
+          <NutritionValueRow key={k} nutrient={k} name={NUTRIENT_META[k].name} unit={NUTRIENT_META[k].unit} value={displayValue(k, nutrition[k])} showCalories={showCalories} />
+        ))}
+      </div>
+    </div>
   );
 }
